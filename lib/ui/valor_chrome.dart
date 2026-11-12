@@ -20,10 +20,16 @@ class ValorLogo extends StatelessWidget {
 
 /// Figma "Flow Top Bar": glass header with a 44×44 back button, under the status bar.
 class FlowTopBar extends StatelessWidget {
-  const FlowTopBar({super.key, this.title, this.onBack});
+  const FlowTopBar({super.key, this.title, this.trailing, this.onBack, this.filled = false});
 
   final String? title;
+
+  /// Small muted note on the right (e.g. "Anonymous 1v1").
+  final String? trailing;
   final VoidCallback? onBack;
+
+  /// Glass fill behind the bar, for screens whose content scrolls underneath.
+  final bool filled;
 
   @override
   Widget build(BuildContext context) {
@@ -35,7 +41,7 @@ class FlowTopBar extends StatelessWidget {
         child: Container(
           height: top + 56,
           padding: EdgeInsets.only(top: top, left: 6, right: 16),
-          decoration: BoxDecoration(border: Border(bottom: BorderSide(color: t.glassStroke))),
+          decoration: BoxDecoration(color: filled ? t.glassBar : null, border: Border(bottom: BorderSide(color: t.glassStroke))),
           child: Row(
             children: [
               SizedBox(
@@ -48,7 +54,8 @@ class FlowTopBar extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 4),
-              if (title != null) Expanded(child: Text(title!, style: ValorText.cardTitle.copyWith(color: t.textPrimary))),
+              Expanded(child: Text(title ?? '', maxLines: 1, overflow: TextOverflow.ellipsis, style: ValorText.cardTitle.copyWith(color: t.textPrimary))),
+              if (trailing != null) Text(trailing!, style: ValorText.caption.copyWith(color: t.textMuted)),
             ],
           ),
         ),

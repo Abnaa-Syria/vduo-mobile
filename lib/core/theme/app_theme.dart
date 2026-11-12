@@ -22,6 +22,18 @@ class ValorText {
   /// Display/Card Title — 17 / 24 Space Grotesk Medium
   static TextStyle get cardTitle => _space(17, FontWeight.w500, 24, spacing: -0.1);
 
+  /// Display/Section Title — 20 / 26 Space Grotesk Bold
+  static TextStyle get sectionTitle => _space(20, FontWeight.w700, 26);
+
+  /// Display/Timer — 30 / 34 Space Grotesk Bold (tabular figures so digits don't jump)
+  static TextStyle get timer => _space(30, FontWeight.w700, 34).copyWith(fontFeatures: const [FontFeature.tabularFigures()]);
+
+  /// Display/VS — 18 / 22 Space Grotesk Bold
+  static TextStyle get vs => _space(18, FontWeight.w700, 22, spacing: 0.5);
+
+  /// UI/Overline — 11 / 16 Inter Semi Bold, uppercase
+  static TextStyle get overline => _inter(11, FontWeight.w600, 16).copyWith(letterSpacing: 0.6);
+
   /// UI/Body — 16 / 24 Inter Regular
   static TextStyle get body => _inter(16, FontWeight.w400, 24);
 

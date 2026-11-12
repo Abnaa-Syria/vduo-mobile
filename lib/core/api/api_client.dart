@@ -112,6 +112,7 @@ class ApiClient {
     String path, {
     Object? body,
     Map<String, dynamic>? query,
+    Map<String, String>? headers,
     bool auth = true,
   }) async {
     try {
@@ -119,7 +120,7 @@ class ApiClient {
         path,
         data: body,
         queryParameters: query,
-        options: Options(method: method, extra: {'auth': auth}),
+        options: Options(method: method, headers: headers, extra: {'auth': auth}),
       );
       return (res.data as Map)['data'] as T;
     } catch (e) {
@@ -128,5 +129,7 @@ class ApiClient {
   }
 
   Future<T> get<T>(String path, {Map<String, dynamic>? query}) => request<T>('GET', path, query: query);
-  Future<T> post<T>(String path, {Object? body, bool auth = true}) => request<T>('POST', path, body: body, auth: auth);
+  Future<T> post<T>(String path, {Object? body, Map<String, String>? headers, bool auth = true}) =>
+      request<T>('POST', path, body: body, headers: headers, auth: auth);
+  Future<T> delete<T>(String path) => request<T>('DELETE', path);
 }

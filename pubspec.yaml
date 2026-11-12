@@ -40,6 +40,8 @@ dependencies:
   flutter_secure_storage: ^11.2.0
   flutter_svg: ^2.3.4
   google_fonts: ^9.0.0
+  video_player: ^2.14.1
+  cached_network_image: ^4.0.7
 
 dev_dependencies:
   flutter_test:

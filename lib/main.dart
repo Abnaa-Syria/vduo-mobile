@@ -5,6 +5,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'app/router.dart';
 import 'core/theme/app_theme.dart';
 import 'core/theme/valor_tokens.dart';
+import 'data/providers.dart';
+import 'features/auth/auth_controller.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -16,7 +18,8 @@ void main() {
     systemNavigationBarIconBrightness: Brightness.light,
   ));
   SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
-  runApp(const ProviderScope(child: ValorApp()));
+  // Screens show their own "Try again"; no silent automatic retries.
+  runApp(ProviderScope(retry: (_, _) => null, child: const ValorApp()));
 }
 
 class ValorApp extends ConsumerWidget {
@@ -24,6 +27,17 @@ class ValorApp extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // A different player (or nobody) is signed in: drop everything loaded for the previous one.
+    ref.listen(authProvider, (previous, next) {
+      if (previous?.user?.id == next.user?.id && previous?.status == next.status) return;
+      ref.invalidate(walletProvider);
+      ref.invalidate(unreadCountProvider);
+      ref.invalidate(featuredBattleProvider);
+      ref.invalidate(activeBattlesProvider);
+      ref.invalidate(trendingClipsProvider);
+      ref.invalidate(battleProvider);
+      if (next.status != AuthStatus.signedIn) ref.invalidate(shellTabProvider);
+    });
     return MaterialApp.router(
       title: 'VALOR',
       debugShowCheckedModeBanner: false,

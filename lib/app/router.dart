@@ -6,7 +6,8 @@ import '../features/auth/auth_controller.dart';
 import '../features/auth/forgot_password_screen.dart';
 import '../features/auth/login_screen.dart';
 import '../features/auth/sign_up_screen.dart';
-import '../features/home/home_screen.dart';
+import '../features/battles/battle_screen.dart';
+import '../features/shell/shell_screen.dart';
 import '../features/onboarding/onboarding_screen.dart';
 import '../features/onboarding/splash_screen.dart';
 import '../features/onboarding/welcome_screen.dart';
@@ -45,7 +46,8 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/login', builder: (_, _) => const LoginScreen()),
       GoRoute(path: '/sign-up', builder: (_, state) => SignUpScreen(referralCode: state.uri.queryParameters['ref'])),
       GoRoute(path: '/forgot-password', builder: (_, state) => ForgotPasswordScreen(initialEmail: state.extra as String?)),
-      GoRoute(path: '/', pageBuilder: (_, _) => _fade(const HomeScreen())),
+      GoRoute(path: '/', pageBuilder: (_, _) => _fade(const ShellScreen())),
+      GoRoute(path: '/battles/:id', builder: (_, state) => BattleScreen(battleId: state.pathParameters['id']!)),
     ],
   );
 });
