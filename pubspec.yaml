@@ -42,6 +42,9 @@ dependencies:
   google_fonts: ^9.0.0
   video_player: ^2.14.1
   cached_network_image: ^4.0.7
+  image_picker: ^1.2.4
+  path_provider: ^2.1.6
+  fc_native_video_thumbnail: ^4.0.0
 
 dev_dependencies:
   flutter_test:

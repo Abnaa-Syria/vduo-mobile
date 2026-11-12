@@ -11,6 +11,7 @@ import '../../data/providers.dart';
 import '../../ui/valor_button.dart';
 import '../../ui/valor_widgets.dart';
 import 'battle_widgets.dart';
+import 'rematch_screen.dart';
 
 /// Figma 07 — Battles / Arena.
 class ArenaScreen extends ConsumerStatefulWidget {
@@ -26,6 +27,7 @@ class _ArenaScreenState extends ConsumerState<ArenaScreen> {
   Future<void> _refresh() async {
     ref.invalidate(featuredBattleProvider);
     ref.invalidate(activeBattlesProvider);
+    ref.invalidate(rematchesProvider);
     await ref.read(activeBattlesProvider(_gameId).future).catchError((_) => const <Battle>[]);
   }
 
@@ -122,6 +124,7 @@ class _ArenaScreenState extends ConsumerState<ArenaScreen> {
                     ],
                   ),
                 ),
+                const IncomingRematchBanner(),
                 const SizedBox(height: 20),
                 GameChips(games: games, selectedId: _gameId, onSelected: (id) => setState(() => _gameId = id)),
                 if (featured != null) ...[

@@ -2,9 +2,11 @@ import 'dart:ui';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../core/theme/app_theme.dart';
 import '../../core/theme/valor_tokens.dart';
+import '../../data/models.dart';
 import '../../data/providers.dart';
 import '../../ui/valor_button.dart';
 import '../../ui/valor_chrome.dart';
@@ -34,12 +36,15 @@ class ShellScreen extends ConsumerWidget {
           children: const [
             HomeScreen(),
             ArenaScreen(),
-            _ComingSoon(title: 'Upload', message: 'Publish a clip or enter a 1v1 battle. This flow is the next phase.', icon: Icons.add_circle_outline_rounded),
+            SizedBox.shrink(), // Upload opens as its own flow
             _ComingSoon(title: 'Leaderboard', message: 'Weekly and monthly rankings by battle wins come in a later phase.', icon: Icons.leaderboard_outlined),
             _ProfilePlaceholder(),
           ],
         ),
-        bottomNavigationBar: _BottomNav(index: tab, onTap: (i) => ref.read(shellTabProvider.notifier).go(i)),
+        bottomNavigationBar: _BottomNav(
+          index: tab,
+          onTap: (i) => i == 2 ? context.push('/upload') : ref.read(shellTabProvider.notifier).go(i),
+        ),
       ),
     );
   }
@@ -175,47 +180,116 @@ class _ProfilePlaceholder extends ConsumerWidget {
     final t = context.tokens;
     final user = ref.watch(authProvider).user;
     final wallet = ref.watch(walletProvider).value;
+    final unread = ref.watch(unreadCountProvider).value ?? 0;
+    final waiting = (ref.watch(myEntriesProvider).value ?? const <BattleEntry>[]).where((e) => e.waiting).toList();
     return AmbientBackground(
-      child: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 24, 16, 110),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  ValorAvatar(url: user?.avatarUrl, name: user?.username ?? '', size: 64, borderColor: t.accentSecondary, borderWidth: 1.5),
-                  const SizedBox(width: 14),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(user?.username ?? '', style: ValorText.screenTitle.copyWith(color: t.textPrimary)),
-                        Text(user?.email ?? '', style: ValorText.secondary.copyWith(color: t.textMuted)),
-                      ],
-                    ),
+      child: RefreshIndicator(
+        color: t.accentSecondary,
+        backgroundColor: t.surfaceRaised,
+        onRefresh: () async {
+          refreshBattleData(ref);
+          await ref.read(authProvider.notifier).refreshProfile().then((_) {}, onError: (_) {});
+        },
+        child: ListView(
+          padding: EdgeInsets.fromLTRB(16, MediaQuery.paddingOf(context).top + 24, 16, 120),
+          children: [
+            Row(
+              children: [
+                ValorAvatar(url: user?.avatarUrl, name: user?.username ?? '', size: 64, borderColor: t.accentSecondary, borderWidth: 1.5),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(user?.username ?? '', style: ValorText.screenTitle.copyWith(color: t.textPrimary)),
+                      Text(user?.email ?? '', style: ValorText.secondary.copyWith(color: t.textMuted)),
+                    ],
                   ),
-                ],
+                ),
+              ],
+            ),
+            const SizedBox(height: 20),
+            Row(
+              children: [
+                _Stat(label: 'Popularity', value: formatCount(user?.popularity ?? 0)),
+                const SizedBox(width: 10),
+                _Stat(label: 'Voting Credits', value: wallet == null ? '—' : '${wallet.voting.total}'),
+                const SizedBox(width: 10),
+                _Stat(label: 'Challenge Credits', value: wallet == null ? '—' : '${wallet.challenge.total}'),
+              ],
+            ),
+            for (final e in waiting) ...[
+              const SizedBox(height: 14),
+              _MenuRow(
+                icon: Icons.radar_rounded,
+                title: 'Waiting for an opponent',
+                subtitle: '${e.game.name} · ${e.weaponClass} · ${e.rank}',
+                highlight: true,
+                onTap: () => context.push('/entries/${e.id}'),
               ),
-              const SizedBox(height: 20),
-              Row(
-                children: [
-                  _Stat(label: 'Popularity', value: formatCount(user?.popularity ?? 0)),
-                  const SizedBox(width: 10),
-                  _Stat(label: 'Voting Credits', value: wallet == null ? '—' : '${wallet.voting.total}'),
-                  const SizedBox(width: 10),
-                  _Stat(label: 'Challenge Credits', value: wallet == null ? '—' : '${wallet.challenge.total}'),
-                ],
-              ),
-              const SizedBox(height: 20),
-              Text('The full profile, gallery, badges and customization come in a later phase.', style: ValorText.secondary.copyWith(color: t.textSecondary)),
-              const Spacer(),
-              ValorButton(label: 'Log out', variant: ValorButtonVariant.secondary, onPressed: () => ref.read(authProvider.notifier).logout()),
             ],
-          ),
+            const SizedBox(height: 20),
+            Container(
+              decoration: BoxDecoration(color: t.surface, borderRadius: BorderRadius.circular(24), border: Border.all(color: t.glassStroke)),
+              child: Column(
+                children: [
+                  _MenuRow(icon: Icons.emoji_events_outlined, title: 'Battle history', subtitle: 'Wins, losses and records', onTap: () => context.push('/history')),
+                  _MenuRow(icon: Icons.account_balance_wallet_outlined, title: 'Wallet', subtitle: 'Voting and Challenge Credits', onTap: () => context.push('/wallet')),
+                  _MenuRow(icon: Icons.storefront_outlined, title: 'Store', subtitle: 'Credit packs', onTap: () => context.push('/store')),
+                  _MenuRow(icon: Icons.notifications_none_rounded, title: 'Notifications', subtitle: unread > 0 ? '$unread unread' : 'All caught up', onTap: () => context.push('/notifications'), last: true),
+                ],
+              ),
+            ),
+            const SizedBox(height: 16),
+            Text('Gallery, badges, customization and settings come in a later phase.', style: ValorText.caption.copyWith(color: t.textMuted)),
+            const SizedBox(height: 24),
+            ValorButton(label: 'Log out', variant: ValorButtonVariant.secondary, onPressed: () => ref.read(authProvider.notifier).logout()),
+          ],
         ),
       ),
     );
+  }
+}
+
+class _MenuRow extends StatelessWidget {
+  const _MenuRow({required this.icon, required this.title, required this.subtitle, required this.onTap, this.last = false, this.highlight = false});
+
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final VoidCallback onTap;
+  final bool last;
+  final bool highlight;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.tokens;
+    final row = InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(24),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        decoration: highlight || last ? null : BoxDecoration(border: Border(bottom: BorderSide(color: t.borderSubtle))),
+        child: Row(
+          children: [
+            Container(width: 40, height: 40, decoration: BoxDecoration(color: t.accentTint, borderRadius: BorderRadius.circular(12)), child: Icon(icon, size: 21, color: t.accentSecondary)),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title, style: ValorText.label.copyWith(color: t.textPrimary)),
+                  Text(subtitle, style: ValorText.caption.copyWith(color: t.textSecondary)),
+                ],
+              ),
+            ),
+            Icon(Icons.chevron_right_rounded, color: t.textSecondary),
+          ],
+        ),
+      ),
+    );
+    if (!highlight) return row;
+    return Container(decoration: BoxDecoration(color: t.accentTint, borderRadius: BorderRadius.circular(24), border: Border.all(color: t.accentStroke)), child: row);
   }
 }
 

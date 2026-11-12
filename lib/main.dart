@@ -36,6 +36,9 @@ class ValorApp extends ConsumerWidget {
       ref.invalidate(activeBattlesProvider);
       ref.invalidate(trendingClipsProvider);
       ref.invalidate(battleProvider);
+      for (final p in [myClipsProvider, myEntriesProvider, historyProvider, rematchesProvider, transactionsProvider, storeProvider, notificationsProvider, entryProvider, rematchProvider]) {
+        ref.invalidate(p);
+      }
       if (next.status != AuthStatus.signedIn) ref.invalidate(shellTabProvider);
     });
     return MaterialApp.router(

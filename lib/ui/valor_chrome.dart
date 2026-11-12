@@ -20,8 +20,10 @@ class ValorLogo extends StatelessWidget {
 
 /// Figma "Flow Top Bar": glass header with a 44×44 back button, under the status bar.
 class FlowTopBar extends StatelessWidget {
-  const FlowTopBar({super.key, this.title, this.trailing, this.onBack, this.filled = false});
+  const FlowTopBar({super.key, this.title, this.trailing, this.onBack, this.filled = false, this.closeIcon = false});
 
+  /// "×" instead of "‹" on exit screens (Figma: swap Back's icon to icon/close).
+  final bool closeIcon;
   final String? title;
 
   /// Small muted note on the right (e.g. "Anonymous 1v1").
@@ -48,9 +50,11 @@ class FlowTopBar extends StatelessWidget {
                 width: 44,
                 height: 44,
                 child: IconButton(
-                  tooltip: 'Back',
+                  tooltip: closeIcon ? 'Close' : 'Back',
                   onPressed: onBack ?? () => Navigator.of(context).maybePop(),
-                  icon: SvgPicture.asset('assets/icons/chevron-left.svg', width: 24, height: 24, colorFilter: ColorFilter.mode(t.textPrimary, BlendMode.srcIn)),
+                  icon: closeIcon
+                      ? Icon(Icons.close_rounded, size: 24, color: t.textPrimary)
+                      : SvgPicture.asset('assets/icons/chevron-left.svg', width: 24, height: 24, colorFilter: ColorFilter.mode(t.textPrimary, BlendMode.srcIn)),
                 ),
               ),
               const SizedBox(width: 4),

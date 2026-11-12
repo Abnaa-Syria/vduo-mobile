@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:video_player/video_player.dart';
 
@@ -30,7 +32,10 @@ class ClipPlayerScreen extends StatefulWidget {
 }
 
 class _ClipPlayerScreenState extends State<ClipPlayerScreen> {
-  late final VideoPlayerController _c = VideoPlayerController.networkUrl(Uri.parse(widget.url));
+  // Local files (a clip picked for upload) play from disk; everything else streams.
+  late final VideoPlayerController _c = widget.url.startsWith('file://')
+      ? VideoPlayerController.file(File(Uri.parse(widget.url).toFilePath()))
+      : VideoPlayerController.networkUrl(Uri.parse(widget.url));
   bool _failed = false;
   bool _controls = true;
 

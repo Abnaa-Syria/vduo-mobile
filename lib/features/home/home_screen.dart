@@ -205,9 +205,12 @@ class _Header extends ConsumerWidget {
           const Spacer(),
           // Credit chip: Voting Credits left (what the chip shows is client decision D9).
           Semantics(
-            label: 'Voting Credits: ${wallet?.voting.total ?? 0}',
+            button: true,
+            label: 'Wallet. Voting Credits: ${wallet?.voting.total ?? 0}',
             excludeSemantics: true,
-            child: Container(
+            child: GestureDetector(
+              onTap: () => context.push('/wallet'),
+              child: Container(
               height: 44,
               padding: const EdgeInsets.only(left: 10, right: 14),
               decoration: BoxDecoration(
@@ -225,6 +228,7 @@ class _Header extends ConsumerWidget {
                 ],
               ),
             ),
+            ),
           ),
           const SizedBox(width: 8),
           SizedBox(
@@ -235,7 +239,7 @@ class _Header extends ConsumerWidget {
                 Center(
                   child: IconButton(
                     tooltip: unread > 0 ? 'Notifications, $unread unread' : 'Notifications',
-                    onPressed: () => ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Notifications are coming in a later phase.'))),
+                    onPressed: () => context.push('/notifications'),
                     icon: VIcon('notification', color: t.textPrimary),
                   ),
                 ),

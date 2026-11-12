@@ -12,6 +12,7 @@ import '../../data/models.dart';
 import '../../data/providers.dart';
 import '../../ui/valor_button.dart';
 import '../../ui/valor_chrome.dart';
+import '../../ui/valor_sheets.dart';
 import '../../ui/valor_widgets.dart';
 import '../auth/auth_controller.dart';
 import 'battle_widgets.dart';
@@ -80,9 +81,13 @@ class _BattleScreenState extends ConsumerState<BattleScreen> {
     }
   }
 
-  Future<void> _showNoCredits() {
-    return showModalBottomSheet<void>(context: context, backgroundColor: Colors.transparent, barrierColor: const Color(0xB3090811), isScrollControlled: true, builder: (_) => const _NoCreditsSheet());
-  }
+  Future<void> _showNoCredits() => NoCreditsSheet.show(
+        context,
+        type: 'VOTING',
+        message: 'Each vote uses 1 Voting Credit. Your vote wasn’t submitted and nothing was deducted.',
+        note: 'Voters stay anonymous. The battle keeps running.',
+        returnLabel: 'Return to Battle',
+      );
 
   @override
   Widget build(BuildContext context) {
@@ -637,13 +642,16 @@ class _ResultsBody extends ConsumerWidget {
         ),
         ActionBar(
           children: [
-            ValorButton(
-              label: 'Back to Battle Arena',
-              onPressed: () {
-                ref.read(shellTabProvider.notifier).go(1);
-                context.go('/');
-              },
-            ),
+            if (battle.isParticipant)
+              ValorButton(label: 'View battle record', onPressed: () => context.push('/battles/${battle.id}/record'))
+            else
+              ValorButton(
+                label: 'Back to Battle Arena',
+                onPressed: () {
+                  ref.read(shellTabProvider.notifier).go(1);
+                  context.go('/');
+                },
+              ),
           ],
         ),
       ],
@@ -715,89 +723,6 @@ class _SplitBar extends StatelessWidget {
     return Semantics(
       label: 'Clip A $percentA percent, Clip B $percentB percent',
       child: Row(children: [bar(a, !empty && winner != 'B'), const SizedBox(width: 4), bar(b, !empty && winner != 'A')]),
-    );
-  }
-}
-
-// ───────────── No Voting Credits (Figma 08d) ─────────────
-
-class _NoCreditsSheet extends ConsumerWidget {
-  const _NoCreditsSheet();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final t = context.tokens;
-    final wallet = ref.watch(walletProvider).value?.voting;
-    final bottom = MediaQuery.paddingOf(context).bottom;
-    return Container(
-      decoration: BoxDecoration(
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(36)),
-        gradient: const LinearGradient(begin: Alignment(-0.6, -1), end: Alignment(0.6, 1), colors: [Color(0xFF341A5C), Color(0xFF1B1433), Color(0xFF14122C)]),
-        border: Border(top: BorderSide(color: t.accentStroke)),
-      ),
-      padding: EdgeInsets.fromLTRB(16, 10, 16, bottom + 16),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            width: 40,
-            height: 4,
-            decoration: BoxDecoration(color: t.glassStrokeStrong, borderRadius: BorderRadius.circular(2)),
-          ),
-          const SizedBox(height: 18),
-          Text('VOTING CREDITS', style: ValorText.overline.copyWith(color: t.accentText)),
-          const SizedBox(height: 8),
-          Text('No votes left', style: ValorText.sectionTitle.copyWith(color: t.textPrimary)),
-          const SizedBox(height: 8),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Text(
-              'Each vote uses 1 Voting Credit. Your vote wasn’t submitted and nothing was deducted.',
-              textAlign: TextAlign.center,
-              style: ValorText.body.copyWith(color: t.textSecondary),
-            ),
-          ),
-          const SizedBox(height: 20),
-          Container(
-            padding: const EdgeInsets.fromLTRB(16, 12, 20, 12),
-            decoration: BoxDecoration(
-              color: const Color(0x73090811),
-              borderRadius: BorderRadius.circular(24),
-              border: Border.all(color: t.glassStroke),
-            ),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text('Available Voting Credits', style: ValorText.label.copyWith(color: t.textPrimary)),
-                      const SizedBox(height: 2),
-                      Text(
-                        wallet == null ? '—' : '${wallet.free} of ${wallet.dailyAllowance} free left today · ${wallet.purchased} purchased',
-                        style: ValorText.caption.copyWith(color: t.textSecondary),
-                      ),
-                    ],
-                  ),
-                ),
-                Text('${wallet?.total ?? 0}', style: ValorText.timer.copyWith(color: t.textPrimary)),
-              ],
-            ),
-          ),
-          const SizedBox(height: 14),
-          Text('Voters stay anonymous. The battle keeps running.', style: ValorText.caption.copyWith(color: t.textMuted)),
-          const SizedBox(height: 14),
-          ValorButton(
-            label: 'Get Voting Credits',
-            onPressed: () {
-              Navigator.of(context).pop();
-              ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('The store comes in a later phase. Free credits reset every day.')));
-            },
-          ),
-          const SizedBox(height: 4),
-          ValorButton(label: 'Return to Battle', variant: ValorButtonVariant.ghost, onPressed: () => Navigator.of(context).pop()),
-        ],
-      ),
     );
   }
 }

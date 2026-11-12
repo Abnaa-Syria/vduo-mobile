@@ -6,7 +6,15 @@ import '../features/auth/auth_controller.dart';
 import '../features/auth/forgot_password_screen.dart';
 import '../features/auth/login_screen.dart';
 import '../features/auth/sign_up_screen.dart';
+import '../data/models.dart';
 import '../features/battles/battle_screen.dart';
+import '../features/battles/history_screen.dart';
+import '../features/battles/record_screen.dart';
+import '../features/battles/rematch_screen.dart';
+import '../features/notifications/notifications_screen.dart';
+import '../features/upload/entry_screen.dart';
+import '../features/upload/upload_flow.dart';
+import '../features/wallet/wallet_screens.dart';
 import '../features/shell/shell_screen.dart';
 import '../features/onboarding/onboarding_screen.dart';
 import '../features/onboarding/splash_screen.dart';
@@ -48,6 +56,17 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/forgot-password', builder: (_, state) => ForgotPasswordScreen(initialEmail: state.extra as String?)),
       GoRoute(path: '/', pageBuilder: (_, _) => _fade(const ShellScreen())),
       GoRoute(path: '/battles/:id', builder: (_, state) => BattleScreen(battleId: state.pathParameters['id']!)),
+      GoRoute(path: '/battles/:id/record', builder: (_, state) => RecordScreen(battleId: state.pathParameters['id']!)),
+      GoRoute(path: '/upload', pageBuilder: (_, state) => _slideUp(UploadFlowScreen(existingClipId: state.uri.queryParameters['clip']))),
+      GoRoute(path: '/entries/:id', builder: (_, state) => EntryScreen(entryId: state.pathParameters['id']!)),
+      GoRoute(path: '/history', builder: (_, _) => const HistoryScreen()),
+      GoRoute(path: '/rematches/:id', builder: (_, state) => RematchScreen(rematchId: state.pathParameters['id']!)),
+      GoRoute(path: '/wallet', builder: (_, _) => const WalletScreen()),
+      GoRoute(path: '/wallet/history', builder: (_, _) => const TransactionsScreen()),
+      GoRoute(path: '/store', builder: (_, state) => StoreScreen(initialTab: state.uri.queryParameters['tab'] == 'challenge' ? 1 : 0)),
+      GoRoute(path: '/store/review', builder: (_, state) => PurchaseReviewScreen(pack: state.extra! as CreditPack)),
+      GoRoute(path: '/store/success', builder: (_, state) => PurchaseSuccessScreen(result: state.extra! as PurchaseResult)),
+      GoRoute(path: '/notifications', builder: (_, _) => const NotificationsScreen()),
     ],
   );
 });
@@ -56,4 +75,14 @@ CustomTransitionPage<void> _fade(Widget child) => CustomTransitionPage(
       child: child,
       transitionDuration: const Duration(milliseconds: 350),
       transitionsBuilder: (_, animation, _, child) => FadeTransition(opacity: animation, child: child),
+    );
+
+/// Full-screen flows (Upload) rise from the bottom.
+CustomTransitionPage<void> _slideUp(Widget child) => CustomTransitionPage(
+      child: child,
+      transitionDuration: const Duration(milliseconds: 320),
+      transitionsBuilder: (_, animation, _, child) => SlideTransition(
+        position: Tween(begin: const Offset(0, 1), end: Offset.zero).animate(CurvedAnimation(parent: animation, curve: Curves.easeOutCubic)),
+        child: child,
+      ),
     );

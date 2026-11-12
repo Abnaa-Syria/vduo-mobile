@@ -132,4 +132,28 @@ class ApiClient {
   Future<T> post<T>(String path, {Object? body, Map<String, String>? headers, bool auth = true}) =>
       request<T>('POST', path, body: body, headers: headers, auth: auth);
   Future<T> delete<T>(String path) => request<T>('DELETE', path);
+
+  /// Multipart upload (video + fields) with progress 0..1. No receive timeout: big files take time.
+  Future<T> upload<T>(
+    String path,
+    FormData form, {
+    Map<String, String>? headers,
+    void Function(double progress)? onProgress,
+    CancelToken? cancelToken,
+  }) async {
+    try {
+      final res = await _dio.post<dynamic>(
+        path,
+        data: form,
+        cancelToken: cancelToken,
+        options: Options(headers: headers, contentType: 'multipart/form-data', sendTimeout: const Duration(minutes: 10), receiveTimeout: const Duration(minutes: 2)),
+        onSendProgress: (sent, total) {
+          if (total > 0) onProgress?.call(sent / total);
+        },
+      );
+      return (res.data as Map)['data'] as T;
+    } catch (e) {
+      throw ApiException.from(e);
+    }
+  }
 }

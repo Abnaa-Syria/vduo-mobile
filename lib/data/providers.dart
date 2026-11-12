@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../features/auth/auth_controller.dart';
@@ -8,10 +10,18 @@ typedef Json = Map<String, dynamic>;
 List<T> _items<T>(Object? data, T Function(Json) parse) =>
     [for (final item in ((data as Map)['items'] as List)) parse((item as Map).cast())];
 
-final gamesProvider = FutureProvider<List<Game>>((ref) async {
+/// A random key for write requests that must never run twice (votes, entries, purchases).
+String newIdempotencyKey() {
+  final r = Random.secure();
+  return List.generate(16, (_) => r.nextInt(256).toRadixString(16).padLeft(2, '0')).join();
+}
+
+final gameDetailsProvider = FutureProvider<List<GameDetail>>((ref) async {
   final data = await ref.watch(apiClientProvider).get<List<dynamic>>('/v1/games');
-  return [for (final g in data) Game.fromJson((g as Map).cast())];
+  return [for (final g in data) GameDetail.fromJson((g as Map).cast())];
 });
+
+final gamesProvider = FutureProvider<List<Game>>((ref) => ref.watch(gameDetailsProvider.future));
 
 final walletProvider = FutureProvider<Wallet>((ref) async {
   return Wallet.fromJson(await ref.watch(apiClientProvider).get<Json>('/v1/wallet'));
@@ -42,6 +52,62 @@ final trendingClipsProvider = FutureProvider.family<List<FeedClip>, String?>((re
   return _items(data, FeedClip.fromJson);
 });
 
+/// My own clips (gallery), including ones waiting for an opponent or in a live battle.
+final myClipsProvider = FutureProvider<List<FeedClip>>((ref) async {
+  final data = await ref.watch(apiClientProvider).get<Json>('/v1/clips/mine', query: {'pageSize': 50});
+  return _items(data, FeedClip.fromJson);
+});
+
+// ── Battle entries & history ──
+
+final myEntriesProvider = FutureProvider<List<BattleEntry>>((ref) async {
+  final data = await ref.watch(apiClientProvider).get<List<dynamic>>('/v1/battles/entries');
+  return [for (final e in data) BattleEntry.fromJson((e as Map).cast())];
+});
+
+final entryProvider = FutureProvider.family<BattleEntry, String>((ref, id) async {
+  return BattleEntry.fromJson(await ref.watch(apiClientProvider).get<Json>('/v1/battles/entries/$id'));
+});
+
+typedef HistoryQuery = ({String? gameId, String? result});
+
+final historyProvider = FutureProvider.family<History, HistoryQuery>((ref, q) async {
+  final data = await ref.watch(apiClientProvider).get<Json>('/v1/battles/history', query: {'pageSize': 50, 'gameId': ?q.gameId, 'result': ?q.result});
+  final meta = (data['meta'] as Map).cast<String, dynamic>();
+  return History(
+    stats: HistoryStats.fromJson((data['stats'] as Map).cast()),
+    items: _items(data, HistoryItem.fromJson),
+    hasMore: (meta['totalPages'] as num) > 1,
+  );
+});
+
+final rematchesProvider = FutureProvider<List<Rematch>>((ref) async {
+  final data = await ref.watch(apiClientProvider).get<List<dynamic>>('/v1/rematches');
+  return [for (final r in data) Rematch.fromJson((r as Map).cast())];
+});
+
+final rematchProvider = FutureProvider.family<Rematch, String>((ref, id) async {
+  return Rematch.fromJson(await ref.watch(apiClientProvider).get<Json>('/v1/rematches/$id'));
+});
+
+// ── Wallet & store ──
+
+final transactionsProvider = FutureProvider.family<List<LedgerEntry>, String?>((ref, type) async {
+  final data = await ref.watch(apiClientProvider).get<Json>('/v1/wallet/transactions', query: {'pageSize': 100, 'type': ?type});
+  return _items(data, LedgerEntry.fromJson);
+});
+
+final storeProvider = FutureProvider<StoreCatalog>((ref) async {
+  return StoreCatalog.fromJson(await ref.watch(apiClientProvider).get<Json>('/v1/store'));
+});
+
+// ── Notifications ──
+
+final notificationsProvider = FutureProvider<List<AppNotification>>((ref) async {
+  final data = await ref.watch(apiClientProvider).get<Json>('/v1/notifications', query: {'pageSize': 50});
+  return _items(data, AppNotification.fromJson);
+});
+
 /// Selected bottom tab: 0 Home · 1 Battles · 2 Upload · 3 Leaderboard · 4 Profile.
 final shellTabProvider = NotifierProvider<ShellTab, int>(ShellTab.new);
 
@@ -51,9 +117,15 @@ class ShellTab extends Notifier<int> {
   void go(int index) => state = index;
 }
 
-/// Refreshes everything that changes after a vote or when coming back to a list.
+/// Refreshes everything that changes after a vote, an entry or a purchase.
 void refreshBattleData(WidgetRef ref) {
   ref.invalidate(featuredBattleProvider);
   ref.invalidate(activeBattlesProvider);
   ref.invalidate(walletProvider);
+  ref.invalidate(myEntriesProvider);
+  ref.invalidate(myClipsProvider);
+  ref.invalidate(historyProvider);
+  ref.invalidate(transactionsProvider);
+  ref.invalidate(storeProvider);
+  ref.invalidate(unreadCountProvider);
 }

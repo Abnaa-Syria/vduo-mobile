@@ -1,6 +1,8 @@
 /// Plain models for the player API responses.
 library;
 
+part 'models_phase3.dart';
+
 DateTime _date(Object? v) => DateTime.parse(v as String).toLocal();
 
 class Game {
@@ -23,8 +25,11 @@ class PlayerSummary {
 }
 
 class BattleClip {
-  const BattleClip({required this.side, this.videoUrl, this.thumbnailUrl, this.durationSec, required this.isMine, this.title, this.player});
+  const BattleClip({required this.side, this.clipId, this.videoUrl, this.thumbnailUrl, this.durationSec, required this.isMine, this.title, this.player});
   final String side; // 'A' | 'B'
+
+  /// Only after voting has closed.
+  final String? clipId;
   final String? videoUrl;
   final String? thumbnailUrl;
   final int? durationSec;
@@ -36,6 +41,7 @@ class BattleClip {
 
   factory BattleClip.fromJson(Map<String, dynamic> j) => BattleClip(
         side: j['side'] as String,
+        clipId: j['clipId'] as String?,
         videoUrl: j['videoUrl'] as String?,
         thumbnailUrl: j['thumbnailUrl'] as String?,
         durationSec: (j['durationSec'] as num?)?.toInt(),
@@ -76,8 +82,11 @@ class Battle {
     required this.canVote,
     required this.clips,
     this.results,
+    this.rematch,
   });
 
+  /// Participants only: whether a rematch can be (or was) requested.
+  final RematchState? rematch;
   final String id;
   final String status; // ACTIVE | CLOSED | CANCELLED
   final Game game;
@@ -106,6 +115,7 @@ class Battle {
         canVote: j['canVote'] == true,
         clips: [for (final c in j['clips'] as List) BattleClip.fromJson((c as Map).cast())],
         results: j['results'] is Map ? BattleResults.fromJson((j['results'] as Map).cast()) : null,
+        rematch: j['rematch'] is Map ? RematchState.fromJson((j['rematch'] as Map).cast()) : null,
       );
 }
 
@@ -122,7 +132,14 @@ class FeedClip {
     required this.game,
     required this.owner,
     required this.likedByMe,
+    this.waitingForOpponent = false,
+    this.liveBattleId,
   });
+
+  /// Only meaningful in the player's own gallery: the clip is waiting or in a live battle.
+  final bool waitingForOpponent;
+  final String? liveBattleId;
+  bool get isLive => waitingForOpponent || liveBattleId != null;
 
   final String id;
   final String title;
@@ -162,6 +179,8 @@ class FeedClip {
         game: Game.fromJson((j['game'] as Map).cast()),
         owner: PlayerSummary.fromJson((j['owner'] as Map).cast()),
         likedByMe: j['likedByMe'] == true,
+        waitingForOpponent: (j['live'] as Map?)?['waitingForOpponent'] == true,
+        liveBattleId: (j['live'] as Map?)?['battleId'] as String?,
       );
 }
 
