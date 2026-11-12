@@ -1,0 +1,9 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="140" height="720" viewBox="0 0 140 720" fill="none" xmlns="http://www.w3.org/2000/svg">
+<ellipse id="Light pillar" cx="70" cy="360" rx="70" ry="360" fill="url(#paint0_radial_0_24)"/>
+<defs>
+<radialGradient id="paint0_radial_0_24" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(70 360) scale(70 360)">
+<stop stop-color="#B38BFF" stop-opacity="0.12"/>
+<stop offset="1" stop-color="#B38BFF" stop-opacity="0"/>
+</radialGradient>
+</defs>
+</svg>

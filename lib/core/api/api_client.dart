@@ -1,0 +1,132 @@
+import 'dart:async';
+
+import 'package:dio/dio.dart';
+
+import '../config.dart';
+import '../storage/session_storage.dart';
+
+/// An error from the VALOR API (`{ error: { code, message, details } }`) or the network.
+class ApiException implements Exception {
+  ApiException({required this.code, required this.message, this.status, this.details});
+
+  final String code;
+  final String message;
+  final int? status;
+  final Object? details;
+
+  bool get isNetwork => code == 'NETWORK_ERROR';
+
+  /// Field names the server rejected (e.g. 409 CONFLICT on sign-up lists `fields`).
+  List<String> get fields {
+    final d = details;
+    if (d is Map && d['fields'] is List) return (d['fields'] as List).cast<String>();
+    if (d is List) {
+      return d.whereType<Map>().map((e) => '${(e['path'] ?? '')}').where((p) => p.isNotEmpty).toList();
+    }
+    return const [];
+  }
+
+  static ApiException from(Object error) {
+    if (error is ApiException) return error;
+    if (error is DioException) {
+      final data = error.response?.data;
+      if (data is Map && data['error'] is Map) {
+        final e = data['error'] as Map;
+        return ApiException(
+          code: '${e['code'] ?? 'ERROR'}',
+          message: '${e['message'] ?? 'Something went wrong'}',
+          status: error.response?.statusCode,
+          details: e['details'],
+        );
+      }
+      if (error.response == null) {
+        return ApiException(code: 'NETWORK_ERROR', message: 'No connection. Check your internet and try again.');
+      }
+      return ApiException(code: 'HTTP_${error.response?.statusCode}', message: 'Something went wrong', status: error.response?.statusCode);
+    }
+    return ApiException(code: 'UNKNOWN', message: '$error');
+  }
+
+  @override
+  String toString() => 'ApiException($code, $message)';
+}
+
+/// HTTP client for the player API. Adds the access token, refreshes it once on 401,
+/// and calls [onSessionExpired] when the refresh token no longer works.
+class ApiClient {
+  ApiClient(this._storage, {required this.onSessionExpired}) {
+    _dio = Dio(BaseOptions(
+      baseUrl: AppConfig.apiUrl,
+      connectTimeout: const Duration(seconds: 15),
+      receiveTimeout: const Duration(seconds: 30),
+      contentType: 'application/json',
+    ));
+    _dio.interceptors.add(QueuedInterceptorsWrapper(
+      onRequest: (options, handler) async {
+        final token = await _storage.accessToken();
+        if (token != null && options.extra['auth'] != false) options.headers['Authorization'] = 'Bearer $token';
+        handler.next(options);
+      },
+      onError: (error, handler) async {
+        final request = error.requestOptions;
+        final unauthorized = error.response?.statusCode == 401;
+        if (!unauthorized || request.extra['auth'] == false || request.extra['retried'] == true) {
+          return handler.next(error);
+        }
+        final refreshed = await _refresh();
+        if (!refreshed) {
+          await onSessionExpired();
+          return handler.next(error);
+        }
+        request.extra['retried'] = true;
+        request.headers['Authorization'] = 'Bearer ${await _storage.accessToken()}';
+        try {
+          handler.resolve(await _dio.fetch(request));
+        } on DioException catch (e) {
+          handler.next(e);
+        }
+      },
+    ));
+  }
+
+  final SessionStorage _storage;
+  final Future<void> Function() onSessionExpired;
+  late final Dio _dio;
+
+  Future<bool> _refresh() async {
+    final refreshToken = await _storage.refreshToken();
+    if (refreshToken == null) return false;
+    try {
+      final res = await Dio(BaseOptions(baseUrl: AppConfig.apiUrl)).post('/v1/auth/refresh', data: {'refreshToken': refreshToken});
+      final data = res.data['data'] as Map;
+      await _storage.saveTokens(access: data['accessToken'] as String, refresh: data['refreshToken'] as String);
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// Calls the API and returns the `data` field. Throws [ApiException].
+  Future<T> request<T>(
+    String method,
+    String path, {
+    Object? body,
+    Map<String, dynamic>? query,
+    bool auth = true,
+  }) async {
+    try {
+      final res = await _dio.request<dynamic>(
+        path,
+        data: body,
+        queryParameters: query,
+        options: Options(method: method, extra: {'auth': auth}),
+      );
+      return (res.data as Map)['data'] as T;
+    } catch (e) {
+      throw ApiException.from(e);
+    }
+  }
+
+  Future<T> get<T>(String path, {Map<String, dynamic>? query}) => request<T>('GET', path, query: query);
+  Future<T> post<T>(String path, {Object? body, bool auth = true}) => request<T>('POST', path, body: body, auth: auth);
+}
