@@ -73,7 +73,10 @@ class ApiClient {
         if (!unauthorized || request.extra['auth'] == false || request.extra['retried'] == true) {
           return handler.next(error);
         }
-        final refreshed = await _refresh();
+        // Another request already refreshed the session while this one was in flight: just retry.
+        final sent = (request.headers['Authorization'] as String?)?.replaceFirst('Bearer ', '');
+        final current = await _storage.accessToken();
+        final refreshed = (current != null && sent != null && current != sent) || await _refresh();
         if (!refreshed) {
           await onSessionExpired();
           return handler.next(error);
