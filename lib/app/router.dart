@@ -14,6 +14,7 @@ import '../features/battles/rematch_screen.dart';
 import '../features/notifications/notifications_screen.dart';
 import '../features/profile/clip_screen.dart';
 import '../features/profile/gallery_screen.dart';
+import '../features/profile/invite_badges_screens.dart';
 import '../features/profile/profile_screen.dart';
 import '../features/settings/settings_screen.dart';
 import '../features/studio/gift_screens.dart';
@@ -75,6 +76,9 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/notifications', builder: (_, _) => const NotificationsScreen()),
       GoRoute(path: '/players/:id', builder: (_, state) => ProfileScreen(playerId: state.pathParameters['id']!)),
       GoRoute(path: '/clips/:id', builder: (_, state) => ClipScreen(clipId: state.pathParameters['id']!, openComments: state.uri.queryParameters['comments'] == '1')),
+      GoRoute(path: '/invite', builder: (_, _) => const InviteScreen()),
+      GoRoute(path: '/badges', builder: (_, _) => const BadgesScreen()),
+      GoRoute(path: '/players/:id/badges', builder: (_, state) => BadgesScreen(playerId: state.pathParameters['id']!)),
       GoRoute(path: '/gallery', builder: (_, _) => const GalleryScreen()),
       GoRoute(path: '/settings', builder: (_, _) => const SettingsScreen()),
       GoRoute(path: '/studio', builder: (_, _) => const StudioScreen()),

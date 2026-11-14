@@ -45,6 +45,7 @@ dependencies:
   image_picker: ^1.2.4
   path_provider: ^2.1.6
   fc_native_video_thumbnail: ^4.0.0
+  share_plus: ^13.3.1
 
 dev_dependencies:
   flutter_test:

@@ -13,6 +13,7 @@ import '../../ui/valor_button.dart';
 import '../../ui/valor_sheets.dart';
 import '../../ui/valor_widgets.dart';
 import '../auth/auth_controller.dart';
+import 'invite_badges_screens.dart';
 import 'report_sheet.dart';
 
 /// Figma 12 — My Profile (as the Profile tab) and 16 — Player Profile (public, [playerId] set).
@@ -494,7 +495,16 @@ class _BadgesStrip extends ConsumerWidget {
               Expanded(
                 child: Text('Badges', style: ValorText.sectionTitle.copyWith(color: t.textPrimary)),
               ),
-              Text('$earned of ${badges.length} earned', style: ValorText.caption.copyWith(color: t.textMuted)),
+              InkWell(
+                onTap: () => context.push(playerId == null ? '/badges' : '/players/$playerId/badges'),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 8),
+                  child: Row(children: [
+                    Text('$earned of ${badges.length} earned', style: ValorText.caption.copyWith(color: t.accentText)),
+                    Icon(Icons.chevron_right_rounded, size: 18, color: t.accentText),
+                  ]),
+                ),
+              ),
             ],
           ),
         ),
@@ -523,21 +533,7 @@ class _BadgeTile extends StatelessWidget {
     final t = context.tokens;
     final on = badge.earned;
     return GestureDetector(
-      onTap: () => showValorSheet<void>(
-        context,
-        builder: (sheet) => Column(
-          children: [
-            SheetHeading(
-              icon: Icon(on ? Icons.military_tech_rounded : Icons.lock_outline_rounded, size: 48, color: on ? const Color(0xFFE8CD92) : t.textMuted),
-              overline: on ? 'Badge earned' : 'Locked badge',
-              title: badge.name,
-              message: [?badge.description, ?badge.rule, if (on) 'Earned ${timeAgo(badge.earnedAt!).toLowerCase()}'].join('\n'),
-            ),
-            const SizedBox(height: 18),
-            ValorButton(label: 'Close', variant: ValorButtonVariant.secondary, onPressed: () => Navigator.of(sheet).pop()),
-          ],
-        ),
-      ),
+      onTap: () => showBadgeSheet(context, badge),
       child: Container(
         width: 96,
         padding: const EdgeInsets.all(10),
@@ -545,21 +541,12 @@ class _BadgeTile extends StatelessWidget {
           borderRadius: BorderRadius.circular(20),
           gradient: on ? LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [t.badgeTop, t.badgeBottom]) : null,
           color: on ? null : t.surface.withValues(alpha: 0.6),
-          border: Border.all(color: on ? const Color(0x59DDBB76) : t.glassStroke),
+          border: Border.all(color: on ? t.glassStrokeStrong : t.glassStroke),
         ),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            badge.iconUrl != null
-                ? SizedBox(
-                    width: 40,
-                    height: 40,
-                    child: Opacity(
-                      opacity: on ? 1 : 0.35,
-                      child: NetImage(badge.iconUrl, fit: BoxFit.contain),
-                    ),
-                  )
-                : Icon(on ? Icons.military_tech_rounded : Icons.lock_outline_rounded, size: 34, color: on ? const Color(0xFFE8CD92) : t.textMuted),
+            BadgeMedal(badge: badge, size: 42),
             const SizedBox(height: 8),
             Text(
               badge.name,

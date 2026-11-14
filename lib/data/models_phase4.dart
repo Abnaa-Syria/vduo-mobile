@@ -35,6 +35,8 @@ class Profile {
     this.inviteUrl,
     this.referralCode,
     this.hideReferralCount = true,
+    this.referralPoints,
+    this.referralPointsEarned,
     required this.mine,
   });
 
@@ -58,6 +60,10 @@ class Profile {
   final String? inviteUrl;
   final String? referralCode;
   final bool hideReferralCount;
+
+  /// Mine only: popularity per friend who joins, and earned so far.
+  final int? referralPoints;
+  final int? referralPointsEarned;
   final bool mine;
 
   factory Profile.fromJson(Map<String, dynamic> j, {required bool mine}) => Profile(
@@ -77,18 +83,24 @@ class Profile {
         inviteUrl: j['inviteUrl'] as String?,
         referralCode: j['referralCode'] as String?,
         hideReferralCount: j['hideReferralCount'] != false,
+        referralPoints: (j['referralPoints'] as num?)?.toInt(),
+        referralPointsEarned: (j['referralPointsEarned'] as num?)?.toInt(),
         mine: mine,
       );
 }
 
 class BadgeItem {
-  const BadgeItem({required this.id, required this.name, this.description, this.iconUrl, this.earnedAt, this.rule});
+  const BadgeItem({required this.id, required this.name, this.description, this.iconUrl, this.earnedAt, this.rule, this.metric, this.pending = false});
   final String id;
   final String name;
   final String? description;
   final String? iconUrl;
   final DateTime? earnedAt;
   final String? rule;
+
+  /// battlesWon | battlesPlayed | gamesPlayed | clipsPublished (null = manual / pending).
+  final String? metric;
+  final bool pending;
 
   bool get earned => earnedAt != null;
 
@@ -109,6 +121,8 @@ class BadgeItem {
       iconUrl: j['iconUrl'] as String?,
       earnedAt: _dateOrNull(j['earnedAt']),
       rule: rule,
+      metric: c?['metric'] as String?,
+      pending: j['isCriteriaPending'] == true,
     );
   }
 }

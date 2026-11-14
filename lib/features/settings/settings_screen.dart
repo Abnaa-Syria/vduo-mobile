@@ -30,7 +30,6 @@ class SettingsScreen extends ConsumerStatefulWidget {
 
 class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   bool _uploading = false;
-  bool? _hideCount; // optimistic toggle
 
   void _profileChanged() {
     ref.invalidate(myProfileProvider);
@@ -79,19 +78,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     if (saved == true) {
       _profileChanged();
       if (mounted) _toast(context, 'Username updated');
-    }
-  }
-
-  Future<void> _toggleHide(bool hide) async {
-    setState(() => _hideCount = hide);
-    try {
-      await ref.read(apiClientProvider).request<dynamic>('PATCH', '/v1/me', body: {'hideReferralCount': hide});
-      ref.invalidate(myProfileProvider);
-    } catch (e) {
-      if (mounted) {
-        setState(() => _hideCount = !hide);
-        _toast(context, ApiException.from(e).message);
-      }
     }
   }
 
@@ -201,22 +187,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               row(Icons.thumb_up_alt_outlined, 'Popularity & gifts', value: '${formatCount(p.popularity)} popularity', onTap: () => context.push('/popularity')),
             ]),
             group('Invite friends', [
-              if (p.referralCode != null)
-                row(Icons.confirmation_number_outlined, 'Your invite code', value: p.referralCode, onTap: () async {
-                  await Clipboard.setData(ClipboardData(text: p.referralCode!));
-                  if (context.mounted) _toast(context, 'Invite code copied');
-                }, trailing: Icon(Icons.copy_rounded, size: 18, color: t.textMuted)),
-              if (p.inviteUrl != null)
-                row(Icons.link_rounded, 'Copy invite link', value: p.inviteUrl, onTap: () async {
-                  await Clipboard.setData(ClipboardData(text: p.inviteUrl!));
-                  if (context.mounted) _toast(context, 'Invite link copied');
-                }, trailing: Icon(Icons.copy_rounded, size: 18, color: t.textMuted)),
-              row(
-                Icons.visibility_off_outlined,
-                'Hide invite count',
-                value: 'Hidden on your public profile',
-                trailing: Switch(value: _hideCount ?? p.hideReferralCount, onChanged: _toggleHide, activeTrackColor: t.accent),
-              ),
+              row(Icons.person_add_alt_rounded, 'Invite friends', value: '+${p.referralPoints ?? 10} popularity per friend', onTap: () => context.push('/invite')),
+              row(Icons.military_tech_outlined, 'Badges', onTap: () => context.push('/badges')),
             ]),
             group('Credits', [
               row(Icons.account_balance_wallet_outlined, 'Wallet', onTap: () => context.push('/wallet')),
