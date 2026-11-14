@@ -14,7 +14,7 @@ Future<T?> showValorSheet<T>(BuildContext context, {required WidgetBuilder build
     context: context,
     useRootNavigator: true,
     backgroundColor: Colors.transparent,
-    barrierColor: const Color(0xB3090811),
+    barrierColor: const Color(0x99090811),
     isScrollControlled: true,
     isDismissible: dismissible,
     enableDrag: dismissible,
@@ -31,24 +31,70 @@ class _SheetFrame extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.tokens;
     final bottom = MediaQuery.paddingOf(context).bottom;
+    const radius = BorderRadius.vertical(top: Radius.circular(36));
     return Container(
       constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.88),
-      decoration: BoxDecoration(
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(36)),
-        gradient: LinearGradient(begin: const Alignment(-0.6, -1), end: const Alignment(0.6, 1), colors: [context.tokens.signature1, context.tokens.signature2, context.tokens.signature3]),
-        border: Border(top: BorderSide(color: t.accentStroke)),
-      ),
-      padding: EdgeInsets.fromLTRB(16, 10, 16, bottom + 16),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(width: 40, height: 4, decoration: BoxDecoration(color: t.glassStrokeStrong, borderRadius: BorderRadius.circular(2))),
-          const SizedBox(height: 18),
-          Flexible(child: SingleChildScrollView(child: child)),
+      decoration: const BoxDecoration(
+        borderRadius: radius,
+        boxShadow: [
+          BoxShadow(color: Color(0x80000000), blurRadius: 16, offset: Offset(0, -8)),
+          BoxShadow(color: Color(0x427C3AED), blurRadius: 40, offset: Offset(0, -6)),
         ],
+      ),
+      child: ClipRRect(
+        borderRadius: radius,
+        child: CustomPaint(
+          painter: _SheetPainter(t),
+          child: Padding(
+            padding: EdgeInsets.fromLTRB(16, 12, 16, bottom > 0 ? (bottom + 6 > 40 ? bottom + 6 : 40) : 40),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(width: 40, height: 4, decoration: BoxDecoration(color: t.textMuted, borderRadius: BorderRadius.circular(2))),
+                const SizedBox(height: 16),
+                Flexible(child: SingleChildScrollView(child: child)),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }
+}
+
+class _SheetPainter extends CustomPainter {
+  _SheetPainter(this.t);
+  final ValorTokens t;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rect = Offset.zero & size;
+    canvas.drawRect(
+      rect,
+      Paint()
+        ..shader = LinearGradient(
+          begin: const Alignment(-0.7, -1),
+          end: const Alignment(0.7, 1),
+          stops: const [0, 0.58, 1],
+          colors: [t.signature1, t.signature2, t.signature3],
+        ).createShader(rect),
+    );
+    paintSignatureGlows(canvas, rect);
+    // Rim light: lilac from the top edge, indigo from the bottom.
+    canvas.drawRect(
+      rect,
+      Paint()
+        ..shader = LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          stops: const [0, 0.12, 0.8, 1],
+          colors: [t.accentSecondary.withValues(alpha: 0.34), t.accentSecondary.withValues(alpha: 0), const Color(0x003548A2), const Color(0x733548A2)],
+        ).createShader(rect),
+    );
+  }
+
+  @override
+  bool shouldRepaint(_SheetPainter old) => old.t != t;
 }
 
 /// Overline + title + message, centred, for sheets.
@@ -66,10 +112,10 @@ class SheetHeading extends StatelessWidget {
     return Column(
       children: [
         if (icon != null) ...[icon!, const SizedBox(height: 14)],
-        if (overline != null) ...[Text(overline!.toUpperCase(), style: ValorText.overline.copyWith(color: t.accentText)), const SizedBox(height: 8)],
+        if (overline != null) ...[Text(overline!.toUpperCase(), style: ValorText.overline.copyWith(color: t.accentText)), const SizedBox(height: 6)],
         Text(title, textAlign: TextAlign.center, style: ValorText.sectionTitle.copyWith(color: t.textPrimary)),
         if (message != null) ...[
-          const SizedBox(height: 8),
+          const SizedBox(height: 6),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 12),
             child: Text(message!, textAlign: TextAlign.center, style: ValorText.body.copyWith(color: t.textSecondary)),
@@ -80,20 +126,48 @@ class SheetHeading extends StatelessWidget {
   }
 }
 
-/// Green check medallion (success sheets).
+/// Figma success mark in sheets: the Vuesax tick-circle (bold) in success green.
 class SuccessMark extends StatelessWidget {
-  const SuccessMark({super.key, this.size = 48});
+  const SuccessMark({super.key, this.size = 56});
+
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => VIcon('tick-circle-bold', size: size, color: const Color(0xFF4CC49A));
+}
+
+/// Figma full-screen success hero: violet 72 medallion (135° ctaStart→ctaEnd) with a tick,
+/// a 112 ring and a soft light behind it (22 Purchase complete, 00i Account created…).
+class SuccessMedallion extends StatelessWidget {
+  const SuccessMedallion({super.key, this.size = 72});
 
   final double size;
 
   @override
   Widget build(BuildContext context) {
     final t = context.tokens;
-    return Container(
-      width: size,
-      height: size,
-      decoration: BoxDecoration(color: t.successText.withValues(alpha: 0.9), shape: BoxShape.circle, boxShadow: [BoxShadow(color: t.successText.withValues(alpha: 0.4), blurRadius: 24)]),
-      child: Icon(Icons.check_rounded, color: const Color(0xFF0B1F18), size: size * 0.6),
+    final ring = size * 112 / 72;
+    return SizedBox(
+      width: ring + 160,
+      height: ring + 120,
+      child: Stack(alignment: Alignment.center, children: [
+        Container(
+          width: ring + 160,
+          height: ring + 120,
+          decoration: BoxDecoration(gradient: RadialGradient(colors: [t.accent.withValues(alpha: 0.30), t.accent.withValues(alpha: 0)])),
+        ),
+        Container(width: ring, height: ring, decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: t.accentStroke))),
+        Container(
+          width: size,
+          height: size,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, stops: const [0, 0.714], colors: [t.ctaStart, t.ctaEnd]),
+            boxShadow: [BoxShadow(color: t.accent.withValues(alpha: 0.55), blurRadius: 30, spreadRadius: -4, offset: const Offset(0, 10))],
+          ),
+          child: Center(child: VIcon('tick-circle-bold', size: size / 2, color: t.onAccent)),
+        ),
+      ]),
     );
   }
 }
@@ -269,9 +343,9 @@ class InfoPill extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.tokens;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-      decoration: BoxDecoration(color: t.surface, borderRadius: BorderRadius.circular(10), border: Border.all(color: t.borderSubtle)),
-      child: Text(text, style: ValorText.secondary.copyWith(color: t.textPrimary)),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+      decoration: BoxDecoration(color: t.surfaceRaised, borderRadius: BorderRadius.circular(10), border: Border.all(color: t.borderSubtle)),
+      child: Text(text, style: ValorText.secondary.copyWith(color: t.textSecondary)),
     );
   }
 }
@@ -290,7 +364,11 @@ class StatusChip extends StatelessWidget {
     final c = color ?? t.accentSecondary;
     return Container(
       padding: const EdgeInsets.fromLTRB(10, 6, 12, 6),
-      decoration: BoxDecoration(color: c.withValues(alpha: 0.16), borderRadius: BorderRadius.circular(12), border: Border.all(color: c.withValues(alpha: 0.45))),
+      decoration: BoxDecoration(
+        color: color == null ? t.accentTint : c.withValues(alpha: 0.16),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: color == null ? t.accentStroke : c.withValues(alpha: 0.45)),
+      ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -345,12 +423,15 @@ class _PulseDotState extends State<_PulseDot> with SingleTickerProviderStateMixi
 
 /// Large page title with overline (Wallet, Store, History…).
 class PageTitle extends StatelessWidget {
-  const PageTitle({super.key, this.overline, required this.title, this.subtitle, this.trailing});
+  const PageTitle({super.key, this.overline, required this.title, this.subtitle, this.trailing, this.titleStyle});
 
   final String? overline;
   final String title;
   final String? subtitle;
   final Widget? trailing;
+
+  /// Defaults to Display/Hero (32); studio pages use Screen Title (26).
+  final TextStyle? titleStyle;
 
   @override
   Widget build(BuildContext context) {
@@ -363,8 +444,8 @@ class PageTitle extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               if (overline != null) ...[Text(overline!.toUpperCase(), style: ValorText.overline.copyWith(color: t.accentText)), const SizedBox(height: 6)],
-              Text(title, style: ValorText.hero.copyWith(color: t.textPrimary)),
-              if (subtitle != null) ...[const SizedBox(height: 6), Text(subtitle!, style: ValorText.body.copyWith(color: t.textSecondary))],
+              Text(title, style: (titleStyle ?? ValorText.hero).copyWith(color: t.textPrimary)),
+              if (subtitle != null) ...[const SizedBox(height: 8), Text(subtitle!, style: ValorText.secondary.copyWith(color: t.textSecondary))],
             ],
           ),
         ),
@@ -374,36 +455,53 @@ class PageTitle extends StatelessWidget {
   }
 }
 
-/// Underlined text tabs (All / Won / Lost, Voting Packs / Challenge Packs).
+/// Figma "Tab": 44 high, px16, 3px accent indicator with rounded top corners. [divider] draws the
+/// full-width baseline (History only).
 class TextTabs extends StatelessWidget {
-  const TextTabs({super.key, required this.tabs, required this.index, required this.onChanged});
+  const TextTabs({super.key, required this.tabs, required this.index, required this.onChanged, this.divider = false});
 
   final List<String> tabs;
   final int index;
   final ValueChanged<int> onChanged;
+  final bool divider;
 
   @override
   Widget build(BuildContext context) {
     final t = context.tokens;
     return Container(
-      decoration: BoxDecoration(border: Border(bottom: BorderSide(color: t.borderSubtle))),
+      decoration: divider ? BoxDecoration(border: Border(bottom: BorderSide(color: t.borderSubtle))) : null,
       child: Row(
         children: [
-          for (var i = 0; i < tabs.length; i++)
+          for (var i = 0; i < tabs.length; i++) ...[
+            if (i > 0) const SizedBox(width: 4),
             Semantics(
               selected: i == index,
               button: true,
               child: InkWell(
                 onTap: () => onChanged(i),
-                child: Container(
-                  height: 48,
-                  padding: const EdgeInsets.symmetric(horizontal: 14),
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(border: Border(bottom: BorderSide(color: i == index ? t.accentSecondary : Colors.transparent, width: 3))),
-                  child: Text(tabs[i], style: ValorText.label.copyWith(color: i == index ? t.textPrimary : t.textMuted)),
+                child: SizedBox(
+                  height: 44,
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 0, 16, 9),
+                        child: Text(tabs[i], style: ValorText.label.copyWith(color: i == index ? t.textPrimary : t.textMuted)),
+                      ),
+                      Container(
+                        height: 3,
+                        width: 28 + tabs[i].length * 7.6,
+                        decoration: BoxDecoration(
+                          color: i == index ? t.accentSecondary : Colors.transparent,
+                          borderRadius: const BorderRadius.vertical(top: Radius.circular(3)),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
+          ],
         ],
       ),
     );

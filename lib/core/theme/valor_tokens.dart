@@ -55,6 +55,11 @@ class ValorTokens extends ThemeExtension<ValorTokens> {
     this.signature1 = const Color(0xFF341A5C),
     this.signature2 = const Color(0xFF1B1433),
     this.signature3 = const Color(0xFF0E0B19),
+    this.rimStart = const Color(0x24FFFFFF),
+    this.accentStrokeSoft = const Color(0x40B38BFF),
+    this.accentTintStrong = const Color(0x3D7C3AED),
+    this.cardAccentTop2 = const Color(0xFF271B45),
+    this.inset = const Color(0x73090811),
   });
 
   final Brightness brightness;
@@ -108,11 +113,26 @@ class ValorTokens extends ThemeExtension<ValorTokens> {
   final Color signature1;
   final Color signature2;
   final Color signature3;
+  final Color rimStart;
+  final Color accentStrokeSoft;
+  final Color accentTintStrong;
+  final Color cardAccentTop2;
+  final Color inset;
 
   /// State colors are fixed across themes (VALOR State collection).
   static const error = Color(0xFFF07A93);
 
-  /// "Gradient/CTA" — the primary button fill.
+  /// "Gradient/CTA" for a box of [size]: Figma's corner-to-corner gradient in object space, so on a
+  /// wide button it runs almost top-to-bottom (light top, dark bottom), exactly as in the design.
+  LinearGradient ctaGradientFor(Size size) {
+    final w = size.width, h = size.height;
+    final d2 = w * w + h * h;
+    if (d2 == 0) return ctaGradient;
+    final begin = Alignment(-2 * h * h / d2, -2 * w * w / d2);
+    return LinearGradient(begin: begin, end: Alignment(-begin.x, -begin.y), colors: [ctaStart, ctaMid, ctaEnd]);
+  }
+
+  /// "Gradient/CTA" — the primary button fill (square boxes; use [ctaGradientFor] when the size is known).
   LinearGradient get ctaGradient => LinearGradient(
         begin: const Alignment(-0.13, -1),
         end: const Alignment(0.13, 1),
@@ -224,6 +244,11 @@ class ValorTokens extends ThemeExtension<ValorTokens> {
       signature1: c('signature-1', d.signature1),
       signature2: c('signature-2', d.signature2),
       signature3: c('signature-3', d.signature3),
+      rimStart: c('rim-start', d.rimStart),
+      accentStrokeSoft: c('accent-stroke-soft', d.accentStrokeSoft),
+      accentTintStrong: c('accent-tint-strong', d.accentTintStrong),
+      cardAccentTop2: c('card-accent-top-2', d.cardAccentTop2),
+      inset: c('inset', d.inset),
     );
   }
 

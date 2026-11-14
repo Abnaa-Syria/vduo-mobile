@@ -82,7 +82,7 @@ class SwitchRow extends StatelessWidget {
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         Text(text, style: ValorText.secondary.copyWith(color: t.textSecondary)),
-        const SizedBox(width: 2),
+        const SizedBox(width: 6),
         TextLink(label: link, onTap: onTap),
       ],
     );
@@ -90,10 +90,11 @@ class SwitchRow extends StatelessWidget {
 }
 
 class TextLink extends StatelessWidget {
-  const TextLink({super.key, required this.label, required this.onTap});
+  const TextLink({super.key, required this.label, required this.onTap, this.padding = const EdgeInsets.symmetric(horizontal: 4)});
 
   final String label;
   final VoidCallback onTap;
+  final EdgeInsets padding;
 
   @override
   Widget build(BuildContext context) {
@@ -103,7 +104,7 @@ class TextLink extends StatelessWidget {
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: 44),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 4),
+          padding: padding,
           child: Center(widthFactor: 1, child: Text(label, style: ValorText.label.copyWith(color: context.tokens.accentText))),
         ),
       ),

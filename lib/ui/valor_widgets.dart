@@ -1,3 +1,4 @@
+import 'dart:ui';
 import 'dart:async';
 
 import 'package:cached_network_image/cached_network_image.dart';
@@ -136,12 +137,9 @@ class ValorAvatar extends StatelessWidget {
         child: url != null && url!.isNotEmpty
             ? NetImage(url)
             : Container(
-                color: t.surfaceAccent,
+                color: t.surfaceRaised,
                 alignment: Alignment.center,
-                child: Text(
-                  name.isEmpty ? '?' : name[0].toUpperCase(),
-                  style: ValorText.label.copyWith(color: t.textPrimary, fontSize: size * 0.42, height: 1),
-                ),
+                child: VIcon('user', size: size * 0.5, color: t.textMuted),
               ),
       ),
     );
@@ -156,15 +154,16 @@ class PlayBadge extends StatelessWidget {
   final IconData icon;
 
   @override
-  Widget build(BuildContext context) => Container(
-        width: size,
-        height: size,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          color: const Color(0xB3090811),
-          border: Border.all(color: const Color(0x29F7F3FF)),
+  Widget build(BuildContext context) => ClipOval(
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 6, sigmaY: 6),
+          child: Container(
+            width: size,
+            height: size,
+            decoration: BoxDecoration(shape: BoxShape.circle, color: const Color(0x99090811), border: Border.all(color: const Color(0x1FF7F3FF))),
+            child: Icon(icon, color: const Color(0xFFF7F3FF), size: size * 0.5),
+          ),
         ),
-        child: Icon(icon, color: Colors.white, size: size * 0.55),
       );
 }
 
@@ -294,38 +293,108 @@ class SectionHeader extends StatelessWidget {
 }
 
 /// Figma "Gradient/Signature Surface" + "FX/Rim Light — Signature": the volumetric violet
-/// panel behind battles. With [notch] it carves the top-right socket the countdown floats in.
+/// panel behind battles, hero cards and sheets.
+/// - [notch]: carves the top-right socket the countdown floats in (Battle VS Card).
+/// - [waist]: the hourglass battle stage (sides step in 10px around the middle).
+/// - [borderRadius]: per-corner radii (Figma content shapes use 28/28/28 + a 12 "anchor" corner).
+/// - [stroke] / [bloom]: the 1.2px gradient edge and the violet drop glow (off on flat hero cards).
 class SignatureSurface extends StatelessWidget {
-  const SignatureSurface({super.key, required this.child, this.notch, this.radius = 36, this.highlight = false});
+  const SignatureSurface({
+    super.key,
+    required this.child,
+    this.notch,
+    this.radius = 36,
+    this.borderRadius,
+    this.highlight = false,
+    this.waist = false,
+    this.stroke = true,
+    this.bloom = true,
+  });
 
   final Widget child;
-
-  /// Size of the carved top-right socket (Battle VS Card), or null for a plain panel.
   final Size? notch;
   final double radius;
+  final BorderRadius? borderRadius;
   final bool highlight;
+  final bool waist;
+  final bool stroke;
+  final bool bloom;
 
   @override
   Widget build(BuildContext context) {
     final t = context.tokens;
-    return CustomPaint(painter: _SignaturePainter(t, notch, radius, highlight), child: child);
+    return CustomPaint(painter: _SignaturePainter(t, notch, borderRadius ?? BorderRadius.circular(radius), highlight, waist, stroke, bloom), child: child);
   }
 }
 
+/// Figma's two radial glows on Signature fills: magenta top-right, indigo bottom-left.
+void paintSignatureGlows(Canvas canvas, Rect rect) {
+  canvas.drawRect(
+    rect,
+    Paint()
+      ..shader = RadialGradient(
+        center: const Alignment(0.95, -0.95),
+        radius: 0.9,
+        colors: [const Color(0xFFDD58B2).withValues(alpha: 0.30), const Color(0x00DD58B2)],
+      ).createShader(rect),
+  );
+  canvas.drawRect(
+    rect,
+    Paint()
+      ..shader = RadialGradient(
+        center: const Alignment(-0.95, 0.95),
+        radius: 0.95,
+        colors: [const Color(0xFF3548A2).withValues(alpha: 0.38), const Color(0x003548A2)],
+      ).createShader(rect),
+  );
+}
+
 class _SignaturePainter extends CustomPainter {
-  _SignaturePainter(this.t, this.notch, this.radius, this.highlight);
+  _SignaturePainter(this.t, this.notch, this.br, this.highlight, this.waist, this.stroke, this.bloom);
 
   final ValorTokens t;
   final Size? notch;
-  final double radius;
+  final BorderRadius br;
   final bool highlight;
+  final bool waist;
+  final bool stroke;
+  final bool bloom;
 
   Path _path(Size s) {
-    final r = radius;
     final p = Path();
-    if (notch == null) {
-      return p..addRRect(RRect.fromRectAndRadius(Offset.zero & s, Radius.circular(r)));
+    if (waist) {
+      // Hourglass stage: radius-36 rect whose sides step in 10px between h/2-31.5 and h/2+31.5.
+      const r = 36.0, inset = 10.0, k = 5.45;
+      final y1 = s.height / 2 - 31.5, y2 = s.height / 2 + 31.5;
+      p.moveTo(r, 0);
+      p.lineTo(s.width - r, 0);
+      p.arcToPoint(Offset(s.width, r), radius: const Radius.circular(r));
+      p.lineTo(s.width, y1 - k);
+      p.arcToPoint(Offset(s.width - k, y1), radius: const Radius.circular(k));
+      p.lineTo(s.width - inset + k, y1);
+      p.arcToPoint(Offset(s.width - inset, y1 + k), radius: const Radius.circular(k), clockwise: false);
+      p.lineTo(s.width - inset, y2 - k);
+      p.arcToPoint(Offset(s.width - inset + k, y2), radius: const Radius.circular(k), clockwise: false);
+      p.lineTo(s.width - k, y2);
+      p.arcToPoint(Offset(s.width, y2 + k), radius: const Radius.circular(k));
+      p.lineTo(s.width, s.height - r);
+      p.arcToPoint(Offset(s.width - r, s.height), radius: const Radius.circular(r));
+      p.lineTo(r, s.height);
+      p.arcToPoint(Offset(0, s.height - r), radius: const Radius.circular(r));
+      p.lineTo(0, y2 + k);
+      p.arcToPoint(Offset(k, y2), radius: const Radius.circular(k));
+      p.lineTo(inset - k, y2);
+      p.arcToPoint(Offset(inset, y2 - k), radius: const Radius.circular(k), clockwise: false);
+      p.lineTo(inset, y1 + k);
+      p.arcToPoint(Offset(inset - k, y1), radius: const Radius.circular(k), clockwise: false);
+      p.lineTo(k, y1);
+      p.arcToPoint(Offset(0, y1 - k), radius: const Radius.circular(k));
+      p.lineTo(0, r);
+      p.arcToPoint(const Offset(r, 0), radius: const Radius.circular(r));
+      return p..close();
     }
+    if (notch == null) return p..addRRect(br.toRRect(Offset.zero & s));
+    final r = br.topLeft.x;
     final nw = notch!.width, nh = notch!.height;
     const a = 18.0, b = 22.0; // inner corner radii of the socket
     final x = s.width - nw; // where the top edge ends
@@ -350,38 +419,43 @@ class _SignaturePainter extends CustomPainter {
     final rect = Offset.zero & size;
     final path = _path(size);
 
-    // Drop shadows: violet bloom + dark contact shadow.
-    canvas.drawPath(path.shift(const Offset(0, 18)), Paint()..color = t.accent.withValues(alpha: 0.26)..maskFilter = const MaskFilter.blur(BlurStyle.normal, 20));
-    canvas.drawPath(path.shift(const Offset(0, 8)), Paint()..color = const Color(0x80000000)..maskFilter = const MaskFilter.blur(BlurStyle.normal, 8));
+    // Drop shadows: violet bloom (signature) or the content shadow, plus a dark contact shadow.
+    if (bloom) {
+      canvas.drawPath(path.shift(const Offset(0, 18)), Paint()..color = t.accent.withValues(alpha: 0.26)..maskFilter = const MaskFilter.blur(BlurStyle.normal, 20));
+      canvas.drawPath(path.shift(const Offset(0, 8)), Paint()..color = const Color(0x80000000)..maskFilter = const MaskFilter.blur(BlurStyle.normal, 8));
+    } else {
+      canvas.drawPath(path.shift(const Offset(0, 12)), Paint()..color = const Color(0x73000000)..maskFilter = const MaskFilter.blur(BlurStyle.normal, 14));
+    }
 
-    // Signature gradient.
-    canvas.drawPath(
-      path,
+    canvas.save();
+    canvas.clipPath(path);
+    // Signature gradient + its two radial glows.
+    canvas.drawRect(
+      rect,
       Paint()
         ..shader = LinearGradient(
           begin: const Alignment(-0.9, -1),
           end: const Alignment(0.7, 1),
           colors: [t.signature1, t.signature2, t.signature3],
-          stops: const [0, 0.55, 1],
+          stops: const [0, 0.58, 1],
         ).createShader(rect),
     );
-
-    canvas.save();
-    canvas.clipPath(path);
-    // Rim light: violet from the top, indigo from the bottom.
+    paintSignatureGlows(canvas, rect);
+    // Rim light (inner shadows): lilac from the top, indigo from the bottom.
     canvas.drawRect(
       rect,
       Paint()
         ..shader = LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [t.accentSecondary.withValues(alpha: 0.30), t.accentSecondary.withValues(alpha: 0), t.ctaEnd.withValues(alpha: 0), t.ctaEnd.withValues(alpha: 0.35)],
-          stops: const [0, 0.22, 0.72, 1],
+          colors: [t.accentSecondary.withValues(alpha: 0.30), t.accentSecondary.withValues(alpha: 0), const Color(0x003548A2), const Color(0x733548A2)],
+          stops: const [0, 0.2, 0.72, 1],
         ).createShader(rect),
     );
     canvas.restore();
 
-    // Edge stroke.
+    if (!stroke) return;
+    // Edge stroke: #D9C4FF@.55 → #B38BFF@.04 (.42) → #3548A2@.40.
     canvas.drawPath(
       path,
       Paint()
@@ -390,13 +464,192 @@ class _SignaturePainter extends CustomPainter {
         ..shader = LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [t.accentSecondary.withValues(alpha: highlight ? 0.95 : 0.6), t.accentSecondary.withValues(alpha: 0.12), t.accentSecondary.withValues(alpha: highlight ? 0.7 : 0.35)],
+          stops: const [0, 0.42, 1],
+          colors: [const Color(0xFFD9C4FF).withValues(alpha: highlight ? 0.9 : 0.55), t.accentSecondary.withValues(alpha: 0.04), const Color(0xFF3548A2).withValues(alpha: 0.40)],
         ).createShader(rect),
     );
   }
 
   @override
-  bool shouldRepaint(_SignaturePainter old) => old.t != t || old.notch != notch || old.radius != radius || old.highlight != highlight;
+  bool shouldRepaint(_SignaturePainter old) =>
+      old.t != t || old.notch != notch || old.br != br || old.highlight != highlight || old.waist != waist || old.stroke != stroke || old.bloom != bloom;
+}
+
+enum Corner { topLeft, topRight, bottomRight, bottomLeft }
+
+/// Figma content card ("FX/Rim Light — Content"): three 28 corners + one 12 anchor corner, no border,
+/// drop shadow 0,12/28 @.45 and a soft lilac inner glow from the top.
+class ContentCard extends StatelessWidget {
+  const ContentCard({
+    super.key,
+    required this.child,
+    this.anchor = Corner.bottomLeft,
+    this.radius = 28,
+    this.anchorRadius = 12,
+    this.padding = EdgeInsets.zero,
+    this.color,
+    this.gradient,
+    this.border,
+    this.shadow = true,
+  });
+
+  final Widget child;
+  final Corner? anchor;
+  final double radius;
+  final double anchorRadius;
+  final EdgeInsets padding;
+  final Color? color;
+  final Gradient? gradient;
+  final BoxBorder? border;
+  final bool shadow;
+
+  static BorderRadius corners(Corner? anchor, {double radius = 28, double small = 12}) => BorderRadius.only(
+        topLeft: Radius.circular(anchor == Corner.topLeft ? small : radius),
+        topRight: Radius.circular(anchor == Corner.topRight ? small : radius),
+        bottomRight: Radius.circular(anchor == Corner.bottomRight ? small : radius),
+        bottomLeft: Radius.circular(anchor == Corner.bottomLeft ? small : radius),
+      );
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.tokens;
+    final br = corners(anchor, radius: radius, small: anchorRadius);
+    return Container(
+      decoration: BoxDecoration(
+        color: gradient == null ? (color ?? t.surface) : null,
+        gradient: gradient,
+        borderRadius: br,
+        border: border,
+        boxShadow: shadow ? const [BoxShadow(color: Color(0x73000000), blurRadius: 28, offset: Offset(0, 12))] : null,
+      ),
+      foregroundDecoration: BoxDecoration(
+        borderRadius: br,
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: const Alignment(0, -0.55),
+          colors: [t.accentSecondary.withValues(alpha: 0.10), t.accentSecondary.withValues(alpha: 0)],
+        ),
+      ),
+      child: Padding(padding: padding, child: child),
+    );
+  }
+}
+
+/// Figma "Details card": key/value rows (tl12 · tr/br/bl 28, cardTop→cardBottom, rim border).
+class DetailsCard extends StatelessWidget {
+  const DetailsCard({super.key, required this.rows, this.anchor = Corner.topLeft});
+
+  final List<Widget> rows;
+  final Corner anchor;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.tokens;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
+      decoration: BoxDecoration(
+        borderRadius: ContentCard.corners(anchor),
+        gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [t.cardTop, t.cardBottom]),
+        border: Border.all(color: t.rimStart),
+      ),
+      child: Column(children: [
+        for (var i = 0; i < rows.length; i++) ...[if (i > 0) Divider(height: 1, thickness: 1, color: t.borderSubtle), rows[i]],
+      ]),
+    );
+  }
+}
+
+/// One row of a [DetailsCard]: label left, value right (py14). [strong] = total-style row.
+class DetailRow extends StatelessWidget {
+  const DetailRow(this.label, this.value, {super.key, this.valueColor, this.strong = false, this.trailing});
+
+  final String label;
+  final String value;
+  final Color? valueColor;
+  final bool strong;
+  final Widget? trailing;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.tokens;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 14),
+      child: Row(children: [
+        Expanded(child: Text(label, style: (strong ? ValorText.label : ValorText.secondary).copyWith(color: strong ? t.textPrimary : t.textSecondary))),
+        trailing ?? Text(value, textAlign: TextAlign.right, style: (strong ? ValorText.sectionTitle : ValorText.label).copyWith(color: valueColor ?? t.textPrimary)),
+      ]),
+    );
+  }
+}
+
+/// Figma info note: accent-tint-soft panel, info-circle 18, caption text.
+class InfoNote extends StatelessWidget {
+  const InfoNote(this.text, {super.key, this.icon = 'info-circle'});
+
+  final String text;
+  final String icon;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.tokens;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      decoration: BoxDecoration(color: t.accentTintSoft, borderRadius: BorderRadius.circular(12), border: Border.all(color: t.accentStrokeSoft)),
+      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        VIcon(icon, size: 18, color: t.accentText),
+        const SizedBox(width: 10),
+        Expanded(child: Text(text, style: ValorText.caption.copyWith(color: t.textSecondary))),
+      ]),
+    );
+  }
+}
+
+/// Figma plain note row (no panel): icon 18 + caption, gap 8.
+class NoteRow extends StatelessWidget {
+  const NoteRow(this.text, {super.key, this.icon = 'info-circle', this.color});
+
+  final String text;
+  final String icon;
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.tokens;
+    return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      VIcon(icon, size: 18, color: color ?? t.textMuted),
+      const SizedBox(width: 8),
+      Expanded(child: Text(text, style: ValorText.caption.copyWith(color: t.textMuted))),
+    ]);
+  }
+}
+
+/// Centred pill toast (Figma 18a): success check + label.
+void showValorToast(BuildContext context, String text, {bool success = true}) {
+  final t = context.tokens;
+  final m = ScaffoldMessenger.of(context);
+  m.hideCurrentSnackBar();
+  m.showSnackBar(SnackBar(
+    behavior: SnackBarBehavior.floating,
+    backgroundColor: Colors.transparent,
+    elevation: 0,
+    padding: EdgeInsets.zero,
+    duration: const Duration(seconds: 2),
+    content: Center(
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(12, 10, 16, 10),
+        decoration: BoxDecoration(
+          color: t.surfaceRaised,
+          borderRadius: BorderRadius.circular(999),
+          border: Border.all(color: t.borderSubtle),
+          boxShadow: const [BoxShadow(color: Color(0x73000000), blurRadius: 14, offset: Offset(0, 6))],
+        ),
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          if (success) ...[VIcon('tick-circle-bold', size: 18, color: t.successText), const SizedBox(width: 8)],
+          Flexible(child: Text(text, style: ValorText.label.copyWith(color: t.textPrimary))),
+        ]),
+      ),
+    ),
+  ));
 }
 
 /// Loading / error / empty states used by lists and pages.

@@ -271,7 +271,7 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
               children: [
                 const _TopBack(),
                 const Padding(padding: EdgeInsets.fromLTRB(16, 4, 16, 16), child: PageTitle(title: 'Transaction history', subtitle: 'Your Voting and Challenge Credit activity.')),
-                Padding(padding: const EdgeInsets.symmetric(horizontal: 8), child: TextTabs(tabs: const ['All', 'Voting', 'Challenge'], index: _tab, onChanged: (i) => setState(() => _tab = i))),
+                Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: TextTabs(tabs: const ['All', 'Voting', 'Challenge'], index: _tab, onChanged: (i) => setState(() => _tab = i))),
                 ...async.when(
                   skipLoadingOnRefresh: true,
                   loading: () => [const PageLoading()],
@@ -407,7 +407,7 @@ class _StoreScreenState extends ConsumerState<StoreScreen> {
             children: [
               const _TopBack(),
               const Padding(padding: EdgeInsets.fromLTRB(16, 4, 16, 16), child: PageTitle(title: 'Store', subtitle: 'Credit packs for voting and entering battles.')),
-              Padding(padding: const EdgeInsets.symmetric(horizontal: 8), child: TextTabs(tabs: const ['Voting Packs', 'Challenge Packs'], index: _tab, onChanged: (i) => setState(() => _tab = i))),
+              Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: TextTabs(tabs: const ['Voting Packs', 'Challenge Packs'], index: _tab, onChanged: (i) => setState(() => _tab = i))),
               const SizedBox(height: 16),
               ...async.when(
                 loading: () => [const PageLoading()],

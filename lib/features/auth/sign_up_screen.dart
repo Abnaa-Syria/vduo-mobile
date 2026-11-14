@@ -146,7 +146,7 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
           onSubmitted: (_) => _submit(),
           onChanged: (_) => _clear('confirm'),
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: 4),
         SwitchRow(text: 'Already have an account?', link: 'Log In', onTap: () => context.go('/login')),
       ],
     );

@@ -55,7 +55,7 @@ class WelcomeScreen extends StatelessWidget {
             Positioned(
               left: 16,
               right: 16,
-              bottom: bottom + 16,
+              bottom: bottom + 12,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -63,9 +63,12 @@ class WelcomeScreen extends StatelessWidget {
                   const SizedBox(height: 8),
                   Text('Where the best plays win.', style: ValorText.hero.copyWith(color: t.onMedia)),
                   const SizedBox(height: 10),
-                  Text(
-                    'Share your clips, battle anonymously, and let the community decide.',
-                    style: ValorText.body.copyWith(color: t.textSecondary),
+                  SizedBox(
+                    width: 340,
+                    child: Text(
+                      'Share your clips, battle anonymously, and let the community decide.',
+                      style: ValorText.body.copyWith(color: t.textSecondary),
+                    ),
                   ),
                   const SizedBox(height: 18),
                   ValorButton(label: 'Create Account', onPressed: () => context.push('/sign-up')),

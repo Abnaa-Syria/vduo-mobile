@@ -78,7 +78,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
           Positioned(
             left: 16,
             right: 16,
-            bottom: padding.bottom + 16,
+            bottom: padding.bottom + 22,
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -114,11 +114,11 @@ class _OnboardingPage extends StatelessWidget {
             height: stageHeight,
             child: Image.asset(page.image, fit: BoxFit.cover, alignment: Alignment.topCenter, excludeFromSemantics: true),
           ),
-          // Copy sits 24 above the progress dots (progress 6 + 20 + button 48 + 16 + inset).
+          // Copy sits 24 above the progress dots (progress 6 + 20 + button 48 + 22 + inset).
           Positioned(
             left: 16,
             right: 16,
-            bottom: bottomInset + 16 + 48 + 20 + 6 + 24,
+            bottom: bottomInset + 22 + 48 + 20 + 6 + 24,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [

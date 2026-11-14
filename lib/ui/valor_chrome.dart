@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
@@ -53,7 +54,7 @@ class FlowTopBar extends StatelessWidget {
                   tooltip: closeIcon ? 'Close' : 'Back',
                   onPressed: onBack ?? () => Navigator.of(context).maybePop(),
                   icon: closeIcon
-                      ? Icon(Icons.close_rounded, size: 24, color: t.textPrimary)
+                      ? SvgPicture.asset('assets/icons/close.svg', width: 24, height: 24, colorFilter: ColorFilter.mode(t.textPrimary, BlendMode.srcIn))
                       : SvgPicture.asset('assets/icons/chevron-left.svg', width: 24, height: 24, colorFilter: ColorFilter.mode(t.textPrimary, BlendMode.srcIn)),
                 ),
               ),
@@ -82,7 +83,7 @@ class ActionBar extends StatelessWidget {
       child: BackdropFilter(
         filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
         child: Container(
-          padding: EdgeInsets.fromLTRB(16, 14, 16, bottom > 0 ? bottom + 8 : 24),
+          padding: EdgeInsets.fromLTRB(16, 14, 16, bottom > 0 ? math.max(bottom + 6, 40) : 24),
           decoration: BoxDecoration(color: t.glassBar, border: Border(top: BorderSide(color: t.glassStroke))),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
             for (var i = 0; i < children.length; i++) ...[if (i > 0) const SizedBox(height: 8), children[i]],
@@ -93,7 +94,7 @@ class ActionBar extends StatelessWidget {
   }
 }
 
-enum BannerTone { error, success }
+enum BannerTone { error, success, info }
 
 /// Inline message card (e.g. "Couldn't log you in").
 class ValorBanner extends StatelessWidget {
@@ -106,7 +107,7 @@ class ValorBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.tokens;
-    final color = tone == BannerTone.error ? ValorTokens.error : t.successText;
+    final color = switch (tone) { BannerTone.error => ValorTokens.error, BannerTone.success => const Color(0xFF4CC49A), BannerTone.info => t.textSecondary };
     return Semantics(
       liveRegion: true,
       child: Container(
@@ -115,13 +116,16 @@ class ValorBanner extends StatelessWidget {
         decoration: BoxDecoration(
           color: t.surfaceRaised,
           borderRadius: BorderRadius.circular(t.radiusCard),
-          border: Border.all(color: color),
+          border: Border.all(color: tone == BannerTone.info ? t.borderSubtle : tone == BannerTone.success ? color.withValues(alpha: 0.4) : color),
         ),
         child: Row(
           children: [
-            tone == BannerTone.error
-                ? SvgPicture.asset('assets/icons/danger.svg', width: 22, height: 22, colorFilter: ColorFilter.mode(color, BlendMode.srcIn))
-                : Icon(Icons.check_circle_outline_rounded, size: 22, color: color),
+            SvgPicture.asset(
+              'assets/icons/${switch (tone) { BannerTone.error => 'danger', BannerTone.success => 'tick-circle-bold', BannerTone.info => 'info-circle' }}.svg',
+              width: 22,
+              height: 22,
+              colorFilter: ColorFilter.mode(color, BlendMode.srcIn),
+            ),
             const SizedBox(width: 10),
             Expanded(
               child: Column(
@@ -163,7 +167,7 @@ class OnboardingProgress extends StatelessWidget {
               height: 6,
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(3),
-                gradient: i == step ? t.ctaGradient : null,
+                gradient: i == step ? t.ctaGradientFor(const Size(28, 6)) : null,
                 color: i == step ? null : (i < step ? t.accentSecondary.withValues(alpha: 0.55) : t.borderSubtle),
                 boxShadow: i == step ? [BoxShadow(color: t.accent.withValues(alpha: 0.7), blurRadius: 10)] : null,
               ),

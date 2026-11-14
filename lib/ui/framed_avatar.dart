@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../core/theme/app_theme.dart';
 import '../core/theme/valor_tokens.dart';
 import 'valor_widgets.dart';
 
@@ -68,15 +67,45 @@ class FramedAvatar extends StatelessWidget {
               child: url != null && url!.isNotEmpty
                   ? NetImage(url)
                   : Container(
-                      color: t.surfaceAccent,
+                      color: t.surfaceRaised,
                       alignment: Alignment.center,
-                      child: Text(name.isEmpty ? '?' : name[0].toUpperCase(), style: ValorText.hero.copyWith(color: t.textPrimary, fontSize: a.width * 0.42, height: 1)),
+                      child: VIcon('user', size: a.width * 0.41, color: t.textMuted),
                     ),
             ),
           ),
-          if (f.ringUrl != null) Positioned.fromRect(rect: r, child: IgnorePointer(child: NetImage(f.ringUrl, fit: BoxFit.contain))),
+          if (f.ringUrl != null)
+            Positioned.fromRect(rect: r, child: IgnorePointer(child: NetImage(f.ringUrl, fit: BoxFit.contain)))
+          else
+            // No frame equipped: Figma's default gradient ring around the photo.
+            Positioned.fromRect(
+              rect: Rect.fromCenter(center: a.center, width: a.width * 110 / 98, height: a.height * 110 / 98),
+              child: IgnorePointer(child: CustomPaint(painter: _DefaultRing(t.accentSecondary, t.ctaEnd, a.width * 2.5 / 98))),
+            ),
         ],
       ),
     );
   }
+}
+
+class _DefaultRing extends CustomPainter {
+  _DefaultRing(this.a, this.b, this.width);
+  final Color a;
+  final Color b;
+  final double width;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final r = Offset.zero & size;
+    canvas.drawCircle(
+      r.center,
+      size.width / 2 - width / 2,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = width
+        ..shader = SweepGradient(colors: [a, b, a.withValues(alpha: 0.7), a]).createShader(r),
+    );
+  }
+
+  @override
+  bool shouldRepaint(_DefaultRing old) => old.a != a || old.b != b || old.width != width;
 }

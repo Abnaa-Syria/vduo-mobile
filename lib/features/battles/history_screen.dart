@@ -68,7 +68,7 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
                       const SizedBox(height: 20),
                       GameChips(games: games, selectedId: _gameId, onSelected: (id) => setState(() => _gameId = id)),
                       const SizedBox(height: 8),
-                      Padding(padding: const EdgeInsets.symmetric(horizontal: 8), child: TextTabs(tabs: const ['All', 'Won', 'Lost'], index: _tab, onChanged: (i) => setState(() => _tab = i))),
+                      Padding(padding: const EdgeInsets.symmetric(horizontal: 8), child: TextTabs(divider: true, tabs: const ['All', 'Won', 'Lost'], index: _tab, onChanged: (i) => setState(() => _tab = i))),
                     ],
                   ),
                 ],

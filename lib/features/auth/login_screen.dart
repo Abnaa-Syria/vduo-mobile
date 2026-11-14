@@ -104,10 +104,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           onSubmitted: (_) => _submit(),
           onChanged: (_) => _passwordError == null ? null : setState(() => _passwordError = null),
         ),
-        const SizedBox(height: 12),
         Align(
           alignment: Alignment.centerRight,
-          child: TextLink(label: 'Forgot password?', onTap: () => context.push('/forgot-password', extra: _email.text.trim())),
+          child: TextLink(padding: const EdgeInsets.only(left: 12), label: 'Forgot password?', onTap: () => context.push('/forgot-password', extra: _email.text.trim())),
         ),
         const SizedBox(height: 4),
         SwitchRow(text: 'New to VALOR?', link: 'Create Account', onTap: () => context.go('/sign-up')),

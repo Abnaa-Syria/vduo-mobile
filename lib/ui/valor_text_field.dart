@@ -116,6 +116,7 @@ class _ValorTextFieldState extends State<ValorTextField> {
                   ),
                 ),
               ),
+              if (widget.password) const SizedBox(width: 12),
               if (widget.password)
                 SizedBox(
                   width: 44,
