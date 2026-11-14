@@ -1,6 +1,9 @@
+import 'dart:ui';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/api/api_client.dart';
@@ -10,13 +13,15 @@ import '../../data/models.dart';
 import '../../data/providers.dart';
 import '../../ui/framed_avatar.dart';
 import '../../ui/valor_button.dart';
+import '../../ui/valor_chrome.dart';
 import '../../ui/valor_sheets.dart';
 import '../../ui/valor_widgets.dart';
 import '../auth/auth_controller.dart';
+import '../studio/studio_widgets.dart';
 import 'invite_badges_screens.dart';
 import 'report_sheet.dart';
 
-/// Figma 12 — My Profile (as the Profile tab) and 16 — Player Profile (public, [playerId] set).
+/// Figma 12 — My Profile (Profile tab), 12j — new player, 16 — Player Profile (public, [playerId] set).
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key, this.playerId});
 
@@ -49,16 +54,13 @@ class ProfileScreen extends ConsumerWidget {
     if (!_mine && playerId == me) return const ProfileScreen();
 
     final async = _mine ? ref.watch(myProfileProvider) : ref.watch(playerProfileProvider(playerId!));
-    final clips = (_mine ? ref.watch(myClipsProvider) : ref.watch(playerClipsProvider(playerId!))).value ?? const <FeedClip>[];
+    final clips = ((_mine ? ref.watch(myClipsProvider) : ref.watch(playerClipsProvider(playerId!))).value ?? const <FeedClip>[]).where((c) => !c.isLive).toList();
     final p = async.value;
     final padding = MediaQuery.paddingOf(context);
+    final isNew = p != null && p.battles.total == 0 && clips.isEmpty;
 
     final body = p == null
-        ? (async.hasError
-              ? Center(
-                  child: _ProfileError(error: async.error!, onRetry: () => _refresh(ref)),
-                )
-              : const Center(child: PageLoading()))
+        ? (async.hasError ? Center(child: _ProfileError(error: async.error!, onRetry: () => _refresh(ref))) : const Center(child: PageLoading()))
         : RefreshIndicator(
             color: t.accentSecondary,
             backgroundColor: t.surfaceRaised,
@@ -66,65 +68,61 @@ class ProfileScreen extends ConsumerWidget {
             child: ListView(
               padding: EdgeInsets.only(bottom: padding.bottom + (_mine ? 120 : 110)),
               children: [
-                _Header(profile: p, mine: _mine),
+                _Header(profile: p, mine: _mine, isNew: isNew),
                 const SizedBox(height: 20),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  child: _WinRateCard(stats: p.battles),
-                ),
-                const SizedBox(height: 14),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  child: _SocialStats(profile: p),
-                ),
-                if (_mine) ...[const SizedBox(height: 14), ..._myLinks(context, ref, p)],
-                const SizedBox(height: 22),
-                _BadgesStrip(playerId: playerId),
-                const SizedBox(height: 22),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Text(_mine ? 'Highlights' : 'Public clips', style: ValorText.sectionTitle.copyWith(color: t.textPrimary)),
-                      ),
-                      if (_mine)
-                        InkWell(
-                          onTap: () => context.push('/gallery'),
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(vertical: 10),
-                            child: Row(
-                              children: [
-                                Text('My gallery', style: ValorText.label.copyWith(color: t.accentText)),
-                                Icon(Icons.chevron_right_rounded, size: 18, color: t.accentText),
-                              ],
-                            ),
-                          ),
-                        )
-                      else
-                        Text('${clips.length} ${clips.length == 1 ? 'clip' : 'clips'}', style: ValorText.caption.copyWith(color: t.textMuted)),
-                    ],
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 2, 16, 12),
-                  child: Row(
-                    children: [
-                      VIcon('eye-slash', size: 16, color: t.textMuted),
-                      const SizedBox(width: 6),
-                      Expanded(
-                        child: Text('Clips in live battles appear here once voting ends.', style: ValorText.caption.copyWith(color: t.textMuted)),
-                      ),
-                    ],
-                  ),
-                ),
-                if (clips.where((c) => !c.isLive).isEmpty)
-                  StateMessage(icon: Icons.videocam_outlined, title: _mine ? 'No clips yet' : 'No public clips yet', message: _mine ? 'Upload your best play from the + button.' : null)
-                else
+                if (!isNew) ...[
+                  Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: _WinRateCard(stats: p.battles)),
+                  const SizedBox(height: 12),
+                ],
+                Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: _SocialStats(profile: p, isNew: isNew)),
+                if (isNew)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                    child: Text('Your clips, battles and badges will show up here once you start playing.', style: ValorText.secondary.copyWith(color: t.textSecondary)),
+                  )
+                else ...[
+                  if (_mine) ...[const SizedBox(height: 12), ..._myLinks(context, ref, p)],
+                  const SizedBox(height: 24),
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 16),
-                    child: _ClipGrid(clips: clips.where((c) => !c.isLive).take(_mine ? 6 : 50).toList()),
+                    child: Row(
+                      children: [
+                        Expanded(child: Text(_mine ? 'Highlights' : 'Public clips', style: ValorText.sectionTitle.copyWith(color: t.textPrimary))),
+                        if (_mine)
+                          InkWell(
+                            onTap: () => context.push('/gallery'),
+                            child: SizedBox(
+                              height: 44,
+                              child: Row(children: [
+                                Text('My gallery', style: ValorText.label.copyWith(color: t.accentText)),
+                                const SizedBox(width: 2),
+                                VIcon('chevron-right', size: 16, color: t.accentText),
+                              ]),
+                            ),
+                          )
+                        else
+                          Text('${clips.length} ${clips.length == 1 ? 'clip' : 'clips'}', style: ValorText.caption.copyWith(color: t.textMuted)),
+                      ],
+                    ),
                   ),
+                  if (_mine)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                      child: Row(children: [
+                        VIcon('eye-slash', size: 16, color: t.textMuted),
+                        const SizedBox(width: 6),
+                        Expanded(child: Text('Clips in live battles appear here once voting ends.', style: ValorText.caption.copyWith(color: t.textMuted))),
+                      ]),
+                    )
+                  else
+                    const SizedBox(height: 8),
+                  if (clips.isEmpty)
+                    StateMessage(icon: Icons.videocam_outlined, title: _mine ? 'No clips yet' : 'No public clips yet', message: _mine ? 'Upload your best play from the + button.' : null)
+                  else
+                    Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: _ClipBento(clips: clips.take(_mine ? 5 : 30).toList())),
+                  const SizedBox(height: 24),
+                  _BadgesStrip(playerId: playerId),
+                ],
               ],
             ),
           );
@@ -133,63 +131,57 @@ class ProfileScreen extends ConsumerWidget {
     return Scaffold(
       backgroundColor: t.bg,
       body: body,
-      bottomNavigationBar: p == null
-          ? null
-          : SafeArea(
-              top: false,
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-                child: ValorButton(label: 'Send a gift', onPressed: () => context.push('/gifts?to=$playerId')),
-              ),
-            ),
+      bottomNavigationBar: p == null ? null : ActionBar(children: [ValorButton(label: 'Send a gift', icon: 'gift', onPressed: () => context.push('/gifts?to=$playerId'))]),
     );
   }
 
   List<Widget> _myLinks(BuildContext context, WidgetRef ref, Profile p) {
     final t = context.tokens;
     final waiting = (ref.watch(myEntriesProvider).value ?? const <BattleEntry>[]).where((e) => e.waiting).toList();
-    Widget link(IconData icon, String title, String sub, VoidCallback onTap, {bool highlight = false}) => Padding(
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
-      child: Material(
-        type: MaterialType.transparency,
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(20),
-          child: Ink(
-            padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(
-              color: highlight ? t.accentTint : t.surface,
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: highlight ? t.accentStroke : t.glassStroke),
-            ),
-            child: Row(
-              children: [
-                Container(
-                  width: 40,
-                  height: 40,
-                  decoration: BoxDecoration(color: t.accentTint, borderRadius: BorderRadius.circular(12)),
-                  child: Icon(icon, size: 21, color: t.accentSecondary),
+    Widget link(String icon, String title, String sub, VoidCallback onTap, {bool highlight = false}) => Padding(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+          child: Material(
+            type: MaterialType.transparency,
+            child: InkWell(
+              onTap: onTap,
+              borderRadius: BorderRadius.circular(12),
+              child: Ink(
+                height: 64,
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                decoration: BoxDecoration(
+                  color: highlight ? t.accentTint : t.surface,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: highlight ? t.accentStroke : t.borderSubtle),
                 ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(title, style: ValorText.label.copyWith(color: t.textPrimary)),
-                      Text(sub, style: ValorText.caption.copyWith(color: t.textSecondary)),
-                    ],
-                  ),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 40,
+                      height: 40,
+                      decoration: BoxDecoration(color: t.surfaceAccent, borderRadius: BorderRadius.circular(12)),
+                      child: Center(child: VIcon(icon, size: 20, color: t.accentSecondary)),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(title, style: ValorText.label.copyWith(color: t.textPrimary)),
+                          Text(sub, maxLines: 1, overflow: TextOverflow.ellipsis, style: ValorText.caption.copyWith(color: t.textMuted)),
+                        ],
+                      ),
+                    ),
+                    VIcon('chevron-right', size: 20, color: t.textSecondary),
+                  ],
                 ),
-                Icon(Icons.chevron_right_rounded, color: t.textSecondary),
-              ],
+              ),
             ),
           ),
-        ),
-      ),
-    );
+        );
     return [
-      for (final e in waiting) link(Icons.radar_rounded, 'Waiting for an opponent', '${e.game.name} · ${e.weaponClass} · ${e.rank}', () => context.push('/entries/${e.id}'), highlight: true),
-      link(Icons.emoji_events_outlined, 'Battle history', '${p.battles.total} completed ${p.battles.total == 1 ? 'battle' : 'battles'}', () => context.push('/history')),
+      for (final e in waiting) link('radar-2', 'Waiting for an opponent', '${e.game.name} · ${e.weaponClass} · ${e.rank}', () => context.push('/entries/${e.id}'), highlight: true),
+      link('clock', 'Battle history', '${p.battles.total} completed ${p.battles.total == 1 ? 'battle' : 'battles'}', () => context.push('/history')),
     ];
   }
 }
@@ -215,122 +207,104 @@ class _ProfileError extends StatelessWidget {
   }
 }
 
+/// Cover (192 incl. status bar, bottom-right corner 36, violet re-light + grade) + identity block.
 class _Header extends ConsumerWidget {
-  const _Header({required this.profile, required this.mine});
+  const _Header({required this.profile, required this.mine, required this.isNew});
 
   final Profile profile;
   final bool mine;
+  final bool isNew;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = context.tokens;
     final top = MediaQuery.paddingOf(context).top;
     final frame = FrameStyle.fromJson(profile.frame);
-    Widget roundButton(IconData icon, String tip, VoidCallback onTap) => Material(
-      color: const Color(0xB3090811),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(14),
-        side: BorderSide(color: t.glassStroke),
-      ),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(14),
-        child: SizedBox(
+    final coverH = top + 147.0;
+    Widget iconButton(String icon, String tip, VoidCallback onTap) => Material(
+          color: t.surfaceRaised,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12), side: BorderSide(color: t.borderSubtle)),
+          child: InkWell(
+            onTap: onTap,
+            borderRadius: BorderRadius.circular(12),
+            child: SizedBox(width: 44, height: 44, child: Center(child: VIcon(icon, size: 24, color: t.textPrimary, semantic: tip))),
+          ),
+        );
+    Widget ghost(String icon, String tip, VoidCallback onTap) => SizedBox(
           width: 44,
           height: 44,
-          child: Icon(icon, size: 21, color: t.onMedia, semanticLabel: tip),
-        ),
-      ),
-    );
-
+          child: IconButton(padding: EdgeInsets.zero, tooltip: tip, onPressed: onTap, icon: VIcon(icon, size: 24, color: t.textPrimary)),
+        );
+    const avatarSize = 132.0;
     return SizedBox(
-      height: top + 252,
+      height: coverH + 120,
       child: Stack(
         clipBehavior: Clip.none,
         children: [
-          // Banner: the player's own banner, or the VALOR hero art.
+          // Ambient — violet, behind the identity block.
+          Positioned(left: -150, top: coverH - 32, width: 420, height: 360, child: SvgPicture.asset('assets/images/ambient-top-left.svg', fit: BoxFit.fill, colorFilter: t.ambientFilter('ambient-top-left'))),
           Positioned(
             left: 0,
             right: 0,
             top: 0,
-            height: top + 170,
+            height: coverH,
             child: ClipRRect(
-              borderRadius: const BorderRadius.only(bottomLeft: Radius.circular(36), bottomRight: Radius.circular(36)),
-              child: Stack(
-                fit: StackFit.expand,
-                children: [
-                  profile.bannerUrl != null ? NetImage(profile.bannerUrl) : Image.asset('assets/images/welcome-hero.jpg', fit: BoxFit.cover, alignment: const Alignment(0.2, -0.3)),
-                  DecoratedBox(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: [t.bg.withValues(alpha: 0.35), t.accent.withValues(alpha: 0.18), t.bg.withValues(alpha: 0.85)],
-                      ),
+              borderRadius: const BorderRadius.only(bottomRight: Radius.circular(36)),
+              child: Stack(fit: StackFit.expand, children: [
+                ColorFiltered(
+                  colorFilter: ColorFilter.mode(t.accent.withValues(alpha: 0.55), BlendMode.color),
+                  child: profile.bannerUrl != null ? NetImage(profile.bannerUrl) : Image.asset('assets/images/welcome-hero.jpg', fit: BoxFit.cover, alignment: const Alignment(0.2, -0.3)),
+                ),
+                DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      stops: const [0, 0.35, 1],
+                      colors: [t.bg.withValues(alpha: 0.55), t.bg.withValues(alpha: 0.05), t.bg.withValues(alpha: 0.92)],
                     ),
                   ),
-                ],
-              ),
+                ),
+              ]),
             ),
           ),
           Positioned(
             top: top + 6,
-            left: 8,
-            right: 12,
+            left: 6,
+            right: 16,
             child: Row(
               children: [
-                if (!mine) roundButton(Icons.chevron_left_rounded, 'Back', () => context.pop()),
+                if (!mine) ghost('chevron-left', 'Back', () => context.pop()),
                 const Spacer(),
-                if (mine) ...[
-                  roundButton(Icons.palette_outlined, 'Customize', () => context.push('/studio')),
+                if (mine && !isNew) ...[
+                  iconButton('brush', 'Customize', () => context.push('/studio')),
                   const SizedBox(width: 8),
-                  roundButton(Icons.account_balance_wallet_outlined, 'Wallet', () => context.push('/wallet')),
+                  iconButton('empty-wallet-bold', 'Wallet', () => context.push('/wallet')),
                   const SizedBox(width: 8),
-                  roundButton(Icons.settings_outlined, 'Settings', () => context.push('/settings')),
-                ] else
-                  roundButton(
-                    Icons.more_horiz_rounded,
-                    'More',
-                    () => PlayerActionsSheet.show(
-                      context,
-                      player: PlayerSummary(id: profile.id, username: profile.username, avatarUrl: profile.avatarUrl),
-                    ),
-                  ),
+                ],
+                if (mine) iconButton('setting-2', 'Settings', () => context.push('/settings')),
+                if (!mine) ghost('more', 'More', () => PlayerActionsSheet.show(context, player: PlayerSummary(id: profile.id, username: profile.username, avatarUrl: profile.avatarUrl))),
               ],
             ),
           ),
+          // Avatar centred on the cover's bottom edge.
+          Positioned(left: 12 - (avatarSize - 120) / 2, top: coverH - avatarSize / 2, child: FramedAvatar(url: profile.avatarUrl, name: profile.username, frame: frame, size: avatarSize)),
           Positioned(
-            left: 8,
+            left: 140,
             right: 16,
-            top: top + 112,
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.end,
+            top: coverH + 10,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                FramedAvatar(url: profile.avatarUrl, name: profile.username, frame: frame, size: 132),
-                const SizedBox(width: 6),
-                Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.only(bottom: 18),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(mine ? 'MY PROFILE' : 'PLAYER', style: ValorText.overline.copyWith(color: t.accentText)),
-                        const SizedBox(height: 4),
-                        FittedBox(
-                          fit: BoxFit.scaleDown,
-                          alignment: Alignment.centerLeft,
-                          child: Text(profile.username, style: ValorText.hero.copyWith(color: t.textPrimary)),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          profile.games.isEmpty ? 'No battles yet' : profile.games.map((g) => g.name).join(' · '),
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: ValorText.secondary.copyWith(color: t.textSecondary),
-                        ),
-                      ],
-                    ),
-                  ),
+                Text(mine ? 'MY PROFILE' : 'PLAYER', style: ValorText.overline.copyWith(color: t.accentText)),
+                const SizedBox(height: 2),
+                FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(profile.username, style: ValorText.hero.copyWith(color: t.textPrimary))),
+                const SizedBox(height: 4),
+                Text(
+                  profile.games.isEmpty ? 'New to VALOR' : profile.games.map((g) => g.name).join(' · '),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: ValorText.secondary.copyWith(color: t.textSecondary),
                 ),
               ],
             ),
@@ -341,6 +315,7 @@ class _Header extends ConsumerWidget {
   }
 }
 
+/// Figma "Performance": signature fill, no stroke, corners 28/28/28 + bottom-left 12.
 class _WinRateCard extends StatelessWidget {
   const _WinRateCard({required this.stats});
   final BattleStats stats;
@@ -349,124 +324,58 @@ class _WinRateCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.tokens;
     final decided = stats.won + stats.lost;
-    Widget small(String label, int v, Color dot) => Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          children: [
-            Container(
-              width: 6,
-              height: 6,
-              decoration: BoxDecoration(color: dot, shape: BoxShape.circle),
-            ),
-            const SizedBox(width: 6),
-            Text(label, style: ValorText.caption.copyWith(color: t.textSecondary)),
-          ],
-        ),
-        const SizedBox(height: 4),
-        Text('$v', style: ValorText.timer.copyWith(color: t.textPrimary)),
-      ],
-    );
+    Widget small(String label, int v, Color dot) => SizedBox(
+          width: 86,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(children: [
+                Container(width: 8, height: 8, decoration: BoxDecoration(color: dot, shape: BoxShape.circle)),
+                const SizedBox(width: 6),
+                Text(label, style: ValorText.caption.copyWith(color: t.textMuted)),
+              ]),
+              const SizedBox(height: 8),
+              Text('$v', style: ValorText.timer.copyWith(color: t.textPrimary)),
+            ],
+          ),
+        );
     return SignatureSurface(
-      radius: 28,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(20, 18, 20, 18),
-        child: Column(
-          children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text('WIN RATE', style: ValorText.overline.copyWith(color: t.textSecondary)),
-                      Text(stats.total == 0 ? '—' : '${stats.winRate}%', style: ValorText.hero.copyWith(color: t.textPrimary, fontSize: 44, height: 1.15)),
-                    ],
+      borderRadius: ContentCard.corners(Corner.bottomLeft),
+      stroke: false,
+      bloom: false,
+      child: SizedBox(
+        height: 136,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 22, 16, 20),
+          child: Column(
+            children: [
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Text('WIN RATE', style: ValorText.overline.copyWith(color: t.textMuted)),
+                      Text(stats.total == 0 ? '—' : '${stats.winRate}%', style: ValorText.hero.copyWith(color: t.textPrimary, fontSize: 48, height: 52 / 48, letterSpacing: -0.96)),
+                    ]),
                   ),
-                ),
-                Container(width: 1, height: 52, color: t.glassStroke),
-                const SizedBox(width: 18),
-                small('Wins', stats.won, t.accentSecondary),
-                const SizedBox(width: 26),
-                small('Losses', stats.lost, t.textMuted),
-              ],
-            ),
-            const SizedBox(height: 14),
-            Row(
-              children: [
+                  Container(width: 1, height: 56, color: t.borderSubtle),
+                  const SizedBox(width: 20),
+                  small('Wins', stats.won, const Color(0xFFB38BFF)),
+                  small('Losses', stats.lost, const Color(0xFFA39AAC)),
+                ],
+              ),
+              const Spacer(),
+              Row(children: [
                 Expanded(
                   flex: decided == 0 ? 1 : (stats.won == 0 ? 1 : stats.won * 10),
-                  child: Container(
-                    height: 5,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(3),
-                      gradient: decided == 0 ? null : LinearGradient(colors: [t.ctaStart, t.ctaMid]),
-                      color: decided == 0 ? t.borderSubtle : null,
-                    ),
-                  ),
+                  child: Container(height: 6, decoration: BoxDecoration(borderRadius: BorderRadius.circular(3), gradient: decided == 0 ? null : LinearGradient(colors: [t.ctaStart, t.accentSecondary]), color: decided == 0 ? t.borderSubtle : null)),
                 ),
                 const SizedBox(width: 4),
                 Expanded(
                   flex: decided == 0 ? 1 : (stats.lost == 0 ? 1 : stats.lost * 10),
-                  child: Container(
-                    height: 5,
-                    decoration: BoxDecoration(borderRadius: BorderRadius.circular(3), color: t.borderSubtle),
-                  ),
+                  child: Container(height: 6, decoration: BoxDecoration(borderRadius: BorderRadius.circular(3), color: const Color(0xFF5C5469))),
                 ),
-              ],
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _SocialStats extends StatelessWidget {
-  const _SocialStats({required this.profile});
-  final Profile profile;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = context.tokens;
-    Widget cell(IconData icon, String value, String label, {bool hidden = false}) => Expanded(
-      child: Padding(
-        padding: const EdgeInsets.all(14),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Icon(hidden ? Icons.lock_outline_rounded : icon, size: 18, color: hidden ? t.textMuted : t.accentSecondary),
-            const SizedBox(height: 8),
-            Text(value, style: ValorText.cardTitle.copyWith(color: hidden ? t.textMuted : t.textPrimary, fontSize: 20)),
-            Text(
-              label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: ValorText.caption.copyWith(color: t.textSecondary),
-            ),
-          ],
-        ),
-      ),
-    );
-    final gifts = profile.giftsReceived;
-    final friends = profile.friendsJoined;
-    return GestureDetector(
-      onTap: profile.mine ? () => context.push('/popularity') : null,
-      child: Container(
-        decoration: BoxDecoration(
-          color: t.surface,
-          borderRadius: BorderRadius.circular(24),
-          border: Border.all(color: t.glassStroke),
-        ),
-        child: IntrinsicHeight(
-          child: Row(
-            children: [
-              cell(Icons.thumb_up_alt_rounded, formatCount(profile.popularity), 'Popularity'),
-              VerticalDivider(width: 1, color: t.glassStroke),
-              cell(Icons.card_giftcard_rounded, gifts == null ? 'Hidden' : formatCount(gifts), 'Gifts', hidden: gifts == null),
-              VerticalDivider(width: 1, color: t.glassStroke),
-              cell(Icons.person_add_alt_rounded, friends == null ? 'Hidden' : formatCount(friends), 'Friends joined', hidden: friends == null),
+              ]),
             ],
           ),
         ),
@@ -475,6 +384,79 @@ class _SocialStats extends StatelessWidget {
   }
 }
 
+/// Figma "Social": popularity · gifts & stickers · friends joined (each a link on my profile).
+class _SocialStats extends ConsumerWidget {
+  const _SocialStats({required this.profile, required this.isNew});
+  final Profile profile;
+  final bool isNew;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = context.tokens;
+    final mine = profile.mine && !isNew;
+    final collection = mine ? ref.watch(popularityProvider).value?.collection : null;
+    Widget well(Widget child, {bool raised = false}) => Container(
+          width: 28,
+          height: 28,
+          decoration: BoxDecoration(color: raised ? t.surfaceRaised : t.surfaceAccent, borderRadius: BorderRadius.circular(9)),
+          child: Center(child: child),
+        );
+    Widget cell({required Widget glyph, required String value, required String label, String? route, bool hidden = false, bool first = false}) => Expanded(
+          child: InkWell(
+            onTap: mine && route != null ? () => context.push(route) : null,
+            child: Padding(
+              padding: EdgeInsets.fromLTRB(first ? 16 : 14, 18, 8, 14),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(children: [
+                    hidden ? well(VIcon('lock', size: 16, color: t.textMuted), raised: true) : glyph,
+                    const Spacer(),
+                    if (mine && route != null) VIcon('chevron-right', size: 16, color: t.textMuted),
+                  ]),
+                  const SizedBox(height: 6),
+                  Text(value, maxLines: 1, overflow: TextOverflow.ellipsis, style: ValorText.sectionTitle.copyWith(color: hidden ? t.textMuted : t.textPrimary)),
+                  const SizedBox(height: 4),
+                  Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: ValorText.caption.copyWith(color: t.textMuted)),
+                ],
+              ),
+            ),
+          ),
+        );
+    final gifts = profile.giftsReceived;
+    final friends = profile.friendsJoined;
+    Widget giftGlyph;
+    if (collection != null && collection.isNotEmpty) {
+      final shown = collection.take(3).toList();
+      giftGlyph = SizedBox(
+        width: 30 + 18.0 * (shown.length - 1),
+        height: 30,
+        child: Stack(children: [for (var i = 0; i < shown.length; i++) Positioned(left: 18.0 * i, child: GiftIcon(gift: shown[i].gift, size: 30))]),
+      );
+    } else {
+      giftGlyph = well(VIcon('gift', size: 16, color: t.accentSecondary));
+    }
+    Widget divider() => Container(width: 1, height: 52, color: t.borderSubtle);
+    return Container(
+      decoration: BoxDecoration(
+        borderRadius: ContentCard.corners(Corner.topLeft),
+        gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [t.cardTop, t.cardBottom]),
+        border: Border.all(color: t.rimStart),
+      ),
+      child: Row(
+        children: [
+          cell(first: true, glyph: well(VIcon('like-bold', size: 16, color: t.accentSecondary)), value: formatCount(profile.popularity), label: 'Popularity', route: '/popularity'),
+          divider(),
+          cell(glyph: giftGlyph, value: gifts == null ? 'Hidden' : formatCount(gifts), label: 'Gifts & stickers', route: '/popularity', hidden: gifts == null),
+          divider(),
+          cell(glyph: well(VIcon('user', size: 16, color: t.accentSecondary)), value: friends == null ? 'Hidden' : formatCount(friends), label: 'Friends joined', route: '/invite', hidden: friends == null),
+        ],
+      ),
+    );
+  }
+}
+
+/// Figma badges strip: earned only, up to 4 tiles of 82×92 (they stretch to fill the row).
 class _BadgesStrip extends ConsumerWidget {
   const _BadgesStrip({required this.playerId});
   final String? playerId;
@@ -483,43 +465,31 @@ class _BadgesStrip extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final t = context.tokens;
     final badges = ref.watch(badgesProvider(playerId)).value;
-    if (badges == null || badges.isEmpty) return const SizedBox.shrink();
-    final earned = badges.where((b) => b.earned).length;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: Row(
-            children: [
-              Expanded(
-                child: Text('Badges', style: ValorText.sectionTitle.copyWith(color: t.textPrimary)),
-              ),
-              InkWell(
-                onTap: () => context.push(playerId == null ? '/badges' : '/players/$playerId/badges'),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 8),
-                  child: Row(children: [
-                    Text('$earned of ${badges.length} earned', style: ValorText.caption.copyWith(color: t.accentText)),
-                    Icon(Icons.chevron_right_rounded, size: 18, color: t.accentText),
-                  ]),
-                ),
-              ),
-            ],
-          ),
+    if (badges == null) return const SizedBox.shrink();
+    final earned = badges.where((b) => b.earned).toList();
+    if (earned.isEmpty) return const SizedBox.shrink();
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: () => context.push(playerId == null ? '/badges' : '/players/$playerId/badges'),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(children: [
+              Expanded(child: Text('Badges', style: ValorText.sectionTitle.copyWith(color: t.textPrimary))),
+              Text('${earned.length} earned', style: ValorText.caption.copyWith(color: t.textMuted)),
+            ]),
+            const SizedBox(height: 12),
+            Row(children: [
+              for (var i = 0; i < 4; i++) ...[
+                if (i > 0) const SizedBox(width: 10),
+                Expanded(child: i < earned.length ? _BadgeTile(badge: earned[i]) : const SizedBox(height: 92)),
+              ],
+            ]),
+          ],
         ),
-        const SizedBox(height: 10),
-        SizedBox(
-          height: 112,
-          child: ListView.separated(
-            scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            itemCount: badges.length,
-            separatorBuilder: (_, _) => const SizedBox(width: 10),
-            itemBuilder: (_, i) => _BadgeTile(badge: badges[i]),
-          ),
-        ),
-      ],
+      ),
     );
   }
 }
@@ -531,30 +501,21 @@ class _BadgeTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.tokens;
-    final on = badge.earned;
     return GestureDetector(
       onTap: () => showBadgeSheet(context, badge),
       child: Container(
-        width: 96,
-        padding: const EdgeInsets.all(10),
+        height: 92,
+        padding: const EdgeInsets.fromLTRB(4, 11, 4, 8),
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(20),
-          gradient: on ? LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [t.badgeTop, t.badgeBottom]) : null,
-          color: on ? null : t.surface.withValues(alpha: 0.6),
-          border: Border.all(color: on ? t.glassStrokeStrong : t.glassStroke),
+          borderRadius: BorderRadius.circular(12),
+          gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [t.badgeTop, t.badgeBottom]),
+          border: Border.all(color: const Color(0x59B38BFF)),
         ),
         child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            BadgeMedal(badge: badge, size: 42),
-            const SizedBox(height: 8),
-            Text(
-              badge.name,
-              maxLines: 2,
-              textAlign: TextAlign.center,
-              overflow: TextOverflow.ellipsis,
-              style: ValorText.caption.copyWith(color: on ? t.textPrimary : t.textMuted, fontWeight: FontWeight.w600),
-            ),
+            BadgeMedal(badge: badge, size: 44),
+            const Spacer(),
+            Text(badge.name, maxLines: 1, textAlign: TextAlign.center, overflow: TextOverflow.ellipsis, style: ValorText.caption.copyWith(color: t.textSecondary)),
           ],
         ),
       ),
@@ -562,77 +523,100 @@ class _BadgeTile extends StatelessWidget {
   }
 }
 
-/// 2-column grid of clips; tapping opens the clip details.
-class _ClipGrid extends StatelessWidget {
-  const _ClipGrid({required this.clips});
+/// Figma highlights bento: one wide hero tile, then two columns with alternating heights.
+class _ClipBento extends StatelessWidget {
+  const _ClipBento({required this.clips});
   final List<FeedClip> clips;
 
   @override
   Widget build(BuildContext context) {
+    final first = clips.first;
+    final rest = clips.skip(1).toList();
+    final left = <Widget>[], right = <Widget>[];
+    const corners = [Corner.topRight, Corner.bottomLeft, Corner.topLeft, Corner.bottomRight];
+    for (var i = 0; i < rest.length; i++) {
+      final leftCol = i.isEven;
+      final indexInCol = i ~/ 2;
+      // Left column: tall then short; right column: short then tall.
+      final tall = leftCol ? indexInCol.isEven : indexInCol.isOdd;
+      final tile = Padding(
+        padding: EdgeInsets.only(top: indexInCol == 0 ? 0 : 12),
+        child: _BentoTile(clip: rest[i], height: tall ? 232 : 152, anchor: corners[i % 4]),
+      );
+      (leftCol ? left : right).add(tile);
+    }
+    return Column(children: [
+      _BentoTile(clip: first, height: 204, anchor: Corner.bottomLeft, hero: true),
+      if (rest.isNotEmpty) ...[
+        const SizedBox(height: 12),
+        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Expanded(child: Column(children: left)),
+          const SizedBox(width: 12),
+          Expanded(child: Column(children: right)),
+        ]),
+      ],
+    ]);
+  }
+}
+
+class _BentoTile extends StatelessWidget {
+  const _BentoTile({required this.clip, required this.height, required this.anchor, this.hero = false});
+
+  final FeedClip clip;
+  final double height;
+  final Corner anchor;
+  final bool hero;
+
+  @override
+  Widget build(BuildContext context) {
     final t = context.tokens;
-    return GridView.builder(
-      padding: EdgeInsets.zero,
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 2, mainAxisSpacing: 10, crossAxisSpacing: 10, childAspectRatio: 0.82),
-      itemCount: clips.length,
-      itemBuilder: (_, i) {
-        final c = clips[i];
-        return GestureDetector(
-          onTap: () => context.push('/clips/${c.id}'),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(20),
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                NetImage(c.thumbnailUrl),
-                const DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, stops: [0.4, 1], colors: [Color(0x00070611), Color(0xE6070611)]),
-                  ),
-                ),
-                Positioned(
-                  left: 10,
-                  top: 10,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
-                    decoration: BoxDecoration(color: const Color(0x99090811), borderRadius: BorderRadius.circular(8)),
-                    child: Text(c.game.name, style: ValorText.caption.copyWith(color: t.onMedia, fontSize: 11)),
-                  ),
-                ),
-                Positioned(
-                  left: 10,
-                  right: 10,
-                  bottom: 10,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        c.title,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: ValorText.label.copyWith(color: t.onMedia, height: 1.25),
-                      ),
-                      const SizedBox(height: 4),
-                      Row(
-                        children: [
-                          Icon(Icons.favorite_rounded, size: 13, color: t.onMediaSecondary),
-                          const SizedBox(width: 4),
-                          Text(formatCount(c.likesCount), style: ValorText.caption.copyWith(color: t.onMediaSecondary)),
-                          const SizedBox(width: 10),
-                          Icon(Icons.mode_comment_rounded, size: 13, color: t.onMediaSecondary),
-                          const SizedBox(width: 4),
-                          Text(formatCount(c.commentsCount), style: ValorText.caption.copyWith(color: t.onMediaSecondary)),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-              ],
+    final radius = ContentCard.corners(anchor);
+    final duration = clip.durationSec == null ? null : formatMinSec(Duration(seconds: clip.durationSec!));
+    Widget tag(String text) => ClipRRect(
+          borderRadius: BorderRadius.circular(8),
+          child: BackdropFilter(
+            filter: ImageFilter.blur(sigmaX: 2, sigmaY: 2),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+              color: const Color(0x99090811),
+              child: Text(text, style: ValorText.caption.copyWith(color: t.onMedia)),
             ),
           ),
         );
-      },
+    return GestureDetector(
+      onTap: () => context.push('/clips/${clip.id}'),
+      child: Container(
+        height: height,
+        foregroundDecoration: BoxDecoration(borderRadius: radius, border: Border.all(color: const Color(0x38FFFFFF))),
+        child: ClipRRect(
+          borderRadius: radius,
+          child: Stack(fit: StackFit.expand, children: [
+            ColorFiltered(colorFilter: ColorFilter.mode(t.accent.withValues(alpha: 0.30), BlendMode.color), child: NetImage(clip.thumbnailUrl)),
+            const DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, stops: [0.35, 1], colors: [Color(0x00090811), Color(0xE0090811)]),
+              ),
+            ),
+            if (hero) ...[
+              const Center(child: PlayBadge(size: 48)),
+              if (duration != null) Positioned(right: 12, bottom: 12, child: tag(duration)),
+              Positioned(
+                left: 16,
+                right: 80,
+                bottom: 14,
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+                  Text(clip.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: ValorText.cardTitle.copyWith(color: t.onMedia)),
+                  Text(clip.game.name, style: ValorText.caption.copyWith(color: t.onMediaSecondary)),
+                ]),
+              ),
+            ] else ...[
+              const Positioned(left: 12, top: 12, child: PlayBadge(size: 36)),
+              if (duration != null) Positioned(right: 12, top: 12, child: tag(duration)),
+              Positioned(left: 12, right: 12, bottom: 12, child: Text(clip.game.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: ValorText.caption.copyWith(color: t.onMediaSecondary))),
+            ],
+          ]),
+        ),
+      ),
     );
   }
 }
@@ -640,7 +624,7 @@ class _ClipGrid extends StatelessWidget {
 /// Copies an invite link (used from Settings).
 Future<void> copyInvite(BuildContext context, String url) async {
   await Clipboard.setData(ClipboardData(text: url));
-  if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Invite link copied')));
+  if (context.mounted) showValorToast(context, 'Invite link copied');
 }
 
 /// Helper so other screens can open a player's profile (or mine).

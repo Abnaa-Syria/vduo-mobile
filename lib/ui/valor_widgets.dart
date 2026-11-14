@@ -11,17 +11,19 @@ import '../data/models.dart';
 
 /// A VALOR icon (Vuesax glyph from the Figma icons library). `color: null` keeps the artwork colors.
 class VIcon extends StatelessWidget {
-  const VIcon(this.name, {super.key, this.size = 24, this.color});
+  const VIcon(this.name, {super.key, this.size = 24, this.color, this.semantic});
 
   final String name;
   final double size;
   final Color? color;
+  final String? semantic;
 
   @override
   Widget build(BuildContext context) => SvgPicture.asset(
         'assets/icons/$name.svg',
         width: size,
         height: size,
+        semanticsLabel: semantic,
         colorFilter: color == null ? null : ColorFilter.mode(color!, BlendMode.srcIn),
       );
 }
