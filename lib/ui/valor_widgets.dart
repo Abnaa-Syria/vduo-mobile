@@ -163,7 +163,7 @@ class PlayBadge extends StatelessWidget {
             width: size,
             height: size,
             decoration: BoxDecoration(shape: BoxShape.circle, color: const Color(0x99090811), border: Border.all(color: const Color(0x1FF7F3FF))),
-            child: Center(child: VIcon('play', size: size * 0.45)),
+            child: Center(child: VIcon('play', size: size * 0.273)),
           ),
         ),
       );
