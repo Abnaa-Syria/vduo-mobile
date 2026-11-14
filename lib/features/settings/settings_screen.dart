@@ -117,7 +117,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             ),
           ]),
         );
-    Widget row(IconData icon, String title, {String? value, VoidCallback? onTap, Color? color, Widget? trailing}) => ListTile(
+    Widget row(Object icon, String title, {String? value, VoidCallback? onTap, Color? color, Widget? trailing}) => ListTile(
           onTap: onTap,
           minVerticalPadding: 14,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
@@ -125,11 +125,11 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             width: 36,
             height: 36,
             decoration: BoxDecoration(color: (color ?? t.accentSecondary).withValues(alpha: 0.14), borderRadius: BorderRadius.circular(11)),
-            child: Icon(icon, size: 19, color: color ?? t.accentSecondary),
+            child: Center(child: icon is String ? VIcon(icon, size: 20, color: color ?? t.accentSecondary) : Icon(icon as IconData, size: 19, color: color ?? t.accentSecondary)),
           ),
           title: Text(title, style: ValorText.label.copyWith(color: color ?? t.textPrimary)),
           subtitle: value == null ? null : Text(value, maxLines: 1, overflow: TextOverflow.ellipsis, style: ValorText.caption.copyWith(color: t.textSecondary)),
-          trailing: trailing ?? (onTap == null ? null : Icon(Icons.chevron_right_rounded, color: t.textMuted)),
+          trailing: trailing ?? (onTap == null ? null : VIcon('chevron-right', size: 20, color: t.textMuted)),
         );
 
     return Scaffold(
@@ -181,19 +181,19 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               ),
             ),
             group('Profile', [
-              row(Icons.photo_camera_outlined, 'Change profile photo', onTap: _uploading ? null : _changePhoto),
-              row(Icons.alternate_email_rounded, 'Username', value: p.username, onTap: () => _editUsername(p)),
-              row(Icons.palette_outlined, 'Customization studio', value: 'Frames, themes and avatars', onTap: () => context.push('/studio')),
-              row(Icons.thumb_up_alt_outlined, 'Popularity & gifts', value: '${formatCount(p.popularity)} popularity', onTap: () => context.push('/popularity')),
+              row('gallery', 'Change profile photo', onTap: _uploading ? null : _changePhoto),
+              row('edit-2', 'Username', value: p.username, onTap: () => _editUsername(p)),
+              row('brush', 'Customization studio', value: 'Frames, themes and avatars', onTap: () => context.push('/studio')),
+              row('like-bold', 'Popularity & gifts', value: '${formatCount(p.popularity)} popularity', onTap: () => context.push('/popularity')),
             ]),
             group('Invite friends', [
-              row(Icons.person_add_alt_rounded, 'Invite friends', value: '+${p.referralPoints ?? 10} popularity per friend', onTap: () => context.push('/invite')),
-              row(Icons.military_tech_outlined, 'Badges', onTap: () => context.push('/badges')),
+              row('user-add', 'Invite friends', value: '+${p.referralPoints ?? 10} popularity per friend', onTap: () => context.push('/invite')),
+              row('crown-bold', 'Badges', onTap: () => context.push('/badges')),
             ]),
             group('Credits', [
-              row(Icons.account_balance_wallet_outlined, 'Wallet', onTap: () => context.push('/wallet')),
-              row(Icons.storefront_outlined, 'Credit store', onTap: () => context.push('/store')),
-              row(Icons.notifications_none_rounded, 'Notifications', onTap: () => context.push('/notifications')),
+              row('empty-wallet-bold', 'Wallet', onTap: () => context.push('/wallet')),
+              row('bag-2-bold', 'Credit store', onTap: () => context.push('/store')),
+              row('notification', 'Notifications', onTap: () => context.push('/notifications')),
             ]),
             group('Privacy & safety', [
               row(Icons.block_rounded, 'Blocked players', onTap: () => context.push('/settings/blocked')),
