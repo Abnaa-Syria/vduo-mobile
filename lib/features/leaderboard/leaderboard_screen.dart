@@ -155,7 +155,7 @@ class _Podium extends StatelessWidget {
     LeaderboardRow? at(int i) => rows.length > i ? rows[i] : null;
     final first = at(0), second = at(1), third = at(2);
     return SizedBox(
-      height: 330,
+      height: 372,
       child: Stack(
         alignment: Alignment.bottomCenter,
         children: [

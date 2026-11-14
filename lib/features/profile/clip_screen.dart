@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/api/api_client.dart';
@@ -8,10 +9,11 @@ import '../../core/theme/valor_tokens.dart';
 import '../../data/models.dart';
 import '../../data/providers.dart';
 import '../../ui/valor_button.dart';
+import '../../ui/valor_chrome.dart';
 import '../../ui/valor_sheets.dart';
 import '../../ui/valor_widgets.dart';
 import '../auth/auth_controller.dart';
-import '../battles/clip_player_screen.dart';
+import '../battles/video_panel.dart';
 import 'report_sheet.dart';
 
 void _toast(BuildContext context, String text) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
@@ -70,7 +72,7 @@ class _ClipScreenState extends ConsumerState<ClipScreen> {
       useRootNavigator: true,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      barrierColor: const Color(0xB3090811),
+      barrierColor: const Color(0x99090811),
       builder: (_) => CommentsSheet(clip: clip, onCountChanged: (n) {
         if (mounted) setState(() => _local = (_local ?? clip).copyWith(commentsCount: n));
       }),
@@ -120,10 +122,10 @@ class _ClipScreenState extends ConsumerState<ClipScreen> {
 
   Future<void> _more(FeedClip clip, bool mine) async {
     final t = context.tokens;
-    Widget row(BuildContext sheet, IconData icon, String label, String value, {Color? color, bool enabled = true}) => ListTile(
+    Widget row(BuildContext sheet, String icon, String label, String value, {Color? color, bool enabled = true}) => ListTile(
           contentPadding: const EdgeInsets.symmetric(horizontal: 4),
           enabled: enabled,
-          leading: Icon(icon, color: enabled ? (color ?? t.textPrimary) : t.disabledText),
+          leading: VIcon(icon, color: enabled ? (color ?? t.textPrimary) : t.disabledText),
           title: Text(label, style: ValorText.label.copyWith(color: enabled ? (color ?? t.textPrimary) : t.disabledText)),
           subtitle: !enabled ? Text('Not while the clip is in a battle', style: ValorText.caption.copyWith(color: t.textMuted)) : null,
           onTap: () => Navigator.of(sheet).pop(value),
@@ -134,14 +136,14 @@ class _ClipScreenState extends ConsumerState<ClipScreen> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: mine
             ? [
-                row(sheet, Icons.edit_outlined, 'Edit title & description', 'edit'),
-                if (!clip.isLive) row(sheet, Icons.sports_mma_rounded, 'Enter a 1v1 battle', 'battle'),
-                row(sheet, Icons.delete_outline_rounded, 'Delete clip', 'delete', color: ValorTokens.error, enabled: !clip.isLive),
+                row(sheet, 'edit-2', 'Edit title & description', 'edit'),
+                if (!clip.isLive) row(sheet, 'flash-bold', 'Move to Battle', 'battle'),
+                row(sheet, 'danger', 'Delete clip', 'delete', color: ValorTokens.error, enabled: !clip.isLive),
               ]
             : [
-                row(sheet, Icons.person_outline_rounded, 'View ${clip.owner.username}', 'profile'),
-                row(sheet, Icons.flag_outlined, 'Report clip', 'report'),
-                row(sheet, Icons.block_rounded, 'Block ${clip.owner.username}', 'block', color: ValorTokens.error),
+                row(sheet, 'user', 'View ${clip.owner.username}', 'profile'),
+                row(sheet, 'flag-bold', 'Report clip', 'report'),
+                row(sheet, 'close', 'Block ${clip.owner.username}', 'block', color: ValorTokens.error),
               ],
       ),
     );
@@ -162,11 +164,19 @@ class _ClipScreenState extends ConsumerState<ClipScreen> {
     }
   }
 
+  final _playing = ValueNotifier<String?>(null);
+
+  @override
+  void dispose() {
+    _playing.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     final t = context.tokens;
     final async = ref.watch(clipProvider(widget.clipId));
-    final me = ref.watch(authProvider).user?.id;
+    final me = ref.watch(authProvider).user;
     final fetched = async.value;
     final clip = (_local != null && fetched != null && _local!.id == fetched.id) ? _local! : fetched;
     final top = MediaQuery.paddingOf(context).top;
@@ -174,73 +184,67 @@ class _ClipScreenState extends ConsumerState<ClipScreen> {
     if (clip == null) {
       return Scaffold(
         backgroundColor: t.bg,
-        appBar: AppBar(backgroundColor: Colors.transparent),
-        body: async.hasError
-            ? (ApiException.from(async.error!).code == 'NOT_FOUND'
-                ? StateMessage(icon: Icons.videocam_off_outlined, title: 'Clip not available', message: 'It was deleted, or it’s in a live battle right now.', actionLabel: 'Go back', onAction: () => context.pop())
-                : PageError(error: async.error!, onRetry: () => ref.invalidate(clipProvider(widget.clipId))))
-            : const PageLoading(),
+        body: Stack(children: [
+          Center(
+            child: async.hasError
+                ? (ApiException.from(async.error!).code == 'NOT_FOUND'
+                    ? StateMessage(icon: Icons.videocam_off_outlined, title: 'Clip not available', message: 'It was deleted, or it’s in a live battle right now.', actionLabel: 'Go back', onAction: () => context.pop())
+                    : PageError(error: async.error!, onRetry: () => ref.invalidate(clipProvider(widget.clipId))))
+                : const PageLoading(),
+          ),
+          const Positioned(left: 0, right: 0, top: 0, child: FlowTopBar(title: 'Clip', filled: true)),
+        ]),
       );
     }
-    final mine = clip.owner.id == me;
-
-    Widget circle(IconData icon, String tip, VoidCallback onTap) => Material(
-          color: const Color(0xB3090811),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14), side: BorderSide(color: t.glassStroke)),
-          child: InkWell(onTap: onTap, borderRadius: BorderRadius.circular(14), child: SizedBox(width: 44, height: 44, child: Icon(icon, size: 22, color: t.onMedia, semanticLabel: tip))),
-        );
+    final mine = clip.owner.id == me?.id;
+    final comments = ref.watch(commentsProvider(clip.id)).value;
+    final media = BattleClip(side: 'A', clipId: clip.id, videoUrl: clip.videoUrl, thumbnailUrl: clip.thumbnailUrl, durationSec: clip.durationSec, isMine: mine, title: clip.title);
+    final canBattle = mine && !clip.isLive;
 
     return Scaffold(
       backgroundColor: t.bg,
-      body: RefreshIndicator(
-        color: t.accentSecondary,
-        backgroundColor: t.surfaceRaised,
-        onRefresh: () async {
-          _local = null;
-          ref.invalidate(clipProvider(widget.clipId));
-          await ref.read(clipProvider(widget.clipId).future).then((_) {}, onError: (_) {});
-        },
-        child: ListView(
-          padding: EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom + 24),
-          children: [
-            // Poster with the play badge — opens the full-screen player.
-            GestureDetector(
-              onTap: clip.videoUrl == null ? null : () => ClipPlayerScreen.open(context, url: clip.videoUrl!, title: clip.title, poster: clip.thumbnailUrl),
-              child: SizedBox(
-                height: top + 300,
-                child: Stack(fit: StackFit.expand, children: [
-                  NetImage(clip.thumbnailUrl),
-                  DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, stops: const [0, 0.3, 0.7, 1], colors: [const Color(0xA6070611), const Color(0x00070611), const Color(0x00070611), t.bg]))),
-                  const Center(child: PlayBadge(size: 64)),
-                  Positioned(
-                    top: top + 6,
-                    left: 8,
-                    right: 12,
-                    child: Row(children: [
-                      circle(Icons.chevron_left_rounded, 'Back', () => context.pop()),
-                      const Spacer(),
-                      circle(Icons.more_horiz_rounded, 'More', () => _more(clip, mine)),
-                    ]),
-                  ),
-                  Positioned(
-                    left: 16,
-                    bottom: 22,
-                    child: Row(children: [
-                      _Chip(clip.game.name),
-                      if (clip.durationSec != null) ...[const SizedBox(width: 6), _Chip(formatMinSec(Duration(seconds: clip.durationSec!)).padLeft(5, '0'))],
-                    ]),
-                  ),
-                ]),
-              ),
-            ),
-            if (mine && clip.isLive)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+      body: Stack(children: [
+        Positioned(left: -60, top: 120, width: 460, height: 380, child: SvgPicture.asset('assets/images/ambient-top-left.svg', fit: BoxFit.fill, colorFilter: t.ambientFilter('ambient-top-left'))),
+        RefreshIndicator(
+          color: t.accentSecondary,
+          backgroundColor: t.surfaceRaised,
+          edgeOffset: top + 56,
+          onRefresh: () async {
+            _local = null;
+            ref.invalidate(clipProvider(widget.clipId));
+            ref.invalidate(commentsProvider(widget.clipId));
+            await ref.read(clipProvider(widget.clipId).future).then((_) {}, onError: (_) {});
+          },
+          child: ListView(
+            padding: EdgeInsets.fromLTRB(16, top + 56 + 16, 16, 24),
+            children: [
+              // Inline player card (Figma: 358×236, 28/28/28 + bottom-left 12, rim .24).
+              SizedBox(
+                height: 236,
                 child: Container(
+                  foregroundDecoration: BoxDecoration(borderRadius: ContentCard.corners(Corner.bottomLeft), border: Border.all(color: const Color(0x3DFFFFFF))),
+                  child: BattleVideoPanel(
+                    clip: media,
+                    radius: ContentCard.corners(Corner.bottomLeft),
+                    playing: _playing,
+                    topLeft: ClipRRect(
+                      borderRadius: BorderRadius.circular(10),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                        color: const Color(0x99090811),
+                        child: Text(clip.game.name, style: ValorText.caption.copyWith(color: t.onMedia)),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              if (mine && clip.isLive) ...[
+                const SizedBox(height: 12),
+                Container(
                   padding: const EdgeInsets.fromLTRB(14, 12, 8, 12),
-                  decoration: BoxDecoration(color: t.accentTint, borderRadius: BorderRadius.circular(18), border: Border.all(color: t.accentStroke)),
+                  decoration: BoxDecoration(color: t.accentTint, borderRadius: BorderRadius.circular(16), border: Border.all(color: t.accentStroke)),
                   child: Row(children: [
-                    Icon(clip.waitingForOpponent ? Icons.radar_rounded : Icons.sports_mma_rounded, color: t.accentSecondary),
+                    VIcon(clip.waitingForOpponent ? 'radar-2' : 'flash-bold', color: t.accentSecondary),
                     const SizedBox(width: 12),
                     Expanded(
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -251,112 +255,141 @@ class _ClipScreenState extends ConsumerState<ClipScreen> {
                     if (clip.liveBattleId != null) TextButton(onPressed: () => context.push('/battles/${clip.liveBattleId}'), child: const Text('View')),
                   ]),
                 ),
+              ],
+              const SizedBox(height: 16),
+              Text(clip.title, style: ValorText.screenTitle.copyWith(color: t.textPrimary)),
+              const SizedBox(height: 12),
+              InkWell(
+                onTap: () => context.push('/players/${clip.owner.id}'),
+                borderRadius: BorderRadius.circular(12),
+                child: Row(children: [
+                  ValorAvatar(url: clip.owner.avatarUrl, name: clip.owner.username, size: 32),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Text(mine ? '${clip.owner.username} · You' : clip.owner.username, style: ValorText.label.copyWith(color: t.textPrimary)),
+                      Text('Posted ${timeAgo(clip.createdAt).toLowerCase()} · Free clip', style: ValorText.caption.copyWith(color: t.textMuted)),
+                    ]),
+                  ),
+                ]),
               ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 6, 16, 0),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(clip.title, style: ValorText.screenTitle.copyWith(color: t.textPrimary)),
-                  if ((clip.description ?? '').isNotEmpty) ...[
-                    const SizedBox(height: 8),
-                    Text(clip.description!, style: ValorText.body.copyWith(color: t.textSecondary)),
-                  ],
-                  const SizedBox(height: 16),
-                  InkWell(
-                    onTap: () => context.push('/players/${clip.owner.id}'),
-                    borderRadius: BorderRadius.circular(16),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 6),
-                      child: Row(children: [
-                        ValorAvatar(url: clip.owner.avatarUrl, name: clip.owner.username, size: 44),
-                        const SizedBox(width: 12),
+              if ((clip.description ?? '').isNotEmpty) ...[
+                const SizedBox(height: 12),
+                Text(clip.description!, style: ValorText.body.copyWith(color: t.textSecondary)),
+              ],
+              const SizedBox(height: 16),
+              Row(children: [
+                _Pill(
+                  icon: clip.likedByMe ? 'heart-bold' : 'heart',
+                  count: clip.likesCount,
+                  label: clip.likedByMe ? 'Unlike' : 'Like',
+                  onTap: () => _toggleLike(clip),
+                ),
+                const SizedBox(width: 10),
+                _Pill(icon: 'message', count: clip.commentsCount, label: 'Comments', onTap: () => _openComments(clip)),
+              ]),
+              const SizedBox(height: 20),
+              // Comments preview (Figma: anchor top-right).
+              Container(
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+                decoration: BoxDecoration(
+                  borderRadius: ContentCard.corners(Corner.topRight),
+                  gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [t.cardTop, t.cardBottom]),
+                  border: Border.all(color: t.rimStart),
+                ),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text('Comments · ${formatCount(clip.commentsCount)}', style: ValorText.sectionTitle.copyWith(color: t.textPrimary)),
+                  const SizedBox(height: 14),
+                  if (comments == null)
+                    const SizedBox(height: 40)
+                  else if (comments.isEmpty)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 8),
+                      child: Text(mine ? 'No comments yet — your post just went live.' : 'No comments yet — be the first.', style: ValorText.secondary.copyWith(color: t.textMuted)),
+                    )
+                  else ...[
+                    for (final c in comments.take(2)) ...[
+                      Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        ValorAvatar(url: c.user.avatarUrl, name: c.user.username, size: 32),
+                        const SizedBox(width: 10),
                         Expanded(
                           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                            Text(mine ? '${clip.owner.username} (you)' : clip.owner.username, style: ValorText.label.copyWith(color: t.textPrimary)),
-                            Text('Posted ${timeAgo(clip.createdAt).toLowerCase()}', style: ValorText.caption.copyWith(color: t.textMuted)),
+                            Text('${c.user.username}  ·  ${timeAgo(c.createdAt)}', style: ValorText.caption.copyWith(color: t.textMuted)),
+                            const SizedBox(height: 2),
+                            Text(c.body, style: ValorText.secondary.copyWith(color: t.textPrimary)),
                           ]),
                         ),
-                        Icon(Icons.chevron_right_rounded, color: t.textSecondary),
                       ]),
-                    ),
-                  ),
-                  const SizedBox(height: 14),
-                  Row(children: [
-                    Expanded(
-                      child: _StatButton(
-                        icon: clip.likedByMe ? const Icon(Icons.favorite_rounded, size: 22, color: Color(0xFFF07A93)) : VIcon('heart', size: 22, color: t.textPrimary),
-                        label: clip.likedByMe ? 'Liked' : 'Like',
-                        count: clip.likesCount,
-                        active: clip.likedByMe,
-                        onTap: () => _toggleLike(clip),
+                      const SizedBox(height: 14),
+                    ],
+                    InkWell(
+                      onTap: () => _openComments(clip),
+                      child: SizedBox(
+                        height: 44,
+                        child: Row(children: [
+                          Text(clip.commentsCount == 1 ? 'View comment' : 'View all ${formatCount(clip.commentsCount)} comments', style: ValorText.label.copyWith(color: t.accentText)),
+                          const SizedBox(width: 2),
+                          VIcon('chevron-right', size: 16, color: t.accentText),
+                        ]),
                       ),
                     ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: _StatButton(
-                        icon: VIcon('message', size: 22, color: t.textPrimary),
-                        label: 'Comments',
-                        count: clip.commentsCount,
-                        onTap: () => _openComments(clip),
-                      ),
-                    ),
-                  ]),
-                  if (mine && !clip.isLive) ...[
-                    const SizedBox(height: 14),
-                    ValorButton(label: 'Enter a 1v1 battle', onPressed: () => context.push('/upload?clip=${clip.id}')),
                   ],
-                ],
+                ]),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
-      ),
+        Positioned(left: 0, right: 0, top: 0, child: FlowTopBar(title: 'Clip', filled: true)),
+        Positioned(
+          top: top + 6,
+          right: 8,
+          child: SizedBox(
+            width: 44,
+            height: 44,
+            child: IconButton(padding: EdgeInsets.zero, tooltip: 'More', onPressed: () => _more(clip, mine), icon: VIcon('more', color: t.textPrimary)),
+          ),
+        ),
+      ]),
+      bottomNavigationBar: canBattle
+          ? ActionBar(children: [
+              ValorButton(label: 'Move to Battle', icon: 'flash-bold', onPressed: () => context.push('/upload?clip=${clip.id}')),
+              Text('Only you see this · Uses the battle publishing flow', textAlign: TextAlign.center, style: ValorText.caption.copyWith(color: t.textMuted)),
+            ])
+          : null,
     );
   }
 }
 
-class _Chip extends StatelessWidget {
-  const _Chip(this.text);
-  final String text;
-
-  @override
-  Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
-        decoration: BoxDecoration(color: const Color(0x99090811), borderRadius: BorderRadius.circular(9), border: Border.all(color: context.tokens.glassStroke)),
-        child: Text(text, style: ValorText.caption.copyWith(color: context.tokens.onMedia)),
-      );
-}
-
-class _StatButton extends StatelessWidget {
-  const _StatButton({required this.icon, required this.label, required this.count, required this.onTap, this.active = false});
-  final Widget icon;
-  final String label;
+/// Figma like / comments pill: hug width, 44 high, surface + borderSubtle, radius 12.
+class _Pill extends StatelessWidget {
+  const _Pill({required this.icon, required this.count, required this.label, required this.onTap});
+  final String icon;
   final int count;
+  final String label;
   final VoidCallback onTap;
-  final bool active;
 
   @override
   Widget build(BuildContext context) {
     final t = context.tokens;
-    return Material(
-      type: MaterialType.transparency,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(18),
-        child: Ink(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-          decoration: BoxDecoration(
-            color: active ? const Color(0x1FF07A93) : t.surface,
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: active ? const Color(0x59F07A93) : t.glassStroke),
+    return Semantics(
+      button: true,
+      label: '$label, $count',
+      excludeSemantics: true,
+      child: Material(
+        type: MaterialType.transparency,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(12),
+          child: Ink(
+            height: 44,
+            padding: const EdgeInsets.fromLTRB(16, 0, 18, 0),
+            decoration: BoxDecoration(color: t.surface, borderRadius: BorderRadius.circular(12), border: Border.all(color: t.borderSubtle)),
+            child: Row(mainAxisSize: MainAxisSize.min, children: [
+              VIcon(icon, size: 20, color: t.textPrimary),
+              const SizedBox(width: 8),
+              Text(formatCount(count), style: ValorText.label.copyWith(color: t.textPrimary)),
+            ]),
           ),
-          child: Row(children: [
-            icon,
-            const SizedBox(width: 10),
-            Expanded(child: Text(label, style: ValorText.label.copyWith(color: t.textPrimary))),
-            Text(formatCount(count), style: ValorText.cardTitle.copyWith(color: t.textPrimary)),
-          ]),
         ),
       ),
     );
@@ -503,108 +536,165 @@ class _CommentsSheetState extends ConsumerState<CommentsSheet> {
   @override
   Widget build(BuildContext context) {
     final t = context.tokens;
-    final me = ref.watch(authProvider).user?.id;
-    final clipMine = widget.clip.owner.id == me;
+    final me = ref.watch(authProvider).user;
+    final clipMine = widget.clip.owner.id == me?.id;
     final async = ref.watch(commentsProvider(widget.clip.id));
     final items = async.value;
-    final height = MediaQuery.sizeOf(context).height * 0.78;
+    final height = MediaQuery.sizeOf(context).height * 0.76;
+    final bottom = MediaQuery.paddingOf(context).bottom;
     return Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
-      child: Container(
-        height: height,
-        decoration: BoxDecoration(
-          color: t.surface,
-          borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
-          border: Border(top: BorderSide(color: t.glassStroke)),
-        ),
-        child: Column(children: [
-          const SizedBox(height: 10),
-          Container(width: 40, height: 4, decoration: BoxDecoration(color: t.borderControl, borderRadius: BorderRadius.circular(2))),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(20, 14, 12, 8),
-            child: Row(children: [
-              Expanded(child: Text('Comments', style: ValorText.sectionTitle.copyWith(color: t.textPrimary))),
-              Text(formatCount(items?.length ?? _count), style: ValorText.label.copyWith(color: t.textMuted)),
-              IconButton(onPressed: () => Navigator.of(context).pop(), icon: Icon(Icons.close_rounded, color: t.textSecondary), tooltip: 'Close'),
+      child: ClipRRect(
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(36)),
+        child: CustomPaint(
+          painter: _SheetFill(t),
+          child: SizedBox(
+            height: height,
+            child: Column(children: [
+              const SizedBox(height: 12),
+              Container(width: 40, height: 4, decoration: BoxDecoration(color: t.textMuted, borderRadius: BorderRadius.circular(2))),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 12, 6, 4),
+                child: Row(children: [
+                  Expanded(child: Text('${formatCount(items?.length ?? _count)} ${(items?.length ?? _count) == 1 ? 'comment' : 'comments'}', style: ValorText.sectionTitle.copyWith(color: t.textPrimary))),
+                  SizedBox(
+                    width: 44,
+                    height: 44,
+                    child: IconButton(padding: EdgeInsets.zero, onPressed: () => Navigator.of(context).pop(), icon: VIcon('close', color: t.textPrimary), tooltip: 'Close'),
+                  ),
+                ]),
+              ),
+              Expanded(
+                child: items == null
+                    ? (async.hasError ? PageError(error: async.error!, onRetry: () => ref.invalidate(commentsProvider(widget.clip.id))) : const PageLoading())
+                    : items.isEmpty
+                        ? const StateMessage(icon: Icons.chat_bubble_outline_rounded, title: 'No comments yet', message: 'Be the first to say something.')
+                        : ListView.separated(
+                            padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+                            itemCount: items.length,
+                            separatorBuilder: (_, _) => const SizedBox(height: 18),
+                            itemBuilder: (_, i) {
+                              final c = items[i];
+                              final canDelete = c.isMine || clipMine;
+                              return GestureDetector(
+                                behavior: HitTestBehavior.opaque,
+                                onLongPress: () => _actions(c, canDelete),
+                                child: Row(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    ValorAvatar(url: c.user.avatarUrl, name: c.user.username, size: 36),
+                                    const SizedBox(width: 12),
+                                    Expanded(
+                                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                                        Text(
+                                          c.isMine ? '${c.user.username} · You · ${timeAgo(c.createdAt).toLowerCase()}' : '${c.user.username}  ·  ${timeAgo(c.createdAt)}',
+                                          style: ValorText.caption.copyWith(color: t.textMuted),
+                                        ),
+                                        const SizedBox(height: 2),
+                                        Text(c.body, style: ValorText.secondary.copyWith(color: t.textPrimary)),
+                                      ]),
+                                    ),
+                                    SizedBox(
+                                      width: 32,
+                                      height: 44,
+                                      child: IconButton(
+                                        padding: EdgeInsets.zero,
+                                        onPressed: () => _actions(c, canDelete),
+                                        icon: VIcon('more', size: 18, color: t.textMuted),
+                                        tooltip: 'Comment options',
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              );
+                            },
+                          ),
+              ),
+              Container(
+                padding: EdgeInsets.fromLTRB(16, 12, 16, bottom > 0 ? bottom + 6 : 16),
+                decoration: BoxDecoration(border: Border(top: BorderSide(color: t.borderSubtle))),
+                child: Row(children: [
+                  ValorAvatar(url: me?.avatarUrl, name: me?.username ?? '', size: 32),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Container(
+                      height: 48,
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      decoration: BoxDecoration(color: t.surface, borderRadius: BorderRadius.circular(12), border: Border.all(color: t.borderControl)),
+                      alignment: Alignment.centerLeft,
+                      child: TextField(
+                        controller: _input,
+                        maxLength: 500,
+                        textInputAction: TextInputAction.send,
+                        onSubmitted: (_) => _send(),
+                        style: ValorText.body.copyWith(color: t.textPrimary),
+                        cursorColor: t.accentSecondary,
+                        decoration: InputDecoration(
+                          isCollapsed: true,
+                          border: InputBorder.none,
+                          counterText: '',
+                          hintText: 'Add a comment…',
+                          hintStyle: ValorText.body.copyWith(color: t.textMuted),
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  ValueListenableBuilder(
+                    valueListenable: _input,
+                    builder: (_, v, _) => Material(
+                      color: t.surfaceRaised,
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12), side: BorderSide(color: t.borderSubtle)),
+                      child: InkWell(
+                        onTap: v.text.trim().isEmpty || _sending ? null : _send,
+                        borderRadius: BorderRadius.circular(12),
+                        child: SizedBox(
+                          width: 44,
+                          height: 44,
+                          child: Center(
+                            child: _sending
+                                ? SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: t.accentSecondary))
+                                : VIcon('send-2-bold', size: 24, color: v.text.trim().isEmpty ? t.textMuted : t.accentSecondary, semantic: 'Send'),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ]),
+              ),
             ]),
           ),
-          Divider(height: 1, color: t.glassStroke),
-          Expanded(
-            child: items == null
-                ? (async.hasError ? PageError(error: async.error!, onRetry: () => ref.invalidate(commentsProvider(widget.clip.id))) : const PageLoading())
-                : items.isEmpty
-                    ? const StateMessage(icon: Icons.chat_bubble_outline_rounded, title: 'No comments yet', message: 'Be the first to say something.')
-                    : ListView.separated(
-                        padding: const EdgeInsets.fromLTRB(16, 12, 8, 12),
-                        itemCount: items.length,
-                        separatorBuilder: (_, _) => const SizedBox(height: 4),
-                        itemBuilder: (_, i) {
-                          final c = items[i];
-                          final canDelete = c.isMine || clipMine;
-                          return Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Padding(padding: const EdgeInsets.only(top: 8), child: ValorAvatar(url: c.user.avatarUrl, name: c.user.username, size: 34)),
-                              const SizedBox(width: 10),
-                              Expanded(
-                                child: Padding(
-                                  padding: const EdgeInsets.symmetric(vertical: 6),
-                                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                                    Row(children: [
-                                      Flexible(child: Text(c.isMine ? '${c.user.username} (you)' : c.user.username, maxLines: 1, overflow: TextOverflow.ellipsis, style: ValorText.label.copyWith(color: t.textPrimary))),
-                                      const SizedBox(width: 8),
-                                      Text(timeAgo(c.createdAt), style: ValorText.caption.copyWith(color: t.textMuted)),
-                                    ]),
-                                    const SizedBox(height: 2),
-                                    Text(c.body, style: ValorText.secondary.copyWith(color: t.textSecondary, fontWeight: FontWeight.w400)),
-                                  ]),
-                                ),
-                              ),
-                              IconButton(
-                                onPressed: () => _actions(c, canDelete),
-                                icon: Icon(Icons.more_vert_rounded, size: 20, color: t.textMuted),
-                                tooltip: 'Comment options',
-                              ),
-                            ],
-                          );
-                        },
-                      ),
-          ),
-          Divider(height: 1, color: t.glassStroke),
-          SafeArea(
-            top: false,
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 10, 10, 10),
-              child: Row(children: [
-                Expanded(
-                  child: TextField(
-                    controller: _input,
-                    maxLength: 500,
-                    minLines: 1,
-                    maxLines: 4,
-                    textInputAction: TextInputAction.send,
-                    onSubmitted: (_) => _send(),
-                    style: ValorText.body.copyWith(color: t.textPrimary),
-                    decoration: const InputDecoration(hintText: 'Add a comment…', counterText: '', isDense: true),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                ValueListenableBuilder(
-                  valueListenable: _input,
-                  builder: (_, v, _) => IconButton.filled(
-                    onPressed: v.text.trim().isEmpty || _sending ? null : _send,
-                    style: IconButton.styleFrom(backgroundColor: t.accent, disabledBackgroundColor: t.disabledSurface, fixedSize: const Size(48, 48)),
-                    icon: _sending
-                        ? SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: t.onAccent))
-                        : Icon(Icons.send_rounded, color: v.text.trim().isEmpty ? t.disabledText : t.onAccent),
-                    tooltip: 'Send',
-                  ),
-                ),
-              ]),
-            ),
-          ),
-        ]),
+        ),
       ),
     );
   }
+}
+
+class _SheetFill extends CustomPainter {
+  _SheetFill(this.t);
+  final ValorTokens t;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rect = Offset.zero & size;
+    canvas.drawRect(
+      rect,
+      Paint()
+        ..shader = LinearGradient(begin: const Alignment(-0.7, -1), end: const Alignment(0.7, 1), stops: const [0, 0.58, 1], colors: [t.signature1, t.signature2, t.signature3]).createShader(rect),
+    );
+    paintSignatureGlows(canvas, rect);
+    canvas.drawRect(
+      rect,
+      Paint()
+        ..shader = LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          stops: const [0, 0.08],
+          colors: [t.accentSecondary.withValues(alpha: 0.30), t.accentSecondary.withValues(alpha: 0)],
+        ).createShader(rect),
+    );
+  }
+
+  @override
+  bool shouldRepaint(_SheetFill old) => old.t != t;
 }
