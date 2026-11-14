@@ -77,7 +77,6 @@ class StudioScreen extends ConsumerWidget {
     final profile = ref.watch(myProfileProvider).value;
     final frames = ref.watch(cosmeticsProvider('FRAME'));
     final themes = ref.watch(cosmeticsProvider('THEME'));
-    final avatars = ref.watch(cosmeticsProvider('AVATAR'));
     final activeFrame = frames.value?.where((f) => f.active).firstOrNull;
     final activeTheme = themes.value?.where((f) => f.active).firstOrNull ?? themes.value?.where((f) => f.isDefault).firstOrNull;
     final frameStyle = FrameStyle.fromJson(activeFrame?.frameJson ?? profile?.frame);
@@ -276,26 +275,6 @@ class StudioScreen extends ConsumerWidget {
             ),
           ),
         ),
-        // Avatars (app-only section, kept below the Figma content)
-        _section(context, 'Avatars', 'Ready-made profile pictures · free to use'),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: avatars.when(
-            skipLoadingOnRefresh: true,
-            loading: () => const PageLoading(),
-            error: (e, _) => PageError(error: e, onRetry: () => ref.invalidate(cosmeticsProvider('AVATAR'))),
-            data: (items) => GridView.count(
-              crossAxisCount: 4,
-              padding: EdgeInsets.zero,
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              mainAxisSpacing: 10,
-              crossAxisSpacing: 10,
-              childAspectRatio: 0.8,
-              children: [for (final a in items) _AvatarTile(item: a)],
-            ),
-          ),
-        ),
       ],
     );
   }
@@ -375,69 +354,6 @@ class _ActiveThemeCard extends StatelessWidget {
             );
           },
         ),
-      ),
-    );
-  }
-}
-
-class _AvatarTile extends ConsumerStatefulWidget {
-  const _AvatarTile({required this.item});
-  final Cosmetic item;
-
-  @override
-  ConsumerState<_AvatarTile> createState() => _AvatarTileState();
-}
-
-class _AvatarTileState extends ConsumerState<_AvatarTile> {
-  bool _busy = false;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = context.tokens;
-    final a = widget.item;
-    return GestureDetector(
-      onTap: a.active || _busy
-          ? null
-          : () async {
-              setState(() => _busy = true);
-              await applyCosmetic(context, ref, a);
-              if (mounted) setState(() => _busy = false);
-            },
-      child: Column(
-        children: [
-          AspectRatio(
-            aspectRatio: 1,
-            child: Container(
-              padding: const EdgeInsets.all(3),
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                border: Border.all(color: a.active ? t.accentSecondary : t.glassStroke, width: a.active ? 2.5 : 1),
-              ),
-              child: ClipOval(
-                child: Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    NetImage(a.assetUrl),
-                    if (_busy)
-                      Container(
-                        color: Colors.black45,
-                        child: Center(
-                          child: SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: t.onMedia)),
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            a.active ? 'In use' : a.name,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: ValorText.caption.copyWith(color: a.active ? t.accentText : t.textSecondary),
-          ),
-        ],
       ),
     );
   }
@@ -647,11 +563,12 @@ class _FramePreviewScreenState extends ConsumerState<FramePreviewScreen> {
     final current = items?.where((i) => i.active).firstOrNull;
     final profile = ref.watch(myProfileProvider).value;
     final top = MediaQuery.paddingOf(context).top;
-    if (item == null)
+    if (item == null) {
       return Scaffold(
         backgroundColor: t.bg,
         body: items == null ? const PageLoading() : StateMessage(title: 'Frame not available', actionLabel: 'Go back', onAction: () => context.pop()),
       );
+    }
     final style = FrameStyle.fromJson(item.frameJson);
     final glow = style?.glow ?? t.accent;
     // Figma stage is 430 tall including a ~44 status bar.
@@ -954,11 +871,12 @@ class _ThemePreviewScreenState extends ConsumerState<ThemePreviewScreen> {
     final item = items?.where((i) => i.id == widget.itemId).firstOrNull;
     final current = items?.where((i) => i.active).firstOrNull;
     final top = MediaQuery.paddingOf(context).top;
-    if (item == null)
+    if (item == null) {
       return Scaffold(
         backgroundColor: t.bg,
         body: items == null ? const PageLoading() : StateMessage(title: 'Theme not available', actionLabel: 'Go back', onAction: () => context.pop()),
       );
+    }
     final k = themeTokensOf(item);
 
     return PinnedBackPage(
