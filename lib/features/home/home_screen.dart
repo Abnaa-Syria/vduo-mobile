@@ -83,11 +83,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         error: (e, _) => _ErrorCard(error: e, onRetry: () => ref.invalidate(featuredBattleProvider(_gameId))),
                         data: (battle) => battle == null
                             ? _NoBattleCard(onArena: () => ref.read(shellTabProvider.notifier).go(1))
-                            : BattleVsCard(
-                                battle: battle,
-                                onOpen: () => context.push('/battles/${battle.id}'),
-                                onExpired: () => ref.invalidate(featuredBattleProvider(_gameId)),
-                              ),
+                            : BattleVsCard(battle: battle, onOpen: () => context.push('/battles/${battle.id}'), onExpired: () => ref.invalidate(featuredBattleProvider(_gameId))),
                       ),
                     ),
                     const SizedBox(height: 31),
@@ -180,8 +176,20 @@ class _HeroAtmosphere extends StatelessWidget {
               ),
             ),
           ),
-          Positioned(left: 120 * s, top: 120 * s, width: 420 * s, height: 320 * s, child: SvgPicture.asset('assets/images/ambient-magenta.svg', fit: BoxFit.fill)),
-          Positioned(left: -200 * s, top: 470 * s, width: 520 * s, height: 420 * s, child: SvgPicture.asset('assets/images/ambient-indigo.svg', fit: BoxFit.fill)),
+          Positioned(
+            left: 120 * s,
+            top: 120 * s,
+            width: 420 * s,
+            height: 320 * s,
+            child: SvgPicture.asset('assets/images/ambient-magenta.svg', fit: BoxFit.fill),
+          ),
+          Positioned(
+            left: -200 * s,
+            top: 470 * s,
+            width: 520 * s,
+            height: 420 * s,
+            child: SvgPicture.asset('assets/images/ambient-indigo.svg', fit: BoxFit.fill),
+          ),
         ],
       ),
     );
@@ -211,23 +219,23 @@ class _Header extends ConsumerWidget {
             child: GestureDetector(
               onTap: () => context.push('/wallet'),
               child: Container(
-              height: 44,
-              padding: const EdgeInsets.only(left: 10, right: 14),
-              decoration: BoxDecoration(
-                color: t.surface,
-                borderRadius: BorderRadius.circular(999),
-                border: Border.all(color: const Color(0x59DDBB76)),
-                boxShadow: const [BoxShadow(color: Color(0x73000000), blurRadius: 14, offset: Offset(0, 6))],
+                height: 44,
+                padding: const EdgeInsets.only(left: 10, right: 14),
+                decoration: BoxDecoration(
+                  color: t.surface,
+                  borderRadius: BorderRadius.circular(999),
+                  border: Border.all(color: const Color(0x59DDBB76)),
+                  boxShadow: const [BoxShadow(color: Color(0x73000000), blurRadius: 14, offset: Offset(0, 6))],
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const VIcon('coin', size: 20),
+                    const SizedBox(width: 8),
+                    Text(wallet == null ? '—' : formatCount(wallet.voting.total), style: ValorText.label.copyWith(color: t.textPrimary)),
+                  ],
+                ),
               ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const VIcon('coin', size: 20),
-                  const SizedBox(width: 8),
-                  Text(wallet == null ? '—' : formatCount(wallet.voting.total), style: ValorText.label.copyWith(color: t.textPrimary)),
-                ],
-              ),
-            ),
             ),
           ),
           const SizedBox(width: 8),
@@ -250,7 +258,11 @@ class _Header extends ConsumerWidget {
                     child: Container(
                       width: 8,
                       height: 8,
-                      decoration: BoxDecoration(color: const Color(0xFFFF7A59), shape: BoxShape.circle, border: Border.all(color: t.bg, width: 1.5)),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFFF7A59),
+                        shape: BoxShape.circle,
+                        border: Border.all(color: t.bg, width: 1.5),
+                      ),
                     ),
                   ),
               ],
@@ -262,7 +274,9 @@ class _Header extends ConsumerWidget {
             child: SizedBox(
               width: 44,
               height: 44,
-              child: Center(child: ValorAvatar(url: user?.avatarUrl, name: user?.username ?? '', borderColor: t.accentSecondary, borderWidth: 1.5)),
+              child: Center(
+                child: ValorAvatar(url: user?.avatarUrl, name: user?.username ?? '', borderColor: t.accentSecondary, borderWidth: 1.5),
+              ),
             ),
           ),
         ],
@@ -394,23 +408,35 @@ class _ClipCardState extends ConsumerState<ClipCard> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
-                  children: [
-                    ValorAvatar(url: clip.owner.avatarUrl, name: clip.owner.username),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(clip.owner.username, maxLines: 1, overflow: TextOverflow.ellipsis, style: ValorText.label.copyWith(color: t.textPrimary)),
-                          Text(timeAgo(clip.createdAt), style: ValorText.caption.copyWith(color: t.textMuted)),
-                        ],
+                InkWell(
+                  onTap: () => context.push('/players/${clip.owner.id}'),
+                  borderRadius: BorderRadius.circular(12),
+                  child: Row(
+                    children: [
+                      ValorAvatar(url: clip.owner.avatarUrl, name: clip.owner.username),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              clip.owner.username,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: ValorText.label.copyWith(color: t.textPrimary),
+                            ),
+                            Text(timeAgo(clip.createdAt), style: ValorText.caption.copyWith(color: t.textMuted)),
+                          ],
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
                 const SizedBox(height: 12),
-                Text(clip.title, style: ValorText.cardTitle.copyWith(color: t.textPrimary)),
+                GestureDetector(
+                  onTap: () => context.push('/clips/${clip.id}'),
+                  child: Text(clip.title, style: ValorText.cardTitle.copyWith(color: t.textPrimary)),
+                ),
                 const SizedBox(height: 6),
                 Row(
                   children: [
@@ -425,9 +451,7 @@ class _ClipCardState extends ConsumerState<ClipCard> {
                           height: 44,
                           child: Row(
                             children: [
-                              clip.likedByMe
-                                  ? const Icon(Icons.favorite_rounded, size: 20, color: Color(0xFFF07A93))
-                                  : VIcon('heart', size: 20, color: t.textSecondary),
+                              clip.likedByMe ? const Icon(Icons.favorite_rounded, size: 20, color: Color(0xFFF07A93)) : VIcon('heart', size: 20, color: t.textSecondary),
                               const SizedBox(width: 6),
                               Text(formatCount(clip.likesCount), style: ValorText.secondary.copyWith(color: t.textSecondary)),
                               const SizedBox(width: 16),
@@ -436,9 +460,21 @@ class _ClipCardState extends ConsumerState<ClipCard> {
                         ),
                       ),
                     ),
-                    VIcon('message', size: 20, color: t.textSecondary),
-                    const SizedBox(width: 6),
-                    Text(formatCount(clip.commentsCount), style: ValorText.secondary.copyWith(color: t.textSecondary)),
+                    InkWell(
+                      onTap: () => context.push('/clips/${clip.id}?comments=1'),
+                      borderRadius: BorderRadius.circular(12),
+                      child: SizedBox(
+                        height: 44,
+                        child: Row(
+                          children: [
+                            VIcon('message', size: 20, color: t.textSecondary),
+                            const SizedBox(width: 6),
+                            Text(formatCount(clip.commentsCount), style: ValorText.secondary.copyWith(color: t.textSecondary)),
+                            const SizedBox(width: 8),
+                          ],
+                        ),
+                      ),
+                    ),
                   ],
                 ),
               ],
@@ -457,8 +493,8 @@ class _Tag extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-        decoration: BoxDecoration(color: const Color(0x99090811), borderRadius: BorderRadius.circular(8)),
-        child: Text(text, style: ValorText.caption.copyWith(color: context.tokens.onMedia)),
-      );
+    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+    decoration: BoxDecoration(color: const Color(0x99090811), borderRadius: BorderRadius.circular(8)),
+    child: Text(text, style: ValorText.caption.copyWith(color: context.tokens.onMedia)),
+  );
 }

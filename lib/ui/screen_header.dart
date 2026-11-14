@@ -1,0 +1,45 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
+import 'package:go_router/go_router.dart';
+
+import '../core/theme/valor_tokens.dart';
+import 'valor_sheets.dart';
+
+/// Top of a pushed (or tab) page: ambient light, optional back button, overline + title.
+class ScreenHeader extends StatelessWidget {
+  const ScreenHeader({super.key, this.overline, required this.title, this.subtitle, this.back = true, this.trailing, this.below});
+
+  final String? overline;
+  final String title;
+  final String? subtitle;
+  final bool back;
+  final Widget? trailing;
+
+  /// Extra content under the title (tabs, chips), drawn over the same ambient light.
+  final Widget? below;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.tokens;
+    final top = MediaQuery.paddingOf(context).top;
+    return Stack(
+      children: [
+        Positioned(left: -60, top: -80, width: 520, height: 380, child: SvgPicture.asset('assets/images/ambient-top-left.svg', fit: BoxFit.fill)),
+        Positioned(right: -120, top: -20, width: 360, height: 320, child: SvgPicture.asset('assets/images/ambient-magenta.svg', fit: BoxFit.fill)),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            SizedBox(height: top + (back ? 4 : 18)),
+            if (back)
+              Padding(
+                padding: const EdgeInsets.only(left: 6),
+                child: IconButton(tooltip: 'Back', onPressed: () => context.pop(), icon: SvgPicture.asset('assets/icons/chevron-left.svg', width: 24, colorFilter: ColorFilter.mode(t.textPrimary, BlendMode.srcIn))),
+              ),
+            Padding(padding: const EdgeInsets.fromLTRB(16, 6, 16, 0), child: PageTitle(overline: overline, title: title, subtitle: subtitle, trailing: trailing)),
+            ?below,
+          ],
+        ),
+      ],
+    );
+  }
+}

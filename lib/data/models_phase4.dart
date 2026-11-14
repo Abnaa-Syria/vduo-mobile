@@ -1,0 +1,160 @@
+part of 'models.dart';
+
+// ───────────── Phase 4: profiles, badges, comments, leaderboard ─────────────
+
+class BattleStats {
+  const BattleStats({required this.total, required this.won, required this.lost, required this.draws, required this.winRate, required this.votesReceived});
+  final int total, won, lost, draws, winRate, votesReceived;
+
+  factory BattleStats.fromJson(Map<String, dynamic>? j) => BattleStats(
+        total: (j?['total'] as num?)?.toInt() ?? 0,
+        won: (j?['won'] as num?)?.toInt() ?? 0,
+        lost: (j?['lost'] as num?)?.toInt() ?? 0,
+        draws: (j?['draws'] as num?)?.toInt() ?? 0,
+        winRate: (j?['winRate'] as num?)?.toInt() ?? 0,
+        votesReceived: (j?['votesReceived'] as num?)?.toInt() ?? 0,
+      );
+}
+
+/// /v1/me (mine = true) or /v1/players/:id.
+class Profile {
+  const Profile({
+    required this.id,
+    required this.username,
+    this.email,
+    this.avatarUrl,
+    this.bannerUrl,
+    required this.popularity,
+    required this.createdAt,
+    this.frame,
+    required this.games,
+    required this.battles,
+    this.giftsReceived,
+    this.friendsJoined,
+    this.inviteUrl,
+    this.referralCode,
+    this.hideReferralCount = true,
+    required this.mine,
+  });
+
+  final String id;
+  final String username;
+  final String? email;
+  final String? avatarUrl;
+  final String? bannerUrl;
+  final int popularity;
+  final DateTime createdAt;
+  final Map<String, dynamic>? frame;
+  final List<Game> games;
+  final BattleStats battles;
+
+  /// Null when hidden or not shared with this viewer.
+  final int? giftsReceived;
+  final int? friendsJoined;
+  final String? inviteUrl;
+  final String? referralCode;
+  final bool hideReferralCount;
+  final bool mine;
+
+  factory Profile.fromJson(Map<String, dynamic> j, {required bool mine}) => Profile(
+        id: j['id'] as String,
+        username: j['username'] as String,
+        email: j['email'] as String?,
+        avatarUrl: j['avatarUrl'] as String?,
+        bannerUrl: j['bannerUrl'] as String?,
+        popularity: (j['popularity'] as num?)?.toInt() ?? 0,
+        createdAt: _date(j['createdAt']),
+        frame: (j['activeFrame'] as Map?)?.cast<String, dynamic>(),
+        games: [for (final g in (j['games'] as List? ?? const [])) Game.fromJson((g as Map).cast())],
+        battles: BattleStats.fromJson((j['battles'] as Map?)?.cast()),
+        giftsReceived: (j['giftsReceived'] as num?)?.toInt(),
+        friendsJoined: (j['friendsJoined'] as num?)?.toInt(),
+        inviteUrl: j['inviteUrl'] as String?,
+        referralCode: j['referralCode'] as String?,
+        hideReferralCount: j['hideReferralCount'] != false,
+        mine: mine,
+      );
+}
+
+class BadgeItem {
+  const BadgeItem({required this.id, required this.name, this.description, this.iconUrl, this.earnedAt, this.rule});
+  final String id;
+  final String name;
+  final String? description;
+  final String? iconUrl;
+  final DateTime? earnedAt;
+  final String? rule;
+
+  bool get earned => earnedAt != null;
+
+  factory BadgeItem.fromJson(Map<String, dynamic> j) {
+    final c = (j['criteria'] as Map?)?.cast<String, dynamic>();
+    const metrics = {'battlesWon': 'Win {n} battle', 'battlesPlayed': 'Play {n} battle', 'gamesPlayed': 'Battle in {n} game', 'clipsPublished': 'Publish {n} clip'};
+    String? rule;
+    if (c != null && metrics.containsKey(c['metric'])) {
+      final n = (c['min'] as num).toInt();
+      rule = '${metrics[c['metric']]!.replaceAll('{n}', '$n')}${n == 1 ? '' : 's'}';
+    } else if (j['isCriteriaPending'] == true) {
+      rule = 'Awarded by VALOR';
+    }
+    return BadgeItem(
+      id: j['id'] as String,
+      name: j['name'] as String,
+      description: j['description'] as String?,
+      iconUrl: j['iconUrl'] as String?,
+      earnedAt: _dateOrNull(j['earnedAt']),
+      rule: rule,
+    );
+  }
+}
+
+class ClipComment {
+  const ClipComment({required this.id, required this.body, required this.createdAt, required this.user, required this.isMine});
+  final String id;
+  final String body;
+  final DateTime createdAt;
+  final PlayerSummary user;
+  final bool isMine;
+
+  factory ClipComment.fromJson(Map<String, dynamic> j) => ClipComment(
+        id: j['id'] as String,
+        body: j['body'] as String,
+        createdAt: _date(j['createdAt']),
+        user: PlayerSummary.fromJson((j['user'] as Map).cast()),
+        isMine: j['isMine'] == true,
+      );
+}
+
+class LeaderboardRow {
+  const LeaderboardRow({required this.rank, required this.player, this.frame, required this.wins, required this.votes, required this.battles});
+  final int rank;
+  final PlayerSummary player;
+  final Map<String, dynamic>? frame;
+  final int wins;
+  final int votes;
+  final int battles;
+
+  factory LeaderboardRow.fromJson(Map<String, dynamic> j) {
+    final p = (j['player'] as Map).cast<String, dynamic>();
+    return LeaderboardRow(
+      rank: (j['rank'] as num).toInt(),
+      player: PlayerSummary.fromJson(p),
+      frame: (p['activeFrame'] as Map?)?.cast<String, dynamic>(),
+      wins: (j['wins'] as num?)?.toInt() ?? 0,
+      votes: (j['votes'] as num?)?.toInt() ?? 0,
+      battles: (j['battles'] as num?)?.toInt() ?? 0,
+    );
+  }
+}
+
+class Leaderboard {
+  const Leaderboard({required this.items, this.me});
+  final List<LeaderboardRow> items;
+  final LeaderboardRow? me;
+}
+
+class BlockedPlayer {
+  const BlockedPlayer({required this.player, required this.blockedAt});
+  final PlayerSummary player;
+  final DateTime blockedAt;
+}

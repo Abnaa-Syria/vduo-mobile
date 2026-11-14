@@ -2,6 +2,7 @@
 library;
 
 part 'models_phase3.dart';
+part 'models_phase4.dart';
 
 DateTime _date(Object? v) => DateTime.parse(v as String).toLocal();
 
@@ -134,7 +135,10 @@ class FeedClip {
     required this.likedByMe,
     this.waitingForOpponent = false,
     this.liveBattleId,
+    this.description,
   });
+
+  final String? description;
 
   /// Only meaningful in the player's own gallery: the clip is waiting or in a live battle.
   final bool waitingForOpponent;
@@ -153,15 +157,18 @@ class FeedClip {
   final PlayerSummary owner;
   final bool likedByMe;
 
-  FeedClip copyWith({int? likesCount, bool? likedByMe}) => FeedClip(
+  FeedClip copyWith({int? likesCount, bool? likedByMe, int? commentsCount, String? title, String? description}) => FeedClip(
         id: id,
-        title: title,
+        title: title ?? this.title,
+        description: description ?? this.description,
         videoUrl: videoUrl,
         thumbnailUrl: thumbnailUrl,
         durationSec: durationSec,
         likesCount: likesCount ?? this.likesCount,
-        commentsCount: commentsCount,
+        commentsCount: commentsCount ?? this.commentsCount,
         createdAt: createdAt,
+        waitingForOpponent: waitingForOpponent,
+        liveBattleId: liveBattleId,
         game: game,
         owner: owner,
         likedByMe: likedByMe ?? this.likedByMe,
@@ -170,6 +177,7 @@ class FeedClip {
   factory FeedClip.fromJson(Map<String, dynamic> j) => FeedClip(
         id: j['id'] as String,
         title: j['title'] as String,
+        description: j['description'] as String?,
         videoUrl: j['videoUrl'] as String?,
         thumbnailUrl: j['thumbnailUrl'] as String?,
         durationSec: (j['durationSec'] as num?)?.toInt(),

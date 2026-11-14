@@ -12,6 +12,10 @@ import '../features/battles/history_screen.dart';
 import '../features/battles/record_screen.dart';
 import '../features/battles/rematch_screen.dart';
 import '../features/notifications/notifications_screen.dart';
+import '../features/profile/clip_screen.dart';
+import '../features/profile/gallery_screen.dart';
+import '../features/profile/profile_screen.dart';
+import '../features/settings/settings_screen.dart';
 import '../features/upload/entry_screen.dart';
 import '../features/upload/upload_flow.dart';
 import '../features/wallet/wallet_screens.dart';
@@ -67,6 +71,11 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/store/review', builder: (_, state) => PurchaseReviewScreen(pack: state.extra! as CreditPack)),
       GoRoute(path: '/store/success', builder: (_, state) => PurchaseSuccessScreen(result: state.extra! as PurchaseResult)),
       GoRoute(path: '/notifications', builder: (_, _) => const NotificationsScreen()),
+      GoRoute(path: '/players/:id', builder: (_, state) => ProfileScreen(playerId: state.pathParameters['id']!)),
+      GoRoute(path: '/clips/:id', builder: (_, state) => ClipScreen(clipId: state.pathParameters['id']!, openComments: state.uri.queryParameters['comments'] == '1')),
+      GoRoute(path: '/gallery', builder: (_, _) => const GalleryScreen()),
+      GoRoute(path: '/settings', builder: (_, _) => const SettingsScreen()),
+      GoRoute(path: '/settings/blocked', builder: (_, _) => const BlockedPlayersScreen()),
     ],
   );
 });

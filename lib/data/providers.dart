@@ -130,3 +130,52 @@ void refreshBattleData(WidgetRef ref) {
   ref.invalidate(storeProvider);
   ref.invalidate(unreadCountProvider);
 }
+
+// ── Phase 4: profiles, gallery, clip details, leaderboard, blocks ──
+
+final myProfileProvider = FutureProvider<Profile>((ref) async {
+  return Profile.fromJson(await ref.watch(apiClientProvider).get<Json>('/v1/me'), mine: true);
+});
+
+final playerProfileProvider = FutureProvider.autoDispose.family<Profile, String>((ref, id) async {
+  return Profile.fromJson(await ref.watch(apiClientProvider).get<Json>('/v1/players/$id'), mine: false);
+});
+
+final playerClipsProvider = FutureProvider.autoDispose.family<List<FeedClip>, String>((ref, id) async {
+  final data = await ref.watch(apiClientProvider).get<Json>('/v1/players/$id/clips', query: {'pageSize': 50});
+  return _items(data, FeedClip.fromJson);
+});
+
+/// Badges of a player (null id = me): earned first, then locked.
+final badgesProvider = FutureProvider.autoDispose.family<List<BadgeItem>, String?>((ref, id) async {
+  final data = await ref.watch(apiClientProvider).get<Json>(id == null ? '/v1/me/badges' : '/v1/players/$id/badges');
+  return [
+    for (final b in (data['earned'] as List? ?? const [])) BadgeItem.fromJson((b as Map).cast()),
+    for (final b in (data['locked'] as List? ?? const [])) BadgeItem.fromJson((b as Map).cast()),
+  ];
+});
+
+final clipProvider = FutureProvider.autoDispose.family<FeedClip, String>((ref, id) async {
+  return FeedClip.fromJson(await ref.watch(apiClientProvider).get<Json>('/v1/clips/$id'));
+});
+
+final commentsProvider = FutureProvider.autoDispose.family<List<ClipComment>, String>((ref, clipId) async {
+  final data = await ref.watch(apiClientProvider).get<Json>('/v1/clips/$clipId/comments', query: {'pageSize': 100});
+  return _items(data, ClipComment.fromJson);
+});
+
+final leaderboardProvider = FutureProvider.autoDispose.family<Leaderboard, String>((ref, period) async {
+  final data = await ref.watch(apiClientProvider).get<Json>('/v1/leaderboard', query: {'period': period});
+  return Leaderboard(
+    items: _items(data, LeaderboardRow.fromJson),
+    me: data['me'] is Map ? LeaderboardRow.fromJson((data['me'] as Map).cast()) : null,
+  );
+});
+
+final blocksProvider = FutureProvider.autoDispose<List<BlockedPlayer>>((ref) async {
+  final data = await ref.watch(apiClientProvider).get<List<dynamic>>('/v1/me/blocks');
+  return [
+    for (final b in data)
+      BlockedPlayer(player: PlayerSummary.fromJson(((b as Map)['player'] as Map).cast()), blockedAt: DateTime.parse(b['blockedAt'] as String).toLocal()),
+  ];
+});
