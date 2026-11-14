@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../features/auth/auth_controller.dart';
 import '../features/auth/forgot_password_screen.dart';
+import '../features/auth/account_created_screen.dart';
 import '../features/auth/login_screen.dart';
 import '../features/auth/sign_up_screen.dart';
 import '../data/models.dart';
@@ -19,6 +20,7 @@ import '../features/profile/invite_badges_screens.dart';
 import '../features/profile/profile_screen.dart';
 import '../features/settings/settings_screen.dart';
 import '../features/studio/gift_screens.dart';
+import '../features/studio/studio_purchase_screens.dart';
 import '../features/studio/studio_screens.dart';
 import '../features/upload/entry_screen.dart';
 import '../features/upload/upload_flow.dart';
@@ -52,7 +54,8 @@ final routerProvider = Provider<GoRouter>((ref) {
         case AuthStatus.signedOut:
           return _publicRoutes.contains(path) ? null : '/welcome';
         case AuthStatus.signedIn:
-          return path == '/splash' || path == '/onboarding' || _publicRoutes.contains(path) ? '/' : null;
+          if (ref.read(authProvider).welcome != null) return path == '/account-created' ? null : '/account-created';
+          return path == '/splash' || path == '/onboarding' || path == '/account-created' || _publicRoutes.contains(path) ? '/' : null;
       }
     },
     routes: [
@@ -60,6 +63,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/onboarding', pageBuilder: (_, _) => _fade(const OnboardingScreen())),
       GoRoute(path: '/welcome', pageBuilder: (_, _) => _fade(const WelcomeScreen())),
       GoRoute(path: '/login', builder: (_, _) => const LoginScreen()),
+      GoRoute(path: '/account-created', pageBuilder: (_, _) => _fade(const AccountCreatedScreen())),
       GoRoute(path: '/sign-up', builder: (_, state) => SignUpScreen(referralCode: state.uri.queryParameters['ref'])),
       GoRoute(path: '/forgot-password', builder: (_, state) => ForgotPasswordScreen(initialEmail: state.extra as String?)),
       GoRoute(path: '/', pageBuilder: (_, _) => _fade(const ShellScreen())),
@@ -88,9 +92,14 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/studio/frames/:id', builder: (_, state) => FramePreviewScreen(itemId: state.pathParameters['id']!)),
       GoRoute(path: '/studio/themes', builder: (_, _) => const ThemesScreen()),
       GoRoute(path: '/studio/themes/:id', builder: (_, state) => ThemePreviewScreen(itemId: state.pathParameters['id']!)),
+      GoRoute(path: '/studio/owned', builder: (_, _) => const OwnedItemsScreen()),
+      GoRoute(path: '/studio/purchase/:id', builder: (_, state) => CosmeticPurchaseReviewScreen(itemId: state.pathParameters['id']!, initial: state.extra as Cosmetic?)),
+      GoRoute(path: '/studio/purchase/:id/done', builder: (_, state) => CosmeticPurchaseDoneScreen(itemId: state.pathParameters['id']!, initial: state.extra as Cosmetic?)),
       GoRoute(path: '/popularity', builder: (_, _) => const PopularityScreen()),
       GoRoute(path: '/gifts', builder: (_, state) => GiftCatalogScreen(target: GiftTarget.fromQuery(state.uri.queryParameters)!)),
       GoRoute(path: '/gifts/send', builder: (_, state) => SendGiftScreen(gift: state.extra! as GiftItem, target: GiftTarget.fromQuery(state.uri.queryParameters)!)),
+      GoRoute(path: '/gifts/review', builder: (_, state) => SendGiftReviewScreen(gift: state.extra! as GiftItem, target: GiftTarget.fromQuery(state.uri.queryParameters)!)),
+      GoRoute(path: '/gifts/received', builder: (_, state) => GiftReceivedScreen(info: GiftReceivedInfo.from(state.extra))),
       GoRoute(path: '/settings/blocked', builder: (_, _) => const BlockedPlayersScreen()),
     ],
   );

@@ -14,7 +14,11 @@ class AuthScaffold extends StatelessWidget {
     required this.children,
     required this.action,
     this.onBack,
+    this.header,
   });
+
+  /// Between the logo and the heading (e.g. the "Invited by" pill, Figma 00h).
+  final Widget? header;
 
   final String title;
   final String subtitle;
@@ -45,6 +49,7 @@ class AuthScaffold extends StatelessWidget {
                           children: [
                             const ValorLogo(),
                             const SizedBox(height: 16),
+                            if (header != null) ...[header!, const SizedBox(height: 16)],
                             Text(title, style: ValorText.screenTitle.copyWith(color: t.textPrimary)),
                             const SizedBox(height: 8),
                             Text(subtitle, style: ValorText.body.copyWith(color: t.textSecondary)),

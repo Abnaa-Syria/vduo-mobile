@@ -25,11 +25,17 @@ class AppUser {
 
 enum AuthStatus { loading, onboarding, signedOut, signedIn }
 
+/// Shown once right after sign-up (Figma 00i / 00i1).
+typedef AccountWelcome = ({String referral, String? inviter, int points});
+
 class AuthState {
-  const AuthState(this.status, {this.user, this.expired = false});
+  const AuthState(this.status, {this.user, this.expired = false, this.welcome});
 
   final AuthStatus status;
   final AppUser? user;
+
+  /// Set after sign-up until the player taps "Start exploring".
+  final AccountWelcome? welcome;
 
   /// True when the session ended by itself (refresh token expired or revoked).
   final bool expired;
@@ -104,8 +110,13 @@ class AuthController extends Notifier<AuthState> {
       auth: false,
     );
     await _signIn(data);
-    return '${data['referral'] ?? 'NONE'}';
+    final referral = '${data['referral'] ?? 'NONE'}';
+    // Show "You're in" before Home (00i / 00i1 — or a plain welcome when no invite was used).
+    state = AuthState(AuthStatus.signedIn, user: state.user, welcome: (referral: referral, inviter: data['inviter'] as String?, points: (data['referralPoints'] as num?)?.toInt() ?? 0));
+    return referral;
   }
+
+  void finishWelcome() => state = AuthState(AuthStatus.signedIn, user: state.user);
 
   Future<void> forgotPassword(String email) => _api.post<Map<String, dynamic>>('/v1/auth/forgot-password', body: {'email': email}, auth: false);
 

@@ -3,9 +3,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/api/api_client.dart';
+import '../../core/theme/app_theme.dart';
+import '../../core/theme/valor_tokens.dart';
 import '../../ui/valor_button.dart';
 import '../../ui/valor_chrome.dart';
 import '../../ui/valor_text_field.dart';
+import '../../ui/valor_widgets.dart';
 import 'auth_controller.dart';
 import 'auth_scaffold.dart';
 import 'validators.dart';
@@ -29,6 +32,26 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
   final Map<String, String?> _errors = {};
   String? _banner;
   bool _loading = false;
+
+  /// Inviter from the referral code (null until looked up); [_inviteInvalid] when the code is unknown.
+  String? _inviter;
+  bool _inviteInvalid = false;
+
+  @override
+  void initState() {
+    super.initState();
+    final code = widget.referralCode?.trim();
+    if (code != null && code.isNotEmpty) _lookup(code);
+  }
+
+  Future<void> _lookup(String code) async {
+    try {
+      final data = await ref.read(apiClientProvider).get<Map<String, dynamic>>('/v1/auth/referral/${Uri.encodeComponent(code)}');
+      if (mounted) setState(() => _inviter = data['username'] as String?);
+    } on ApiException catch (e) {
+      if (mounted && e.code == 'NOT_FOUND') setState(() => _inviteInvalid = true);
+    }
+  }
 
   @override
   void dispose() {
@@ -62,15 +85,13 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
       _banner = null;
     });
     try {
-      final referral = await ref.read(authProvider.notifier).register(
+      // The account-created screen (router) shows the referral result.
+      await ref.read(authProvider.notifier).register(
             username: _username.text.trim(),
             email: _email.text.trim(),
             password: _password.text,
             referralCode: widget.referralCode,
           );
-      if (mounted && referral == 'APPLIED') {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Invite applied — your friend gets popularity points.')));
-      }
     } on ApiException catch (e) {
       setState(() {
         if (e.code == 'CONFLICT') {
@@ -93,12 +114,17 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
   Widget build(BuildContext context) {
     return AuthScaffold(
       title: 'Create your account',
-      subtitle: 'Join VALOR to share clips and enter battles.',
+      subtitle: _inviter != null ? '$_inviter invited you. Create your account to join VALOR.' : 'Join VALOR to share clips and enter battles.',
+      header: _inviter == null ? null : _InvitedPill(name: _inviter!),
       onBack: () => context.go('/welcome'),
       action: ValorButton(label: 'Create Account', loading: _loading, onPressed: _submit),
       children: [
         if (_banner != null) ...[
           ValorBanner(title: 'Couldn’t create your account', message: _banner),
+          const SizedBox(height: 16),
+        ],
+        if (_inviteInvalid && _banner == null) ...[
+          const ValorBanner(tone: BannerTone.info, title: 'This invite link isn’t valid', message: 'You can still create your account. No referral will be applied.'),
           const SizedBox(height: 16),
         ],
         const SizedBox(height: 4),
@@ -149,6 +175,26 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
         const SizedBox(height: 4),
         SwitchRow(text: 'Already have an account?', link: 'Log In', onTap: () => context.go('/login')),
       ],
+    );
+  }
+}
+
+/// Figma 00h "Invited by" pill.
+class _InvitedPill extends StatelessWidget {
+  const _InvitedPill({required this.name});
+  final String name;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.tokens;
+    return Container(
+      padding: const EdgeInsets.fromLTRB(10, 8, 14, 8),
+      decoration: BoxDecoration(color: t.accentTint, borderRadius: BorderRadius.circular(16), border: Border.all(color: t.accentStroke)),
+      child: Row(mainAxisSize: MainAxisSize.min, children: [
+        VIcon('user-add', size: 18, color: t.textPrimary),
+        const SizedBox(width: 8),
+        Text('Invited by $name', style: ValorText.label.copyWith(color: t.accentText)),
+      ]),
     );
   }
 }

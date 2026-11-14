@@ -80,6 +80,11 @@ class _EntryScreenState extends ConsumerState<EntryScreen> {
     context.go('/');
   }
 
+  void _gallery() {
+    ref.read(shellTabProvider.notifier).go(4);
+    context.go('/');
+  }
+
   @override
   Widget build(BuildContext context) {
     final t = context.tokens;
@@ -88,12 +93,14 @@ class _EntryScreenState extends ConsumerState<EntryScreen> {
     final entry = async.value;
     final clips = ref.watch(myClipsProvider).value ?? const <FeedClip>[];
     final clip = entry == null ? null : clips.where((c) => c.id == entry.clipId).firstOrNull;
+    // 06c: entered from My Gallery ("Move to Battle") → the secondary action returns there.
+    final fromGallery = GoRouterState.of(context).uri.queryParameters['from'] == 'gallery';
 
-    final (String chip, Color chipColor, bool pulse, String title, String body) = switch (entry?.status) {
-      'MATCHED' => ('Match found', t.accentSecondary, false, 'Opponent found', 'A compatible clip is ready. Your battle goes live for an anonymous vote.'),
+    final (String chip, Color? chipColor, bool pulse, String title, String body) = switch (entry?.status) {
+      'MATCHED' => ('Match found', null, false, 'Opponent found', 'A compatible clip is ready. Your battle goes live for an anonymous vote.'),
       'EXPIRED' => ('No match', t.goldText, false, 'No opponent this time', 'Nobody with the same criteria entered in time. Your Challenge Credit was refunded and the clip is back in your gallery.'),
       'CANCELLED' => ('Cancelled', t.textMuted, false, 'Entry cancelled', 'Your Challenge Credit was refunded and the clip is back in your gallery.'),
-      _ => ('Searching', t.accentSecondary, true, 'Finding your opponent', 'We’re looking for a clip from the same game that fits your criteria.'),
+      _ => ('Searching', null, true, 'Finding your opponent', 'We’re looking for a clip from the same game that fits your criteria.'),
     };
 
     return Scaffold(
@@ -103,19 +110,20 @@ class _EntryScreenState extends ConsumerState<EntryScreen> {
           Expanded(
             child: Stack(
               children: [
-                Positioned(left: -120, top: 200, width: 470, height: 460, child: SvgPicture.asset('assets/images/ambient-top-left.svg', fit: BoxFit.fill, colorFilter: context.tokens.ambientFilter('ambient-top-left'))),
+                Positioned(left: -120, top: 160, width: 460, height: 420, child: SvgPicture.asset('assets/images/ambient-top-left.svg', fit: BoxFit.fill, colorFilter: t.ambientFilter('ambient-top-left'))),
+                Positioned(left: 160, top: 380, width: 360, height: 320, child: SvgPicture.asset('assets/images/ambient-top-right.svg', fit: BoxFit.fill, colorFilter: t.ambientFilter('ambient-top-right'))),
                 Positioned.fill(
                   child: entry == null
                       ? (async.hasError ? Center(child: PageError(error: async.error!, onRetry: () => ref.invalidate(entryProvider(widget.entryId)))) : const PageLoading())
                       : SingleChildScrollView(
-                          padding: EdgeInsets.fromLTRB(16, padding.top + 56 + 20, 16, 24),
+                          padding: EdgeInsets.fromLTRB(16, padding.top + 56 + 24, 16, 24),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              StatusChip(text: chip, color: chipColor, pulse: pulse),
-                              const SizedBox(height: 14),
+                              _StatusChip(text: chip, color: chipColor, pulse: pulse),
+                              const SizedBox(height: 12),
                               Text(title, style: ValorText.screenTitle.copyWith(color: t.textPrimary)),
-                              const SizedBox(height: 8),
+                              const SizedBox(height: 12),
                               Text(body, style: ValorText.body.copyWith(color: t.textSecondary)),
                               const SizedBox(height: 24),
                               _MatchCard(entry: entry, clip: clip),
@@ -123,30 +131,9 @@ class _EntryScreenState extends ConsumerState<EntryScreen> {
                               Text(entry.status == 'MATCHED' ? 'MATCHED ON' : 'YOUR CRITERIA', style: ValorText.overline.copyWith(color: t.textMuted)),
                               const SizedBox(height: 10),
                               Wrap(spacing: 8, runSpacing: 8, children: [InfoPill(entry.game.name), InfoPill('Weapon class · ${entry.weaponClass}'), InfoPill('Rank · ${entry.rank}')]),
-                              if (entry.waiting && entry.expiresAt != null) ...[
-                                const SizedBox(height: 20),
-                                Container(
-                                  padding: const EdgeInsets.all(14),
-                                  decoration: BoxDecoration(color: t.surface, borderRadius: BorderRadius.circular(18), border: Border.all(color: t.glassStroke)),
-                                  child: Row(
-                                    children: [
-                                      VIcon('timer', size: 20, color: t.accentSecondary),
-                                      const SizedBox(width: 12),
-                                      Expanded(
-                                        child: Countdown(
-                                          endsAt: entry.expiresAt!,
-                                          onDone: () => ref.invalidate(entryProvider(widget.entryId)),
-                                          builder: (_, left) => Text(
-                                            'We keep searching for ${formatClock(left)}. If nobody matches, your credit comes back automatically.',
-                                            style: ValorText.secondary.copyWith(color: t.textSecondary),
-                                          ),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                                const SizedBox(height: 8),
-                                Text('You can leave this screen. We’ll notify you when the battle starts.', style: ValorText.caption.copyWith(color: t.textMuted)),
+                              if (entry.waiting) ...[
+                                const SizedBox(height: 24),
+                                _HowMatching(game: entry.game.name),
                               ],
                             ],
                           ),
@@ -166,7 +153,7 @@ class _EntryScreenState extends ConsumerState<EntryScreen> {
               if (entry.status == 'MATCHED' && entry.battleId != null)
                 ValorButton(label: 'View Battle', onPressed: () => context.pushReplacement('/battles/${entry.battleId}'))
               else if (entry.waiting) ...[
-                ValorButton(label: 'Back to Home', variant: ValorButtonVariant.secondary, onPressed: _home),
+                ValorButton(label: fromGallery ? 'View my gallery' : 'Back to Home', variant: ValorButtonVariant.secondary, onPressed: fromGallery ? _gallery : _home),
                 ValorButton(label: 'Cancel entry', variant: ValorButtonVariant.ghost, loading: _cancelling, foreground: ValorTokens.error, onPressed: _cancelEntry),
               ] else
                 ValorButton(label: 'Back to Home', onPressed: _home),
@@ -184,6 +171,9 @@ class _MatchCard extends StatelessWidget {
   final BattleEntry entry;
   final FeedClip? clip;
 
+  /// Figma "Your clip" tile scrim: starts at 45%.
+  static const _scrim = LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, stops: [0.45, 1], colors: [Color(0x00070611), Color(0xD9070611)]);
+
   @override
   Widget build(BuildContext context) {
     final t = context.tokens;
@@ -194,14 +184,22 @@ class _MatchCard extends StatelessWidget {
         SignatureSurface(
           notch: const Size(132, 56),
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
+            padding: const EdgeInsets.all(16),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('BLIND 1V1', style: ValorText.overline.copyWith(color: t.textPrimary)),
-                const SizedBox(height: 2),
-                Text(matched ? 'Match ready' : (entry.waiting ? 'Waiting for a match' : 'Not matched'), style: ValorText.cardTitle.copyWith(color: t.textPrimary)),
-                const SizedBox(height: 18),
+                Padding(
+                  padding: const EdgeInsets.only(left: 2),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('BLIND 1V1', style: ValorText.overline.copyWith(color: t.textPrimary)),
+                      const SizedBox(height: 2),
+                      Text(matched ? 'Match ready' : (entry.waiting ? 'Waiting for a match' : 'Not matched'), style: ValorText.cardTitle.copyWith(color: t.textPrimary)),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 20),
                 SizedBox(
                   height: 190,
                   child: Stack(
@@ -216,8 +214,8 @@ class _MatchCard extends StatelessWidget {
                                 fit: StackFit.expand,
                                 children: [
                                   NetImage(clip?.thumbnailUrl),
-                                  const DecoratedBox(decoration: BoxDecoration(gradient: mediaScrim)),
-                                  Positioned(left: 12, bottom: 10, child: Text('Your clip', style: ValorText.cardTitle.copyWith(color: t.onMedia))),
+                                  const DecoratedBox(decoration: BoxDecoration(gradient: _scrim)),
+                                  Positioned(left: 12, bottom: 12, child: Text('Your clip', style: ValorText.cardTitle.copyWith(color: t.onMedia))),
                                 ],
                               ),
                             ),
@@ -227,7 +225,7 @@ class _MatchCard extends StatelessWidget {
                             child: CustomPaint(
                               painter: _DashedBorder(color: t.accentStroke, radius: rightClipRadius),
                               child: Container(
-                                decoration: BoxDecoration(color: t.accentTintSoft, borderRadius: rightClipRadius),
+                                decoration: BoxDecoration(color: t.accentTint, borderRadius: rightClipRadius),
                                 padding: const EdgeInsets.symmetric(horizontal: 10),
                                 child: Column(
                                   mainAxisAlignment: MainAxisAlignment.center,
@@ -235,12 +233,15 @@ class _MatchCard extends StatelessWidget {
                                     if (matched)
                                       const AnonymousMark(size: 36)
                                     else if (entry.waiting)
-                                      _Radar(color: t.accentSecondary)
+                                      _Loop(
+                                        duration: const Duration(milliseconds: 2400),
+                                        builder: (a) => RotationTransition(turns: a, child: VIcon('radar-2', size: 36, color: t.accentSecondary)),
+                                      )
                                     else
-                                      Icon(Icons.hourglass_disabled_rounded, size: 32, color: t.textMuted),
-                                    const SizedBox(height: 10),
+                                      VIcon('timer', size: 32, color: t.textMuted),
+                                    const SizedBox(height: 8),
                                     Text(matched ? 'Opponent clip' : (entry.waiting ? 'Searching…' : 'No opponent'), style: ValorText.label.copyWith(color: t.textPrimary)),
-                                    const SizedBox(height: 2),
+                                    const SizedBox(height: 8),
                                     Text('Opponent stays anonymous', textAlign: TextAlign.center, style: ValorText.caption.copyWith(color: t.textSecondary)),
                                   ],
                                 ),
@@ -258,15 +259,136 @@ class _MatchCard extends StatelessWidget {
           ),
         ),
         Positioned(
-          top: 10,
+          top: 11,
           right: 10,
           child: Container(
             padding: const EdgeInsets.fromLTRB(10, 7, 12, 7),
-            decoration: BoxDecoration(color: const Color(0xB3090811), borderRadius: BorderRadius.circular(14), border: Border.all(color: t.borderSubtle)),
+            decoration: BoxDecoration(
+              color: const Color(0x99090811),
+              borderRadius: BorderRadius.circular(14),
+              boxShadow: const [BoxShadow(color: Color(0x73000000), blurRadius: 14, offset: Offset(0, 6))],
+            ),
+            // "FX/Float — Chip" inner highlight (0,1 #FFFFFF24).
+            foregroundDecoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(14),
+              gradient: const LinearGradient(begin: Alignment.topCenter, end: Alignment(0, -0.6), colors: [Color(0x24FFFFFF), Color(0x00FFFFFF)]),
+            ),
             child: Row(mainAxisSize: MainAxisSize.min, children: [VIcon('game', size: 16, color: t.textPrimary), const SizedBox(width: 6), Text(entry.game.name, style: ValorText.label.copyWith(color: t.textPrimary))]),
           ),
         ),
       ],
+    );
+  }
+}
+
+/// Figma "How matching works" (06 / 06c): a 4-step vertical stepper on a content card.
+class _HowMatching extends StatelessWidget {
+  const _HowMatching({required this.game});
+
+  final String game;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.tokens;
+    final steps = [
+      ('Searching now', 'Looking for a $game clip that fits your criteria.'),
+      ('Range may widen', 'If it takes a while, the rank range can widen. Game requirements stay the same.'),
+      ('Battle starts automatically', 'When a match is found, an anonymous 24-hour vote begins.'),
+      ('Back to your profile', 'When voting ends, your clip returns to your profile with the result.'),
+    ];
+    Widget node(int i) => Container(
+          width: 26,
+          height: 26,
+          alignment: Alignment.center,
+          decoration: i == 0
+              ? BoxDecoration(shape: BoxShape.circle, gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [t.ctaStart, t.ctaMid, t.ctaEnd]))
+              : BoxDecoration(shape: BoxShape.circle, color: t.bg, border: Border.all(color: t.borderControl, width: 1.2)),
+          child: Text('${i + 1}', style: ValorText.caption.copyWith(color: i == 0 ? t.onAccent : t.textSecondary)),
+        );
+    return ContentCard(
+      anchor: Corner.bottomLeft,
+      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('How matching works', style: ValorText.cardTitle.copyWith(color: t.textPrimary)),
+          const SizedBox(height: 18),
+          for (var i = 0; i < steps.length; i++)
+            IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  SizedBox(
+                    width: 26,
+                    child: Column(
+                      children: [
+                        node(i),
+                        // Connector to the next node (1.5 wide, border-subtle).
+                        if (i < steps.length - 1) Expanded(child: Container(width: 1.5, color: t.borderSubtle)),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Padding(
+                      padding: EdgeInsets.only(top: 3, bottom: i < steps.length - 1 ? 18 : 0),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(steps[i].$1, style: ValorText.label.copyWith(color: i == 0 ? t.textPrimary : t.textSecondary)),
+                          const SizedBox(height: 2),
+                          Text(steps[i].$2, style: ValorText.caption.copyWith(color: t.textMuted)),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Figma status chip: accent-tint fill + accent-stroke border with the live-dot glyph (pulsing while
+/// searching). Final states (no match / cancelled) keep their own tone and a plain dot.
+class _StatusChip extends StatelessWidget {
+  const _StatusChip({required this.text, this.color, this.pulse = false});
+
+  final String text;
+  final Color? color;
+  final bool pulse;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.tokens;
+    final c = color;
+    const dot = VIcon('live-dot', size: 14);
+    return Container(
+      padding: const EdgeInsets.fromLTRB(10, 6, 12, 6),
+      decoration: BoxDecoration(
+        color: c == null ? t.accentTint : c.withValues(alpha: 0.16),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: c == null ? t.accentStroke : c.withValues(alpha: 0.45)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (c != null)
+            Container(width: 8, height: 8, decoration: BoxDecoration(color: c, shape: BoxShape.circle))
+          else if (pulse)
+            _Loop(
+              duration: const Duration(milliseconds: 1100),
+              reverse: true,
+              builder: (a) => FadeTransition(opacity: Tween(begin: 0.35, end: 1.0).animate(a), child: dot),
+            )
+          else
+            dot,
+          const SizedBox(width: 8),
+          Text(text, style: ValorText.label.copyWith(color: t.textPrimary)),
+        ],
+      ),
     );
   }
 }
@@ -278,11 +400,11 @@ class _DashedBorder extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final path = Path()..addRRect(radius.toRRect(Offset.zero & size).deflate(0.7));
+    final path = Path()..addRRect(radius.toRRect(Offset.zero & size).deflate(0.6));
     final paint = Paint()
       ..color = color
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.4;
+      ..strokeWidth = 1.2;
     for (final m in path.computeMetrics()) {
       for (double d = 0; d < m.length; d += 10) {
         canvas.drawPath(m.extractPath(d, d + 5), paint);
@@ -294,17 +416,20 @@ class _DashedBorder extends CustomPainter {
   bool shouldRepaint(_DashedBorder old) => old.color != color;
 }
 
-/// Rotating sweep, the "Searching…" icon.
-class _Radar extends StatefulWidget {
-  const _Radar({required this.color});
-  final Color color;
+/// A repeating animation driver (radar sweep, live-dot pulse).
+class _Loop extends StatefulWidget {
+  const _Loop({required this.duration, required this.builder, this.reverse = false});
+
+  final Duration duration;
+  final bool reverse;
+  final Widget Function(Animation<double> animation) builder;
 
   @override
-  State<_Radar> createState() => _RadarState();
+  State<_Loop> createState() => _LoopState();
 }
 
-class _RadarState extends State<_Radar> with SingleTickerProviderStateMixin {
-  late final _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 1600))..repeat();
+class _LoopState extends State<_Loop> with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(vsync: this, duration: widget.duration)..repeat(reverse: widget.reverse);
 
   @override
   void dispose() {
@@ -313,27 +438,5 @@ class _RadarState extends State<_Radar> with SingleTickerProviderStateMixin {
   }
 
   @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      width: 40,
-      height: 40,
-      child: Stack(
-        alignment: Alignment.center,
-        children: [
-          Container(decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: widget.color.withValues(alpha: 0.6), width: 1.5))),
-          Container(width: 22, height: 22, decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: widget.color.withValues(alpha: 0.4)))),
-          RotationTransition(
-            turns: _c,
-            child: Container(
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                gradient: SweepGradient(colors: [widget.color.withValues(alpha: 0), widget.color.withValues(alpha: 0.55)]),
-              ),
-            ),
-          ),
-          Container(width: 5, height: 5, decoration: BoxDecoration(color: widget.color, shape: BoxShape.circle)),
-        ],
-      ),
-    );
-  }
+  Widget build(BuildContext context) => widget.builder(_c);
 }
