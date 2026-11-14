@@ -11,6 +11,7 @@ import '../features/battles/battle_screen.dart';
 import '../features/battles/history_screen.dart';
 import '../features/battles/record_screen.dart';
 import '../features/battles/rematch_screen.dart';
+import '../features/home/trending_screen.dart';
 import '../features/notifications/notifications_screen.dart';
 import '../features/profile/clip_screen.dart';
 import '../features/profile/gallery_screen.dart';
@@ -79,6 +80,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/invite', builder: (_, _) => const InviteScreen()),
       GoRoute(path: '/badges', builder: (_, _) => const BadgesScreen()),
       GoRoute(path: '/players/:id/badges', builder: (_, state) => BadgesScreen(playerId: state.pathParameters['id']!)),
+      GoRoute(path: '/trending', builder: (_, _) => const TrendingScreen()),
       GoRoute(path: '/gallery', builder: (_, _) => const GalleryScreen()),
       GoRoute(path: '/settings', builder: (_, _) => const SettingsScreen()),
       GoRoute(path: '/studio', builder: (_, _) => const StudioScreen()),

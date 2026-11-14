@@ -1,6 +1,7 @@
+import 'dart:ui';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/api/api_client.dart';
@@ -57,8 +58,17 @@ class _ArenaScreenState extends ConsumerState<ArenaScreen> {
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Padding(padding: const EdgeInsets.only(top: 7, right: 10), child: Container(width: 6, height: 6, decoration: BoxDecoration(color: t.accentSecondary, shape: BoxShape.circle))),
-                      Expanded(child: Text(line, style: ValorText.secondary.copyWith(color: t.textSecondary))),
+                      Padding(
+                        padding: const EdgeInsets.only(top: 7, right: 10),
+                        child: Container(
+                          width: 6,
+                          height: 6,
+                          decoration: BoxDecoration(color: t.accentSecondary, shape: BoxShape.circle),
+                        ),
+                      ),
+                      Expanded(
+                        child: Text(line, style: ValorText.secondary.copyWith(color: t.textSecondary)),
+                      ),
                     ],
                   ),
                 ),
@@ -88,8 +98,12 @@ class _ArenaScreenState extends ConsumerState<ArenaScreen> {
         padding: EdgeInsets.only(bottom: padding.bottom + 110),
         child: Stack(
           children: [
-            Positioned(left: -80, top: -120, width: 520, height: 420, child: SvgPicture.asset('assets/images/ambient-top-left.svg', fit: BoxFit.fill, colorFilter: context.tokens.ambientFilter('ambient-top-left'))),
-            Positioned(right: -160, top: -40, width: 420, height: 360, child: SvgPicture.asset('assets/images/ambient-magenta.svg', fit: BoxFit.fill, colorFilter: context.tokens.ambientFilter('ambient-magenta'))),
+            const Positioned(
+              left: 0,
+              right: 0,
+              top: 0,
+              child: HeroAtmosphere(image: 'assets/images/arena-duality.jpg', height: 400, alignment: Alignment(-0.1, 0)),
+            ),
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -104,31 +118,41 @@ class _ArenaScreenState extends ConsumerState<ArenaScreen> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text('BLIND 1V1 · SAME GAME', style: ValorText.overline.copyWith(color: t.onMediaAccent)),
-                            const SizedBox(height: 8),
-                            Text('Battle Arena', style: ValorText.hero.copyWith(color: t.onMedia)),
                             const SizedBox(height: 6),
-                            Text('Two anonymous clips. Watch both, back the better play.', style: ValorText.body.copyWith(color: t.textSecondary)),
+                            Text('Battle Arena', style: ValorText.hero.copyWith(color: t.onMedia)),
+                            const SizedBox(height: 10),
+                            SizedBox(
+                              width: 250,
+                              child: Text('Two anonymous clips. Watch both, back the better play.', style: ValorText.body.copyWith(color: t.onMediaSecondary)),
+                            ),
                           ],
                         ),
                       ),
                       const SizedBox(width: 8),
                       Material(
                         color: t.surfaceRaised,
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12), side: BorderSide(color: t.borderSubtle)),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                          side: BorderSide(color: t.borderSubtle),
+                        ),
                         child: InkWell(
                           onTap: _showRules,
                           borderRadius: BorderRadius.circular(12),
-                          child: SizedBox(width: 44, height: 44, child: Center(child: VIcon('info-circle', color: t.textPrimary))),
+                          child: SizedBox(
+                            width: 44,
+                            height: 44,
+                            child: Center(child: VIcon('info-circle', color: t.textPrimary)),
+                          ),
                         ),
                       ),
                     ],
                   ),
                 ),
                 const IncomingRematchBanner(),
-                const SizedBox(height: 20),
+                const SizedBox(height: 22),
                 GameChips(games: games, selectedId: _gameId, onSelected: (id) => setState(() => _gameId = id)),
                 if (featured != null) ...[
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 24),
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 16),
                     child: _FeaturedSplit(battle: featured, onOpen: () => open(featured), onExpired: () => ref.invalidate(featuredBattleProvider(_gameId))),
@@ -136,7 +160,7 @@ class _ArenaScreenState extends ConsumerState<ArenaScreen> {
                 ],
                 const SizedBox(height: 20),
                 const SectionHeader(title: 'Active battles', link: 'Ending soon'),
-                const SizedBox(height: 2),
+                const SizedBox(height: 4),
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 16),
                   child: battles.when(
@@ -173,6 +197,13 @@ class _ArenaScreenState extends ConsumerState<ArenaScreen> {
   }
 }
 
+const _featuredScrim = LinearGradient(
+  begin: Alignment.topCenter,
+  end: Alignment.bottomCenter,
+  stops: [0, 0.3, 0.5, 1],
+  colors: [Color(0x59090811), Color(0x00090811), Color(0x00090811), Color(0xEB090811)],
+);
+
 /// The featured battle as one wide split image with a "Watch & vote" bar.
 class _FeaturedSplit extends StatelessWidget {
   const _FeaturedSplit({required this.battle, required this.onOpen, this.onExpired});
@@ -184,11 +215,26 @@ class _FeaturedSplit extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.tokens;
-    Widget label(String side) => Container(
-          padding: const EdgeInsets.fromLTRB(4, 4, 6, 4),
-          decoration: BoxDecoration(color: const Color(0x99090811), borderRadius: BorderRadius.circular(16)),
-          child: Row(mainAxisSize: MainAxisSize.min, children: [SideLetter(side), const SizedBox(width: 8), Text('Clip $side', style: ValorText.label.copyWith(color: t.onMedia)), const SizedBox(width: 8), const AnonymousMark()]),
-        );
+    Widget label(String side) => ClipRRect(
+      borderRadius: BorderRadius.circular(14),
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 2.5, sigmaY: 2.5),
+        child: Container(
+          padding: const EdgeInsets.fromLTRB(4, 4, 10, 4),
+          color: const Color(0x99090811),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              SideLetter(side, size: 22),
+              const SizedBox(width: 6),
+              Text('Clip $side', style: ValorText.caption.copyWith(color: t.onMedia)),
+              const SizedBox(width: 6),
+              const AnonymousMark(size: 22),
+            ],
+          ),
+        ),
+      ),
+    );
     return GestureDetector(
       onTap: onOpen,
       child: SizedBox(
@@ -198,46 +244,91 @@ class _FeaturedSplit extends StatelessWidget {
             Positioned.fill(
               child: Row(
                 children: [
-                  Expanded(child: ClipTile(clip: battle.clipA, radius: leftClipRadius, playSize: 0)),
+                  Expanded(
+                    child: ClipTile(
+                      clip: battle.clipA,
+                      radius: const BorderRadius.horizontal(left: Radius.circular(36), right: Radius.circular(10)),
+                      playSize: 0,
+                      scrim: _featuredScrim,
+                    ),
+                  ),
                   const SizedBox(width: 6),
-                  Expanded(child: ClipTile(clip: battle.clipB, radius: rightClipRadius, playSize: 0)),
+                  Expanded(
+                    child: ClipTile(
+                      clip: battle.clipB,
+                      radius: const BorderRadius.horizontal(left: Radius.circular(10), right: Radius.circular(36)),
+                      playSize: 0,
+                      scrim: _featuredScrim,
+                    ),
+                  ),
                 ],
               ),
             ),
-            Positioned(left: 12, top: 12, child: label('A')),
-            Positioned(right: 12, top: 12, child: label('B')),
-            const Align(alignment: Alignment(0, -0.28), child: VsMedallion(size: 56, border: 4)),
+            Positioned(left: 14, top: 14, child: label('A')),
+            Positioned(right: 14, top: 14, child: label('B')),
+            Positioned(
+              left: 0,
+              right: 0,
+              top: 64,
+              child: Center(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    boxShadow: [BoxShadow(color: t.accent.withValues(alpha: 0.45), blurRadius: 16, offset: const Offset(0, 8))],
+                  ),
+                  child: const VsMedallion(size: 52, border: 4),
+                ),
+              ),
+            ),
             Positioned(
               left: 8,
               right: 8,
               bottom: 8,
-              child: Container(
-                padding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
-                decoration: BoxDecoration(color: const Color(0xD9090811), borderRadius: BorderRadius.circular(22), border: Border.all(color: t.glassStroke)),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text('FEATURED · ${battle.game.name.toUpperCase()}', maxLines: 1, overflow: TextOverflow.ellipsis, style: ValorText.overline.copyWith(color: t.accentText)),
-                          const SizedBox(height: 4),
-                          Row(
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(26),
+                child: BackdropFilter(
+                  filter: ImageFilter.blur(sigmaX: 5, sigmaY: 5),
+                  child: Container(
+                    padding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
+                    decoration: BoxDecoration(
+                      color: t.glassBar,
+                      borderRadius: BorderRadius.circular(26),
+                      border: Border.all(color: t.glassStroke),
+                    ),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              VIcon('timer-bold', size: 16, color: t.accentSecondary),
-                              const SizedBox(width: 6),
-                              Countdown(
-                                endsAt: battle.votingEndsAt,
-                                onDone: onExpired,
-                                builder: (_, left) => Text('${formatClock(left)} left', style: ValorText.label.copyWith(color: t.onMedia, fontFeatures: const [FontFeature.tabularFigures()])),
+                              Text(
+                                'FEATURED · ${battle.game.name.toUpperCase()}',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: ValorText.overline.copyWith(color: t.accentText),
+                              ),
+                              const SizedBox(height: 2),
+                              Row(
+                                children: [
+                                  VIcon('timer-bold', size: 16, color: t.accentSecondary),
+                                  const SizedBox(width: 6),
+                                  Countdown(
+                                    endsAt: battle.votingEndsAt,
+                                    onDone: onExpired,
+                                    builder: (_, left) => Text(
+                                      '${formatClock(left)} left',
+                                      style: ValorText.label.copyWith(color: t.onMedia, fontFeatures: const [FontFeature.tabularFigures()]),
+                                    ),
+                                  ),
+                                ],
                               ),
                             ],
                           ),
-                        ],
-                      ),
+                        ),
+                        ValorButton(label: 'Watch & vote', expand: false, onPressed: onOpen),
+                      ],
                     ),
-                    ValorButton(label: 'Watch & vote', expand: false, onPressed: onOpen),
-                  ],
+                  ),
                 ),
               ),
             ),

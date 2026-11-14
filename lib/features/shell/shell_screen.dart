@@ -60,7 +60,8 @@ class _BottomNav extends StatelessWidget {
     final bottom = MediaQuery.paddingOf(context).bottom;
     Widget item(int i, String icon, String label, {String? activeIcon}) {
       final active = index == i;
-      return Expanded(
+      return SizedBox(
+        width: 72,
         child: Semantics(
           button: true,
           selected: active,
@@ -99,13 +100,14 @@ class _BottomNav extends StatelessWidget {
               child: BackdropFilter(
                 filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
                 child: Container(
-                  padding: EdgeInsets.only(left: 6, right: 6, bottom: bottom > 0 ? bottom : 10),
+                  padding: EdgeInsets.only(left: 12, right: 12, bottom: bottom > 0 ? bottom : 10),
                   decoration: BoxDecoration(color: t.glassBar, border: Border(top: BorderSide(color: t.glassStroke))),
                   child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      item(0, 'home-bold', 'Home'),
-                      item(1, 'flash', 'Battles'),
-                      const Expanded(child: SizedBox()),
+                      item(0, 'home', 'Home', activeIcon: 'home-bold'),
+                      item(1, 'flash', 'Battles', activeIcon: 'flash-bold'),
+                      const SizedBox(width: 72),
                       item(3, 'ranking', 'Leaderboard'),
                       item(4, 'profile-circle', 'Profile'),
                     ],
@@ -118,7 +120,7 @@ class _BottomNav extends StatelessWidget {
           Positioned(
             left: 0,
             right: 0,
-            top: 0,
+            top: 4,
             child: Center(
               child: Semantics(
                 button: true,
@@ -137,8 +139,7 @@ class _BottomNav extends StatelessWidget {
                           height: 44,
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
-                            gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [t.ctaStart, t.ctaMid, t.ctaEnd]),
-                            boxShadow: [BoxShadow(color: t.accent.withValues(alpha: 0.5), blurRadius: 16, offset: const Offset(0, 4))],
+                            gradient: t.ctaGradientFor(const Size(44, 44)),
                           ),
                           child: Center(child: VIcon('add', color: t.onAccent)),
                         ),

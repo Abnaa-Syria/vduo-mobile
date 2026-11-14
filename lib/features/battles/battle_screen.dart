@@ -1,3 +1,5 @@
+import 'dart:ui';
+
 import 'dart:math';
 
 import 'package:flutter/material.dart';
@@ -82,12 +84,12 @@ class _BattleScreenState extends ConsumerState<BattleScreen> {
   }
 
   Future<void> _showNoCredits() => NoCreditsSheet.show(
-        context,
-        type: 'VOTING',
-        message: 'Each vote uses 1 Voting Credit. Your vote wasn’t submitted and nothing was deducted.',
-        note: 'Voters stay anonymous. The battle keeps running.',
-        returnLabel: 'Return to Battle',
-      );
+    context,
+    type: 'VOTING',
+    message: 'Each vote uses 1 Voting Credit. Your vote wasn’t submitted and nothing was deducted.',
+    note: 'Voters stay anonymous. The battle keeps running.',
+    returnLabel: 'Return to Battle',
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -99,8 +101,20 @@ class _BattleScreenState extends ConsumerState<BattleScreen> {
       backgroundColor: t.bg,
       body: Stack(
         children: [
-          Positioned(left: -140, top: 120, width: 470, height: 460, child: SvgPicture.asset('assets/images/ambient-top-left.svg', fit: BoxFit.fill, colorFilter: context.tokens.ambientFilter('ambient-top-left'))),
-          Positioned(right: -140, top: 360, width: 380, height: 420, child: SvgPicture.asset('assets/images/ambient-magenta.svg', fit: BoxFit.fill, colorFilter: context.tokens.ambientFilter('ambient-magenta'))),
+          Positioned(
+            left: -140,
+            top: 120,
+            width: 470,
+            height: 460,
+            child: SvgPicture.asset('assets/images/ambient-top-left.svg', fit: BoxFit.fill, colorFilter: context.tokens.ambientFilter('ambient-top-left')),
+          ),
+          Positioned(
+            right: -140,
+            top: 360,
+            width: 380,
+            height: 420,
+            child: SvgPicture.asset('assets/images/ambient-magenta.svg', fit: BoxFit.fill, colorFilter: context.tokens.ambientFilter('ambient-magenta')),
+          ),
           Positioned.fill(
             child: battle == null
                 ? (async.hasError ? _LoadError(error: async.error!, onRetry: _reload) : Center(child: CircularProgressIndicator(color: t.accentSecondary, strokeWidth: 2.5)))
@@ -190,32 +204,43 @@ class _ActiveBody extends StatelessWidget {
     final (String chip, bool live) = cancelled
         ? ('Cancelled', false)
         : !open
-        ? ('Counting votes', false)
+        ? ('Results ready', true)
         : battle.isParticipant
         ? ('Your battle · Live', true)
         : ('Voting live', true);
 
     Widget? banner;
     if (cancelled) {
-      banner = const _InfoCard(icon: Icons.block_rounded, title: 'This battle was cancelled', message: 'Votes and battle entries were refunded.');
+      banner = const _InfoCard(icon: 'info-circle', title: 'This battle was cancelled', message: 'Votes and battle entries were refunded.');
     } else if (voteFailed) {
       banner = const ValorBanner(title: 'Your vote wasn’t sent', message: 'No Voting Credit used. Check your connection and vote again.');
     } else if (!open) {
-      banner = const _InfoCard(icon: Icons.info_outline_rounded, title: 'Voting has closed', message: 'This battle isn’t accepting votes anymore. Results are almost ready.');
+      banner = battle.isParticipant
+          ? const _InfoCard(tone: _Tone.participant, icon: 'user', title: 'Voting has closed', message: 'Results are ready. Both creators and the final split are revealed on the results screen.')
+          : const _InfoCard(icon: 'info-circle', title: 'Voting has closed', message: 'This battle isn’t accepting votes anymore. Results are ready.');
     } else if (battle.isParticipant) {
-      banner = _InfoCard(icon: Icons.person_outline_rounded, title: 'This is your battle', message: 'Clip ${battle.mySide} is yours — only you see this label. Participants can’t vote.');
+      banner = _InfoCard(tone: _Tone.participant, icon: 'user', title: 'This is your battle', message: 'Clip ${battle.mySide} is yours — only you see this label. Participants can’t vote.');
     } else if (battle.myVote != null) {
       banner = _InfoCard(
-        success: true,
-        icon: Icons.check_circle_rounded,
+        tone: _Tone.success,
+        icon: 'tick-circle-bold',
         title: 'Vote recorded — you chose Clip ${battle.myVote}',
         message: justVoted ? '1 Voting Credit used. Keep watching both clips.' : 'Your vote is in. Keep watching both clips.',
       );
     }
 
-    final (IconData ruleIcon, String rule) = battle.myVote != null
-        ? (Icons.lock_outline_rounded, 'Your vote can’t be changed or withdrawn.')
-        : (Icons.visibility_off_outlined, 'Creators stay anonymous. Counts and percentages stay hidden until voting closes.');
+    final List<(String, String)> rules = cancelled
+        ? const []
+        : !open
+        ? (battle.isParticipant
+              ? const [('eye-slash', 'Interim results were never shown.'), ('info-circle', 'Both clips return to their profiles with the result.')]
+              : const [('eye-slash', 'Voting has ended. Creators and the final split are on the results screen.')])
+        : battle.isParticipant
+        ? const [('eye-slash', 'Your opponent stays anonymous, and no one sees interim results.'), ('info-circle', 'When voting ends, both clips return to their profiles with the result.')]
+        : battle.myVote != null
+        ? const [('lock', 'Your vote can’t be changed or withdrawn.'), ('eye-slash', 'Results and creators are revealed when voting closes.')]
+        : const [('eye-slash', 'Creators stay anonymous. Counts and percentages stay hidden until voting closes.'), ('info-circle', 'Judge the play, not the player. One final vote per battle.')];
+    final canGift = open && !battle.isParticipant && battle.myVote == null;
 
     final caption = cancelled
         ? 'This battle was cancelled.'
@@ -237,12 +262,12 @@ class _ActiveBody extends StatelessWidget {
             edgeOffset: padding.top + 56,
             child: SingleChildScrollView(
               physics: const AlwaysScrollableScrollPhysics(),
-              padding: EdgeInsets.fromLTRB(16, padding.top + 56 + 8, 16, 24),
+              padding: EdgeInsets.fromLTRB(16, padding.top + 56 + 4, 16, 24),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Row(
-                    crossAxisAlignment: CrossAxisAlignment.end,
+                    crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
                       Expanded(
                         child: Column(
@@ -283,8 +308,7 @@ class _ActiveBody extends StatelessWidget {
                       ),
                     ],
                   ),
-                  if (banner != null) ...[const SizedBox(height: 10), banner],
-                  const SizedBox(height: 10),
+                  if (banner != null) ...[const SizedBox(height: 10), banner, const SizedBox(height: 10)] else const SizedBox(height: 6),
                   _Stage(
                     key: const ValueKey('stage'), // keeps the players alive when a banner appears above
                     playing: playing,
@@ -294,7 +318,7 @@ class _ActiveBody extends StatelessWidget {
                       playing: playing,
                       highlight: battle.myVote == 'A',
                       topLeft: _ClipLabel(side: 'A', anonymous: !battle.clipA.isMine),
-                      topRight: _sideTag(battle, 'A'),
+                      topRight: _sideTag(battle, 'A') ?? (canGift ? _GiftButton(onTap: () => context.push('/gifts?battle=${battle.id}&side=A')) : null),
                     ),
                     bottom: BattleVideoPanel(
                       clip: battle.clipB,
@@ -302,65 +326,48 @@ class _ActiveBody extends StatelessWidget {
                       playing: playing,
                       highlight: battle.myVote == 'B',
                       topLeft: _ClipLabel(side: 'B', anonymous: !battle.clipB.isMine),
-                      topRight: _sideTag(battle, 'B'),
+                      topRight: _sideTag(battle, 'B') ?? (canGift ? _GiftButton(onTap: () => context.push('/gifts?battle=${battle.id}&side=B')) : null),
                     ),
                   ),
-                  const SizedBox(height: 14),
-                  _Rule(icon: ruleIcon, text: rule),
-                  if (battle.myVote == null && !battle.isParticipant && open) ...[
-                    const SizedBox(height: 8),
-                    const _Rule(icon: Icons.info_outline_rounded, text: 'Judge the play, not the player. One final vote per battle.'),
-                  ],
-                  if (!battle.isParticipant && open) ...[
-                    const SizedBox(height: 14),
-                    Row(children: [
-                      for (final side in const ['A', 'B']) ...[
-                        if (side == 'B') const SizedBox(width: 10),
-                        Expanded(
-                          child: OutlinedButton.icon(
-                            onPressed: () => context.push('/gifts?battle=${battle.id}&side=$side'),
-                            icon: Icon(Icons.card_giftcard_rounded, size: 18, color: t.accentSecondary),
-                            label: Text('Gift clip $side', style: ValorText.label.copyWith(color: t.textPrimary)),
-                            style: OutlinedButton.styleFrom(
-                              minimumSize: const Size.fromHeight(46),
-                              side: BorderSide(color: t.borderSubtle),
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(t.radiusControl)),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ]),
+                  if (rules.isNotEmpty) ...[
+                    const SizedBox(height: 12),
+                    for (var i = 0; i < rules.length; i++) ...[if (i > 0) SizedBox(height: battle.myVote != null ? 12 : 8), _Rule(icon: rules[i].$1, text: rules[i].$2)],
                   ],
                 ],
               ),
             ),
           ),
         ),
-        ActionBar(
-          children: [
-            VotePair(battle: battle, onVote: onVote, loadingSide: votingSide),
-            Padding(
-              padding: const EdgeInsets.only(top: 2),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(battle.myVote != null ? Icons.lock_outline_rounded : Icons.info_outline_rounded, size: 16, color: battle.myVote != null ? t.successText : t.textSecondary),
-                  const SizedBox(width: 6),
-                  Flexible(
-                    child: Text(caption, style: ValorText.caption.copyWith(color: t.textSecondary)),
-                  ),
-                ],
+        if (!open && !cancelled)
+          ActionBar(
+            children: [ValorButton(label: 'View results', onPressed: onEnded)],
+          )
+        else
+          ActionBar(
+            children: [
+              VotePair(battle: battle, onVote: onVote, loadingSide: votingSide),
+              Padding(
+                padding: const EdgeInsets.only(top: 2),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    VIcon(battle.myVote != null || battle.isParticipant ? 'lock' : 'info-circle', size: 16, color: t.textMuted),
+                    const SizedBox(width: 6),
+                    Flexible(
+                      child: Text(caption, style: ValorText.caption.copyWith(color: t.textSecondary)),
+                    ),
+                  ],
+                ),
               ),
-            ),
-          ],
-        ),
+            ],
+          ),
       ],
     );
   }
 
   Widget? _sideTag(Battle battle, String side) {
-    if (battle.myVote == side) return const _Tag(text: 'Your vote', icon: Icons.check_circle_rounded, success: true);
-    if (battle.mySide == side) return const _Tag(text: 'Your clip', icon: Icons.person_outline_rounded);
+    if (battle.myVote == side) return const _Tag(text: 'Your vote', icon: 'tick-circle-bold', success: true);
+    if (battle.mySide == side) return const _Tag(text: 'Your clip', icon: 'user');
     return null;
   }
 }
@@ -379,6 +386,7 @@ class _Stage extends StatelessWidget {
       builder: (context, c) {
         final panelHeight = (c.maxWidth - 16) * 204 / 342;
         return SignatureSurface(
+          waist: true,
           child: Padding(
             padding: const EdgeInsets.all(8),
             child: Stack(
@@ -411,54 +419,94 @@ class _ClipLabel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.tokens;
-    return Container(
-      padding: const EdgeInsets.fromLTRB(4, 4, 10, 4),
-      decoration: BoxDecoration(color: const Color(0x99090811), borderRadius: BorderRadius.circular(16)),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          SideLetter(side),
-          const SizedBox(width: 8),
-          Text('Clip $side', style: ValorText.label.copyWith(color: t.onMedia)),
-          if (anonymous) ...[
-            const SizedBox(width: 8),
-            Container(width: 1, height: 16, color: t.glassStrokeStrong),
-            const SizedBox(width: 8),
-            const AnonymousMark(),
-            const SizedBox(width: 6),
-            Text('Anonymous', style: ValorText.caption.copyWith(color: t.onMediaSecondary)),
-          ],
-        ],
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(14),
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 2.5, sigmaY: 2.5),
+        child: Container(
+          padding: const EdgeInsets.fromLTRB(4, 4, 10, 4),
+          color: const Color(0x99090811),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              SideLetter(side),
+              const SizedBox(width: 8),
+              Text('Clip $side', style: ValorText.label.copyWith(color: t.onMedia)),
+              if (anonymous) ...[
+                const SizedBox(width: 8),
+                Container(width: 1, height: 16, color: t.glassStrokeStrong),
+                const SizedBox(width: 8),
+                const AnonymousMark(),
+                const SizedBox(width: 6),
+                Text('Anonymous', style: ValorText.caption.copyWith(color: t.onMediaSecondary)),
+              ],
+            ],
+          ),
+        ),
       ),
     );
   }
 }
 
 class _Tag extends StatelessWidget {
-  const _Tag({required this.text, this.icon, this.success = false, this.filled = false});
+  const _Tag({required this.text, this.icon, this.success = false, this.filled = false, this.loss = false});
 
   final String text;
-  final IconData? icon;
+  final String? icon;
   final bool success;
   final bool filled;
+  final bool loss;
 
   @override
   Widget build(BuildContext context) {
     final t = context.tokens;
-    return Container(
-      padding: const EdgeInsets.fromLTRB(8, 6, 12, 6),
-      decoration: BoxDecoration(
-        color: filled ? null : const Color(0xB3090811),
-        gradient: filled ? t.ctaGradient : null,
-        borderRadius: BorderRadius.circular(14),
-        boxShadow: filled ? [BoxShadow(color: t.accent.withValues(alpha: 0.6), blurRadius: 14)] : null,
+    final content = Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (icon != null) ...[VIcon(icon!, size: 16, color: success ? const Color(0xFF4CC49A) : (filled ? t.onAccent : t.accentSecondary)), const SizedBox(width: 6)],
+        Text(text, style: ValorText.label.copyWith(color: filled ? t.onAccent : (loss ? t.textPrimary : t.onMedia))),
+      ],
+    );
+    const pad = EdgeInsets.fromLTRB(8, 5, 10, 5);
+    if (filled || loss) {
+      return Container(
+        padding: pad,
+        decoration: BoxDecoration(gradient: filled ? t.ctaGradient : null, color: loss ? t.surfaceRaised : null, borderRadius: BorderRadius.circular(12)),
+        child: content,
+      );
+    }
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(12),
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 2.5, sigmaY: 2.5),
+        child: Container(padding: pad, color: const Color(0x99090811), child: content),
       ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (icon != null) ...[Icon(icon, size: 16, color: success ? t.successText : t.onMedia), const SizedBox(width: 6)],
-          Text(text, style: ValorText.label.copyWith(color: t.onMedia)),
-        ],
+    );
+  }
+}
+
+/// Figma in-panel gift button: 44, surfaceRaised, borderSubtle, radius 12, gift 24.
+class _GiftButton extends StatelessWidget {
+  const _GiftButton({required this.onTap});
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.tokens;
+    return Material(
+      color: t.surfaceRaised,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+        side: BorderSide(color: t.borderSubtle),
+      ),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(12),
+        child: SizedBox(
+          width: 44,
+          height: 44,
+          child: Center(child: VIcon('gift', size: 24, color: t.textPrimary)),
+        ),
       ),
     );
   }
@@ -467,7 +515,7 @@ class _Tag extends StatelessWidget {
 class _Rule extends StatelessWidget {
   const _Rule({required this.icon, required this.text});
 
-  final IconData icon;
+  final String icon;
   final String text;
 
   @override
@@ -478,7 +526,7 @@ class _Rule extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, size: 20, color: t.textSecondary),
+          VIcon(icon, size: 20, color: icon == 'info-circle' ? t.accentSecondary : t.textMuted),
           const SizedBox(width: 12),
           Expanded(
             child: Text(text, style: ValorText.secondary.copyWith(color: t.textSecondary)),
@@ -489,29 +537,38 @@ class _Rule extends StatelessWidget {
   }
 }
 
-class _InfoCard extends StatelessWidget {
-  const _InfoCard({required this.icon, required this.title, required this.message, this.success = false});
+enum _Tone { info, success, participant }
 
-  final IconData icon;
+/// Figma status banner: success (green), participant (tint + user), info/closed (neutral).
+class _InfoCard extends StatelessWidget {
+  const _InfoCard({required this.icon, required this.title, required this.message, this.tone = _Tone.info});
+
+  final String icon;
   final String title;
   final String message;
-  final bool success;
+  final _Tone tone;
 
   @override
   Widget build(BuildContext context) {
     final t = context.tokens;
+    const green = Color(0xFF4CC49A);
+    final (Color bg, Color border, Color iconColor) = switch (tone) {
+      _Tone.success => (t.surfaceRaised, green.withValues(alpha: 0.4), green),
+      _Tone.participant => (t.accentTint, t.accentStroke, t.accentSecondary),
+      _Tone.info => (t.surfaceRaised, t.borderSubtle, t.textSecondary),
+    };
     return Semantics(
       liveRegion: true,
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
         decoration: BoxDecoration(
-          color: t.surfaceRaised,
+          color: bg,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: success ? t.successText.withValues(alpha: 0.4) : t.accentStroke),
+          border: Border.all(color: border),
         ),
         child: Row(
           children: [
-            Icon(icon, size: 22, color: success ? t.successText : t.accentSecondary),
+            VIcon(icon, size: 22, color: iconColor),
             const SizedBox(width: 10),
             Expanded(
               child: Column(
@@ -575,86 +632,96 @@ class _ResultsBody extends ConsumerWidget {
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [t.ctaStart, t.ctaMid, t.ctaEnd]),
-                    border: Border.all(color: t.accentSecondary.withValues(alpha: 0.6), width: 1.5),
-                    boxShadow: [BoxShadow(color: t.accent.withValues(alpha: 0.55), blurRadius: 30)],
+                    border: Border.all(color: const Color(0x40F7F3FF), width: 1.5),
+                    boxShadow: [BoxShadow(color: t.accent.withValues(alpha: 0.45), blurRadius: 16, offset: const Offset(0, 8))],
                   ),
-                  child: Icon(winner == null ? Icons.handshake_outlined : Icons.emoji_events_rounded, color: t.onAccent, size: 30),
+                  child: Center(child: VIcon(winner == null ? 'people-bold' : 'crown-bold', size: 32, color: t.onAccent)),
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: 18),
                 Text('VOTING CLOSED · ${battle.game.name.toUpperCase()}', style: ValorText.overline.copyWith(color: t.accentText)),
-                const SizedBox(height: 8),
+                const SizedBox(height: 10),
                 Text(
                   title,
                   textAlign: TextAlign.center,
-                  style: ValorText.hero.copyWith(color: t.textPrimary),
+                  style: ValorText.hero.copyWith(color: t.onMedia),
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: 10),
                 Text(
                   line,
                   textAlign: TextAlign.center,
-                  style: ValorText.body.copyWith(color: t.textSecondary),
+                  style: ValorText.body.copyWith(color: t.onMediaSecondary),
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: 18),
                 // Final vote split
-                Container(
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: t.surface.withValues(alpha: 0.85),
-                    borderRadius: BorderRadius.circular(24),
-                    border: Border.all(color: t.glassStroke),
-                  ),
-                  child: Column(
-                    children: [
-                      Row(
+                ClipRRect(
+                  borderRadius: ContentCard.corners(Corner.bottomLeft),
+                  child: BackdropFilter(
+                    filter: ImageFilter.blur(sigmaX: 5, sigmaY: 5),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                      decoration: BoxDecoration(
+                        color: t.glassBar,
+                        borderRadius: ContentCard.corners(Corner.bottomLeft),
+                        border: Border.all(color: t.glassStroke),
+                      ),
+                      child: Column(
                         children: [
-                          Expanded(
-                            child: Text('Clip A · ${outcome('A')}', style: ValorText.label.copyWith(color: winner == 'B' ? t.textSecondary : t.textPrimary)),
+                          Row(
+                            children: [
+                              Expanded(
+                                child: Text('Clip A · ${outcome('A')}', style: ValorText.label.copyWith(color: winner == 'B' ? t.textSecondary : t.textPrimary)),
+                              ),
+                              Text('FINAL VOTE', style: ValorText.overline.copyWith(color: t.textMuted)),
+                              Expanded(
+                                child: Text(
+                                  'Clip B · ${outcome('B')}',
+                                  textAlign: TextAlign.right,
+                                  style: ValorText.label.copyWith(color: winner == 'A' ? t.textSecondary : t.textPrimary),
+                                ),
+                              ),
+                            ],
                           ),
-                          Text('FINAL VOTE', style: ValorText.overline.copyWith(color: t.textMuted)),
-                          Expanded(
-                            child: Text(
-                              'Clip B · ${outcome('B')}',
-                              textAlign: TextAlign.right,
-                              style: ValorText.label.copyWith(color: winner == 'A' ? t.textSecondary : t.textPrimary),
-                            ),
+                          const SizedBox(height: 8),
+                          _SplitBar(percentA: r.percentA, percentB: r.percentB, winner: winner, empty: r.totalVotes == 0),
+                          const SizedBox(height: 8),
+                          Row(
+                            children: [
+                              Expanded(
+                                child: Text('${r.percentA}%', style: ValorText.sectionTitle.copyWith(color: winner == 'B' ? t.textSecondary : t.textPrimary)),
+                              ),
+                              Expanded(
+                                child: Text(
+                                  '${r.percentB}%',
+                                  textAlign: TextAlign.right,
+                                  style: ValorText.sectionTitle.copyWith(color: winner == 'A' ? t.textSecondary : t.textPrimary),
+                                ),
+                              ),
+                            ],
                           ),
                         ],
                       ),
-                      const SizedBox(height: 10),
-                      _SplitBar(percentA: r.percentA, percentB: r.percentB, winner: winner, empty: r.totalVotes == 0),
-                      const SizedBox(height: 10),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: Text('${r.percentA}%', style: ValorText.sectionTitle.copyWith(color: winner == 'B' ? t.textSecondary : t.textPrimary)),
-                          ),
-                          Text('${formatCount(r.totalVotes)} ${r.totalVotes == 1 ? 'vote' : 'votes'}', style: ValorText.caption.copyWith(color: t.textMuted)),
-                          Expanded(
-                            child: Text(
-                              '${r.percentB}%',
-                              textAlign: TextAlign.right,
-                              style: ValorText.sectionTitle.copyWith(color: winner == 'A' ? t.textSecondary : t.textPrimary),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
+                    ),
                   ),
                 ),
-                if (battle.myVote != null) ...[
-                  const SizedBox(height: 10),
-                  _InfoCard(
-                    success: battle.myVote == winner,
-                    icon: battle.myVote == winner ? Icons.check_circle_rounded : Icons.how_to_vote_outlined,
-                    title: 'You voted Clip ${battle.myVote}',
-                    message: winner == null ? 'The community was split.' : (battle.myVote == winner ? 'You backed the winning play.' : 'The community went the other way this time.'),
-                  ),
-                ],
-                const SizedBox(height: 16),
+                const SizedBox(height: 18),
                 _Stage(
                   playing: playing,
                   top: _resultPanel(context, battle.clipA, topPanelRadius, r.percentA, winner),
                   bottom: _resultPanel(context, battle.clipB, bottomPanelRadius, r.percentB, winner),
+                ),
+                const SizedBox(height: 18),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                  decoration: BoxDecoration(color: t.accentTint, borderRadius: BorderRadius.circular(16)),
+                  child: Row(
+                    children: [
+                      VIcon('profile-circle', size: 20, color: t.accentSecondary),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Text('Both clips are back on their creators’ profiles, showing this result.', style: ValorText.secondary.copyWith(color: t.textSecondary)),
+                      ),
+                    ],
+                  ),
                 ),
               ],
             ),
@@ -689,11 +756,11 @@ class _ResultsBody extends ConsumerWidget {
       highlight: won,
       dimmed: lost,
       topLeft: _ClipLabel(side: clip.side),
-      topRight: winner == null ? const _Tag(text: 'Draw') : (won ? const _Tag(text: 'Winner', icon: Icons.emoji_events_rounded, filled: true) : const _Tag(text: 'Loss')),
+      topRight: winner == null ? const _Tag(text: 'Draw') : (won ? const _Tag(text: 'Winner', icon: 'crown-bold', filled: true) : const _Tag(text: 'Loss', loss: true)),
       bottomInfo: Row(
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
-          ValorAvatar(url: clip.player?.avatarUrl, name: clip.player?.username ?? '?', size: 34),
+          ValorAvatar(url: clip.player?.avatarUrl, name: clip.player?.username ?? '?', size: 32),
           const SizedBox(width: 10),
           Expanded(
             child: Column(
@@ -710,7 +777,7 @@ class _ResultsBody extends ConsumerWidget {
               ],
             ),
           ),
-          Text('$percent%', style: ValorText.screenTitle.copyWith(color: t.onMedia)),
+          Text('$percent%', style: ValorText.timer.copyWith(color: lost ? t.onMediaSecondary : t.onMedia)),
         ],
       ),
     );
@@ -731,11 +798,12 @@ class _SplitBar extends StatelessWidget {
     Widget bar(int flex, bool strong) => Expanded(
       flex: flex.clamp(1, 100),
       child: Container(
-        height: 8,
+        height: 10,
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(4),
-          gradient: strong ? LinearGradient(colors: [t.ctaStart, t.ctaMid]) : null,
-          color: strong ? null : t.borderSubtle,
+          borderRadius: BorderRadius.circular(5),
+          gradient: strong ? t.ctaGradient : null,
+          color: strong ? null : t.surfaceRaised,
+          border: strong ? null : Border.all(color: t.borderSubtle),
         ),
       ),
     );

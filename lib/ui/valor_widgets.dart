@@ -161,7 +161,7 @@ class PlayBadge extends StatelessWidget {
             width: size,
             height: size,
             decoration: BoxDecoration(shape: BoxShape.circle, color: const Color(0x99090811), border: Border.all(color: const Color(0x1FF7F3FF))),
-            child: Icon(icon, color: const Color(0xFFF7F3FF), size: size * 0.5),
+            child: Center(child: VIcon('play', size: size * 0.45)),
           ),
         ),
       );
@@ -169,10 +169,14 @@ class PlayBadge extends StatelessWidget {
 
 /// The gradient "VS" medallion that sits on the seam between two clips.
 class VsMedallion extends StatelessWidget {
-  const VsMedallion({super.key, this.size = 48, this.border = 3});
+  const VsMedallion({super.key, this.size = 48, this.border = 3, this.borderColor, this.small = false});
 
   final double size;
   final double border;
+  final Color? borderColor;
+
+  /// Inter Medium 12 label (Arena list tiles) instead of Display/VS.
+  final bool small;
 
   @override
   Widget build(BuildContext context) {
@@ -182,11 +186,11 @@ class VsMedallion extends StatelessWidget {
       height: size,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        border: Border.all(color: t.bg, width: border),
+        border: Border.all(color: borderColor ?? t.bg, width: border),
         gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [t.ctaStart, t.ctaMid, t.ctaEnd]),
       ),
       alignment: Alignment.center,
-      child: Text('VS', style: ValorText.vs.copyWith(color: t.onAccent, fontSize: size >= 48 ? 18 : 13)),
+      child: Text('VS', style: small ? ValorText.caption.copyWith(color: t.onAccent) : ValorText.vs.copyWith(color: t.onAccent, fontSize: size >= 48 ? 18 : 13)),
     );
   }
 }
@@ -712,6 +716,53 @@ class _SkeletonState extends State<Skeleton> with SingleTickerProviderStateMixin
     return FadeTransition(
       opacity: Tween(begin: 0.45, end: 1.0).animate(_c),
       child: Container(height: widget.height, decoration: BoxDecoration(color: t.surface, borderRadius: BorderRadius.circular(widget.radius))),
+    );
+  }
+}
+
+/// Figma hero atmosphere: art, a violet re-light with blend mode "color", and a fade into the page.
+/// Used on Battle Arena (07), Results (09) and History (10).
+class HeroAtmosphere extends StatelessWidget {
+  const HeroAtmosphere({
+    super.key,
+    required this.image,
+    required this.height,
+    this.relight = 0.55,
+    this.fade = const [0.55, 0.25, 0.55, 1],
+    this.fadeStops = const [0, 0.25, 0.6, 0.92],
+    this.alignment = Alignment.center,
+  });
+
+  final String image;
+  final double height;
+  final double relight;
+  final List<double> fade;
+  final List<double> fadeStops;
+  final Alignment alignment;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.tokens;
+    return SizedBox(
+      height: height,
+      child: ClipRect(
+        child: Stack(fit: StackFit.expand, children: [
+        ColorFiltered(
+          colorFilter: ColorFilter.mode(t.accent.withValues(alpha: relight), BlendMode.color),
+          child: Image.asset(image, fit: BoxFit.cover, alignment: alignment),
+        ),
+        DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              stops: fadeStops,
+              colors: [for (final a in fade) t.bg.withValues(alpha: a)],
+            ),
+          ),
+        ),
+      ]),
+      ),
     );
   }
 }

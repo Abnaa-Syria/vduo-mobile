@@ -16,12 +16,7 @@ const bottomPanelRadius = BorderRadius.only(bottomLeft: _l, bottomRight: _l, top
 const _voteLeftRadius = BorderRadius.only(bottomLeft: _l, topLeft: _seam, topRight: _seam, bottomRight: _seam);
 const _voteRightRadius = BorderRadius.only(bottomRight: _l, topLeft: _seam, topRight: _seam, bottomLeft: _seam);
 
-const mediaScrim = LinearGradient(
-  begin: Alignment.topCenter,
-  end: Alignment.bottomCenter,
-  stops: [0.35, 1],
-  colors: [Color(0x00070611), Color(0xD9070611)],
-);
+const mediaScrim = LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, stops: [0.35, 1], colors: [Color(0x00070611), Color(0xD9070611)]);
 
 /// "A" / "B" letter in a gradient circle.
 class SideLetter extends StatelessWidget {
@@ -41,7 +36,7 @@ class SideLetter extends StatelessWidget {
         gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [t.ctaStart, t.ctaMid, t.ctaEnd]),
       ),
       alignment: Alignment.center,
-      child: Text(side, style: ValorText.label.copyWith(color: t.onAccent, height: 1)),
+      child: Text(side, style: (size < 24 ? ValorText.caption : ValorText.label).copyWith(color: t.onAccent, height: 1)),
     );
   }
 }
@@ -62,7 +57,7 @@ class AnonymousMark extends StatelessWidget {
         height: size,
         decoration: BoxDecoration(shape: BoxShape.circle, color: t.glassFill),
         alignment: Alignment.center,
-        child: Text('?', style: ValorText.label.copyWith(color: t.onMedia, height: 1)),
+        child: Text('?', style: (size < 24 ? ValorText.caption.copyWith(fontWeight: FontWeight.w600) : ValorText.label).copyWith(color: t.onMedia, height: 1)),
       ),
     );
   }
@@ -92,8 +87,10 @@ class _DashedCircle extends CustomPainter {
 
 /// A still clip tile (thumbnail + scrim + play) used in cards. Not playable in place.
 class ClipTile extends StatelessWidget {
-  const ClipTile({super.key, required this.clip, required this.radius, this.label, this.playSize = 44});
+  const ClipTile({super.key, required this.clip, required this.radius, this.label, this.playSize = 44, this.scrim});
 
+  /// Overrides the default media scrim (e.g. Arena's featured split).
+  final Gradient? scrim;
   final BattleClip clip;
   final BorderRadius radius;
   final String? label;
@@ -108,10 +105,14 @@ class ClipTile extends StatelessWidget {
         fit: StackFit.expand,
         children: [
           NetImage(clip.thumbnailUrl),
-          const DecoratedBox(decoration: BoxDecoration(gradient: mediaScrim)),
+          DecoratedBox(decoration: BoxDecoration(gradient: scrim ?? mediaScrim)),
           if (playSize > 0) Center(child: PlayBadge(size: playSize)),
           if (label != null)
-            Positioned(left: 12, bottom: 10, child: Text(label!, style: ValorText.cardTitle.copyWith(color: t.onMedia))),
+            Positioned(
+              left: 12,
+              bottom: 10,
+              child: Text(label!, style: ValorText.cardTitle.copyWith(color: t.onMedia)),
+            ),
         ],
       ),
     );
@@ -139,14 +140,14 @@ class VotePair extends StatelessWidget {
     }
 
     Widget button(String side) => Expanded(
-          child: _VoteButton(
-            side: side,
-            visual: visual(side),
-            loading: loadingSide == side,
-            radius: side == 'A' ? _voteLeftRadius : _voteRightRadius,
-            onTap: onVote == null || loadingSide != null ? null : () => onVote!(side),
-          ),
-        );
+      child: _VoteButton(
+        side: side,
+        visual: visual(side),
+        loading: loadingSide == side,
+        radius: side == 'A' ? _voteLeftRadius : _voteRightRadius,
+        onTap: onVote == null || loadingSide != null ? null : () => onVote!(side),
+      ),
+    );
 
     return Row(children: [button('A'), const SizedBox(width: 10), button('B')]);
   }
@@ -167,33 +168,36 @@ class _VoteButton extends StatelessWidget {
     final chosen = visual == VoteVisual.chosen;
     final disabled = visual == VoteVisual.disabled;
     final label = chosen ? 'Voted · Clip $side' : 'Vote Clip $side';
-    return Semantics(
-      button: true,
-      enabled: visual == VoteVisual.eligible,
-      label: label,
-      excludeSemantics: true,
-      child: Material(
-        type: MaterialType.transparency,
-        child: InkWell(
-          onTap: visual == VoteVisual.eligible ? onTap : null,
-          borderRadius: radius,
-          child: Ink(
-            height: 48,
-            decoration: BoxDecoration(
-              color: disabled ? t.disabledSurface.withValues(alpha: 0.45) : (chosen ? t.successText.withValues(alpha: 0.12) : t.accentTint),
-              borderRadius: radius,
-              border: Border.all(color: disabled ? t.borderSubtle.withValues(alpha: 0.6) : (chosen ? t.successText.withValues(alpha: 0.45) : t.accentStroke)),
-            ),
-            child: Center(
-              child: loading
-                  ? SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: t.textPrimary))
-                  : Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        if (chosen) ...[Icon(Icons.check_circle_rounded, size: 18, color: t.successText), const SizedBox(width: 8)],
-                        Text(label, style: ValorText.label.copyWith(color: disabled ? t.disabledText : t.textPrimary)),
-                      ],
-                    ),
+    return Opacity(
+      opacity: disabled ? 0.38 : 1,
+      child: Semantics(
+        button: true,
+        enabled: visual == VoteVisual.eligible,
+        label: label,
+        excludeSemantics: true,
+        child: Material(
+          type: MaterialType.transparency,
+          child: InkWell(
+            onTap: visual == VoteVisual.eligible ? onTap : null,
+            borderRadius: radius,
+            child: Ink(
+              height: 48,
+              decoration: BoxDecoration(
+                color: chosen ? t.surfaceRaised : t.accentTint,
+                borderRadius: radius,
+                border: Border.all(color: chosen ? const Color(0x664CC49A) : t.accentStroke),
+              ),
+              child: Center(
+                child: loading
+                    ? SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: t.textPrimary))
+                    : Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          if (chosen) ...[const VIcon('tick-circle-bold', size: 20, color: Color(0xFF4CC49A)), const SizedBox(width: 8)],
+                          Text(label, style: ValorText.label.copyWith(color: t.textPrimary)),
+                        ],
+                      ),
+              ),
             ),
           ),
         ),
@@ -219,6 +223,10 @@ class CountdownPill extends StatelessWidget {
         borderRadius: BorderRadius.circular(999),
         border: Border.all(color: t.borderSubtle),
         boxShadow: const [BoxShadow(color: Color(0x73000000), blurRadius: 14, offset: Offset(0, 6))],
+      ),
+      foregroundDecoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(999),
+        gradient: const LinearGradient(begin: Alignment.topCenter, end: Alignment(0, -0.6), colors: [Color(0x24FFFFFF), Color(0x00FFFFFF)]),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -260,7 +268,9 @@ class BattleVsCard extends StatelessWidget {
           right: 24,
           bottom: -12,
           height: 40,
-          child: DecoratedBox(decoration: BoxDecoration(color: t.surfaceAccent.withValues(alpha: 0.75), borderRadius: BorderRadius.circular(28))),
+          child: DecoratedBox(
+            decoration: BoxDecoration(color: t.surfaceAccent.withValues(alpha: 0.75), borderRadius: BorderRadius.circular(28)),
+          ),
         ),
         GestureDetector(
           onTap: onOpen,
@@ -301,9 +311,13 @@ class BattleVsCard extends StatelessWidget {
                       children: [
                         Row(
                           children: [
-                            Expanded(child: ClipTile(clip: battle.clipA, radius: leftClipRadius, label: 'Clip A')),
+                            Expanded(
+                              child: ClipTile(clip: battle.clipA, radius: leftClipRadius, label: 'Clip A'),
+                            ),
                             const SizedBox(width: 10),
-                            Expanded(child: ClipTile(clip: battle.clipB, radius: rightClipRadius, label: 'Clip B')),
+                            Expanded(
+                              child: ClipTile(clip: battle.clipB, radius: rightClipRadius, label: 'Clip B'),
+                            ),
                           ],
                         ),
                         const VsMedallion(),
@@ -313,7 +327,7 @@ class BattleVsCard extends StatelessWidget {
                   const SizedBox(height: 16),
                   Row(
                     children: [
-                      VIcon('eye-slash', size: 16, color: t.textSecondary),
+                      VIcon('eye-slash', size: 16, color: t.textMuted),
                       const SizedBox(width: 6),
                       Expanded(
                         child: Text(
@@ -334,7 +348,11 @@ class BattleVsCard extends StatelessWidget {
           ),
         ),
         // The countdown floats in the carved socket.
-        Positioned(top: 14, right: 12, child: CountdownPill(endsAt: battle.votingEndsAt, onDone: onExpired)),
+        Positioned(
+          top: 14,
+          right: 12,
+          child: CountdownPill(endsAt: battle.votingEndsAt, onDone: onExpired),
+        ),
       ],
     );
   }
@@ -354,8 +372,8 @@ class BattleListTile extends StatelessWidget {
     final note = battle.isParticipant
         ? 'Your battle'
         : battle.myVote != null
-            ? 'You voted · Clip ${battle.myVote}'
-            : 'Anonymous · 2 clips';
+        ? 'You voted · Clip ${battle.myVote}'
+        : 'Anonymous · 2 clips';
     return Material(
       type: MaterialType.transparency,
       child: InkWell(
@@ -364,27 +382,39 @@ class BattleListTile extends StatelessWidget {
         child: Ink(
           decoration: BoxDecoration(
             borderRadius: const BorderRadius.only(topLeft: _l, topRight: _l, bottomRight: _l, bottomLeft: Radius.circular(12)),
-            gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [context.tokens.cardTop, context.tokens.cardBottom]),
-            border: Border.all(color: t.glassStroke),
-            boxShadow: const [BoxShadow(color: Color(0x59000000), blurRadius: 20, offset: Offset(0, 10))],
+            color: t.surface,
+            boxShadow: const [BoxShadow(color: Color(0x73000000), blurRadius: 14, offset: Offset(0, 12))],
           ),
-          padding: const EdgeInsets.all(8),
+          height: 96,
+          padding: const EdgeInsets.fromLTRB(8, 8, 4, 8),
           child: Row(
             children: [
               SizedBox(
-                width: 132,
+                width: 124,
                 height: 84,
                 child: Stack(
                   alignment: Alignment.center,
                   children: [
                     Row(
                       children: [
-                        Expanded(child: ClipTile(clip: battle.clipA, playSize: 0, radius: const BorderRadius.only(topLeft: Radius.circular(22), bottomLeft: Radius.circular(8), topRight: Radius.circular(6), bottomRight: Radius.circular(6)))),
+                        Expanded(
+                          child: ClipTile(
+                            clip: battle.clipA,
+                            playSize: 0,
+                            radius: const BorderRadius.horizontal(left: Radius.circular(20), right: Radius.circular(6)),
+                          ),
+                        ),
                         const SizedBox(width: 4),
-                        Expanded(child: ClipTile(clip: battle.clipB, playSize: 0, radius: const BorderRadius.only(topRight: Radius.circular(12), bottomRight: Radius.circular(12), topLeft: Radius.circular(6), bottomLeft: Radius.circular(6)))),
+                        Expanded(
+                          child: ClipTile(
+                            clip: battle.clipB,
+                            playSize: 0,
+                            radius: const BorderRadius.horizontal(left: Radius.circular(6), right: Radius.circular(20)),
+                          ),
+                        ),
                       ],
                     ),
-                    const VsMedallion(size: 34, border: 2),
+                    VsMedallion(size: 28, border: 2.5, borderColor: t.surface, small: true),
                   ],
                 ),
               ),
@@ -393,18 +423,23 @@ class BattleListTile extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(battle.game.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: ValorText.cardTitle.copyWith(color: t.textPrimary)),
+                    Text(
+                      battle.game.name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: ValorText.cardTitle.copyWith(color: t.textPrimary),
+                    ),
                     const SizedBox(height: 4),
                     Row(
                       children: [
-                        VIcon('timer-bold', size: 14, color: t.accentSecondary),
+                        VIcon('timer', size: 14, color: t.accentSecondary),
                         const SizedBox(width: 6),
                         Countdown(
                           endsAt: battle.votingEndsAt,
                           onDone: onExpired,
                           builder: (_, left) => Text(
                             '${formatClock(left)} left',
-                            style: ValorText.caption.copyWith(color: t.textPrimary, fontFeatures: const [FontFeature.tabularFigures()]),
+                            style: ValorText.caption.copyWith(color: t.textSecondary, fontFeatures: const [FontFeature.tabularFigures()]),
                           ),
                         ),
                       ],
@@ -414,8 +449,11 @@ class BattleListTile extends StatelessWidget {
                   ],
                 ),
               ),
-              Icon(Icons.chevron_right_rounded, color: t.textSecondary),
-              const SizedBox(width: 6),
+              SizedBox(
+                width: 44,
+                height: 44,
+                child: Center(child: VIcon('chevron-right', size: 20, color: t.textMuted)),
+              ),
             ],
           ),
         ),

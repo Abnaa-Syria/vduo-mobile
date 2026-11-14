@@ -1,3 +1,5 @@
+import 'dart:ui';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -9,8 +11,10 @@ import '../../core/theme/valor_tokens.dart';
 import '../../data/models.dart';
 import '../../data/providers.dart';
 import '../../ui/valor_chrome.dart';
+import '../../ui/valor_sheets.dart';
 import '../../ui/valor_widgets.dart';
 import '../auth/auth_controller.dart';
+import '../profile/report_sheet.dart';
 import '../battles/battle_widgets.dart';
 import '../battles/clip_player_screen.dart';
 
@@ -87,7 +91,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       ),
                     ),
                     const SizedBox(height: 31),
-                    const SectionHeader(title: 'Trending clips'),
+                    SectionHeader(title: 'Trending clips', link: 'See all', onLink: () => context.push('/trending')),
                     const SizedBox(height: 3),
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -227,6 +231,10 @@ class _Header extends ConsumerWidget {
                   border: Border.all(color: const Color(0x59DDBB76)),
                   boxShadow: const [BoxShadow(color: Color(0x73000000), blurRadius: 14, offset: Offset(0, 6))],
                 ),
+                foregroundDecoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(999),
+                  gradient: const LinearGradient(begin: Alignment.topCenter, end: Alignment(0, -0.6), colors: [Color(0x24FFFFFF), Color(0x00FFFFFF)]),
+                ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
@@ -253,15 +261,15 @@ class _Header extends ConsumerWidget {
                 ),
                 if (unread > 0)
                   Positioned(
-                    left: 26,
-                    top: 11,
+                    left: 24,
+                    top: 9,
                     child: Container(
-                      width: 8,
-                      height: 8,
+                      width: 12,
+                      height: 12,
                       decoration: BoxDecoration(
-                        color: const Color(0xFFFF7A59),
+                        color: const Color(0xFFFC886F),
                         shape: BoxShape.circle,
-                        border: Border.all(color: t.bg, width: 1.5),
+                        border: Border.all(color: t.bg, width: 2),
                       ),
                     ),
                   ),
@@ -344,6 +352,34 @@ class _ClipCardState extends ConsumerState<ClipCard> {
   void didUpdateWidget(ClipCard old) {
     super.didUpdateWidget(old);
     if (old.clip.id != widget.clip.id || old.clip.likesCount != widget.clip.likesCount) _clip = widget.clip;
+  }
+
+  Future<void> _more(BuildContext context) async {
+    final t = context.tokens;
+    final clip = _clip;
+    Widget row(BuildContext sheet, String icon, String label, String value) => ListTile(
+          contentPadding: const EdgeInsets.symmetric(horizontal: 4),
+          leading: VIcon(icon, color: t.textPrimary),
+          title: Text(label, style: ValorText.label.copyWith(color: t.textPrimary)),
+          onTap: () => Navigator.of(sheet).pop(value),
+        );
+    final action = await showValorSheet<String>(
+      context,
+      builder: (sheet) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        row(sheet, 'video-play-bold', 'Open clip', 'clip'),
+        row(sheet, 'user', 'View ${clip.owner.username}', 'player'),
+        row(sheet, 'danger', 'Report clip', 'report'),
+      ]),
+    );
+    if (!context.mounted || action == null) return;
+    switch (action) {
+      case 'clip':
+        context.push('/clips/${clip.id}');
+      case 'player':
+        context.push('/players/${clip.owner.id}');
+      case 'report':
+        await ReportSheet.show(context, targetType: 'CLIP', targetId: clip.id, what: 'this clip');
+    }
   }
 
   Future<void> _toggleLike() async {
@@ -429,6 +465,15 @@ class _ClipCardState extends ConsumerState<ClipCard> {
                           ],
                         ),
                       ),
+                      SizedBox(
+                        width: 44,
+                        height: 44,
+                        child: IconButton(
+                          tooltip: 'More',
+                          onPressed: () => _more(context),
+                          icon: VIcon('more', color: t.textMuted),
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -437,7 +482,7 @@ class _ClipCardState extends ConsumerState<ClipCard> {
                   onTap: () => context.push('/clips/${clip.id}'),
                   child: Text(clip.title, style: ValorText.cardTitle.copyWith(color: t.textPrimary)),
                 ),
-                const SizedBox(height: 6),
+                const SizedBox(height: 12),
                 Row(
                   children: [
                     Semantics(
@@ -448,10 +493,10 @@ class _ClipCardState extends ConsumerState<ClipCard> {
                         onTap: _toggleLike,
                         borderRadius: BorderRadius.circular(12),
                         child: SizedBox(
-                          height: 44,
+                          height: 20,
                           child: Row(
                             children: [
-                              clip.likedByMe ? const Icon(Icons.favorite_rounded, size: 20, color: Color(0xFFF07A93)) : VIcon('heart', size: 20, color: t.textSecondary),
+                              clip.likedByMe ? VIcon('heart-bold', size: 20, color: t.textPrimary) : VIcon('heart', size: 20, color: t.textSecondary),
                               const SizedBox(width: 6),
                               Text(formatCount(clip.likesCount), style: ValorText.secondary.copyWith(color: t.textSecondary)),
                               const SizedBox(width: 16),
@@ -464,7 +509,7 @@ class _ClipCardState extends ConsumerState<ClipCard> {
                       onTap: () => context.push('/clips/${clip.id}?comments=1'),
                       borderRadius: BorderRadius.circular(12),
                       child: SizedBox(
-                        height: 44,
+                        height: 20,
                         child: Row(
                           children: [
                             VIcon('message', size: 20, color: t.textSecondary),
@@ -492,9 +537,15 @@ class _Tag extends StatelessWidget {
   final String text;
 
   @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-    decoration: BoxDecoration(color: const Color(0x99090811), borderRadius: BorderRadius.circular(8)),
-    child: Text(text, style: ValorText.caption.copyWith(color: context.tokens.onMedia)),
+  Widget build(BuildContext context) => ClipRRect(
+    borderRadius: BorderRadius.circular(8),
+    child: BackdropFilter(
+      filter: ImageFilter.blur(sigmaX: 2, sigmaY: 2),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+        color: const Color(0x99090811),
+        child: Text(text, style: ValorText.caption.copyWith(color: context.tokens.onMedia)),
+      ),
+    ),
   );
 }
