@@ -43,7 +43,8 @@ final activeBattlesProvider = FutureProvider.family<List<Battle>, String?>((ref,
   return _items(data, Battle.fromJson);
 });
 
-final battleProvider = FutureProvider.family<Battle, String>((ref, id) async {
+/// Detail screens load fresh data every time they open (the server changes them: votes, rematches, matches).
+final battleProvider = FutureProvider.autoDispose.family<Battle, String>((ref, id) async {
   return Battle.fromJson(await ref.watch(apiClientProvider).get<Json>('/v1/battles/$id'));
 });
 
@@ -65,7 +66,7 @@ final myEntriesProvider = FutureProvider<List<BattleEntry>>((ref) async {
   return [for (final e in data) BattleEntry.fromJson((e as Map).cast())];
 });
 
-final entryProvider = FutureProvider.family<BattleEntry, String>((ref, id) async {
+final entryProvider = FutureProvider.autoDispose.family<BattleEntry, String>((ref, id) async {
   return BattleEntry.fromJson(await ref.watch(apiClientProvider).get<Json>('/v1/battles/entries/$id'));
 });
 
@@ -86,7 +87,7 @@ final rematchesProvider = FutureProvider<List<Rematch>>((ref) async {
   return [for (final r in data) Rematch.fromJson((r as Map).cast())];
 });
 
-final rematchProvider = FutureProvider.family<Rematch, String>((ref, id) async {
+final rematchProvider = FutureProvider.autoDispose.family<Rematch, String>((ref, id) async {
   return Rematch.fromJson(await ref.watch(apiClientProvider).get<Json>('/v1/rematches/$id'));
 });
 

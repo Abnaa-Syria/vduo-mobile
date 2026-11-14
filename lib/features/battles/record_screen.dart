@@ -78,7 +78,10 @@ class _RecordBody extends ConsumerWidget {
     String nameOrYou(BattleClip c) => c.player?.username ?? 'Player';
     final winner = r.winnerSide;
     String outcome(String side) => winner == null ? 'Draw' : (winner == side ? 'Winner' : 'Loss');
-    final resultLine = winner == null
+    final noVotes = r.totalVotes == 0;
+    final resultLine = noVotes
+        ? 'Draw · nobody voted'
+        : winner == null
         ? 'Draw · ${r.percentA}% – ${r.percentB}%'
         : '${nameOrYou(winner == 'A' ? a : bClip)} won · ${winner == 'A' ? r.percentA : r.percentB}% – ${winner == 'A' ? r.percentB : r.percentA}%';
 
@@ -111,9 +114,9 @@ class _RecordBody extends ConsumerWidget {
                           children: [
                             Row(
                               children: [
-                                Expanded(child: _RecordClip(clip: a, percent: r.percentA, result: winner == null ? 'DRAW' : (winner == 'A' ? 'WON' : 'LOST'))),
+                                Expanded(child: _RecordClip(clip: a, percent: noVotes ? null : r.percentA, result: winner == null ? 'DRAW' : (winner == 'A' ? 'WON' : 'LOST'))),
                                 const SizedBox(width: 12),
-                                Expanded(child: _RecordClip(clip: bClip, percent: r.percentB, result: winner == null ? 'DRAW' : (winner == 'B' ? 'WON' : 'LOST'))),
+                                Expanded(child: _RecordClip(clip: bClip, percent: noVotes ? null : r.percentB, result: winner == null ? 'DRAW' : (winner == 'B' ? 'WON' : 'LOST'))),
                               ],
                             ),
                             Container(
@@ -146,7 +149,7 @@ class _RecordBody extends ConsumerWidget {
                   child: Row(mainAxisSize: MainAxisSize.min, children: [
                     Icon(Icons.emoji_events_rounded, size: 16, color: t.accentSecondary),
                     const SizedBox(width: 8),
-                    Text('${r.percentA} – ${r.percentB}', style: ValorText.label.copyWith(color: t.textPrimary)),
+                    Text(noVotes ? 'No votes' : '${r.percentA} – ${r.percentB}', style: ValorText.label.copyWith(color: t.textPrimary)),
                   ]),
                 ),
               ),
@@ -155,9 +158,9 @@ class _RecordBody extends ConsumerWidget {
           const SizedBox(height: 20),
           Row(
             children: [
-              Expanded(child: Text('${nameOrYou(a)} · ${r.percentA}%', style: ValorText.label.copyWith(color: t.textPrimary))),
+              Expanded(child: Text(noVotes ? nameOrYou(a) : '${nameOrYou(a)} · ${r.percentA}%', maxLines: 1, overflow: TextOverflow.ellipsis, style: ValorText.label.copyWith(color: t.textPrimary))),
               Text('FINAL VOTE', style: ValorText.overline.copyWith(color: t.textMuted)),
-              Expanded(child: Text('${r.percentB}% · ${nameOrYou(bClip)}', textAlign: TextAlign.right, style: ValorText.label.copyWith(color: t.textPrimary))),
+              Expanded(child: Text(noVotes ? nameOrYou(bClip) : '${r.percentB}% · ${nameOrYou(bClip)}', maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.right, style: ValorText.label.copyWith(color: t.textPrimary))),
             ],
           ),
           const SizedBox(height: 8),
@@ -189,7 +192,7 @@ class _RecordClip extends StatelessWidget {
   const _RecordClip({required this.clip, required this.percent, required this.result});
 
   final BattleClip clip;
-  final int percent;
+  final int? percent;
   final String result;
 
   @override
@@ -210,7 +213,7 @@ class _RecordClip extends StatelessWidget {
               const Center(child: PlayBadge(size: 40)),
               Positioned(left: 10, top: 10, child: ResultBadge(result: result)),
               if (clip.isMine) Positioned(right: 10, top: 10, child: Text('You', style: ValorText.label.copyWith(color: t.onMedia))),
-              Positioned(left: 12, bottom: 8, child: Text('$percent%', style: ValorText.screenTitle.copyWith(color: t.onMedia, fontSize: 30))),
+              if (percent != null) Positioned(left: 12, bottom: 8, child: Text('$percent%', style: ValorText.screenTitle.copyWith(color: t.onMedia, fontSize: 30))),
             ],
           ),
         ),
@@ -408,7 +411,12 @@ class _RematchSheetState extends ConsumerState<RematchSheet> {
     final me = b.mySide == 'A' ? b.clipA : b.clipB;
     final them = b.mySide == 'A' ? b.clipB : b.clipA;
     final myPct = b.mySide == 'A' ? r.percentA : r.percentB;
-    final theirPct = 100 - myPct;
+    final theirPct = b.mySide == 'A' ? r.percentB : r.percentA;
+    final noVotes = r.totalVotes == 0;
+    String line(int pct, bool mine) {
+      final outcome = r.winnerSide == null ? 'Draw' : ((r.winnerSide == b.mySide) == mine ? 'Win' : 'Loss');
+      return noVotes ? 'No votes · $outcome' : '$pct% · $outcome';
+    }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -424,14 +432,14 @@ class _RematchSheetState extends ConsumerState<RematchSheet> {
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text(them.player?.username ?? 'Opponent', maxLines: 1, overflow: TextOverflow.ellipsis, style: ValorText.label.copyWith(color: t.textPrimary)),
-                  Text('$theirPct% · ${r.winnerSide == null ? 'Draw' : 'Win'}', style: ValorText.caption.copyWith(color: t.textSecondary)),
+                  Text(line(theirPct, false), style: ValorText.caption.copyWith(color: t.textSecondary)),
                 ]),
               ),
               Column(children: [Text('VS', style: ValorText.label.copyWith(color: t.textPrimary)), Text(b.game.name, style: ValorText.caption.copyWith(color: t.textMuted))]),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
                   Text('You', style: ValorText.label.copyWith(color: t.textPrimary)),
-                  Text('$myPct% · ${r.winnerSide == null ? 'Draw' : 'Loss'}', style: ValorText.caption.copyWith(color: t.textSecondary)),
+                  Text(line(myPct, true), style: ValorText.caption.copyWith(color: t.textSecondary)),
                 ]),
               ),
               const SizedBox(width: 8),
@@ -475,7 +483,14 @@ class ClipPicker extends ConsumerWidget {
           return Container(
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(color: const Color(0x73090811), borderRadius: BorderRadius.circular(18), border: Border.all(color: t.glassStroke)),
-            child: Text('You have no other clips from this game yet. Publish one as a post from Upload, then come back.', style: ValorText.secondary.copyWith(color: t.textSecondary)),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text('You have no other clips from this game yet. Publish one as a post first — it only takes a minute.', style: ValorText.secondary.copyWith(color: t.textSecondary)),
+                const SizedBox(height: 12),
+                ValorButton(label: 'Upload a clip', variant: ValorButtonVariant.secondary, onPressed: () => GoRouter.of(context).push('/upload')),
+              ],
+            ),
           );
         }
         return SizedBox(

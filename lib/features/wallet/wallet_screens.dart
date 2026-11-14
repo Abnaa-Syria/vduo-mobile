@@ -369,7 +369,7 @@ class _LedgerRow extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
               Text('${plus ? '+' : '−'}${e.amount.abs()}', style: ValorText.cardTitle.copyWith(color: plus ? t.successText : t.textPrimary)),
-              Text(e.source == 'FREE' ? 'Free' : (plus ? 'To purchased' : 'Purchased'), style: ValorText.caption.copyWith(color: t.textMuted)),
+              Text(e.source == 'FREE' ? 'Free' : 'Purchased', style: ValorText.caption.copyWith(color: t.textMuted)),
             ],
           ),
         ],
@@ -442,6 +442,7 @@ class _StoreScreenState extends ConsumerState<StoreScreen> {
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 16),
                       child: GridView.count(
+                        padding: EdgeInsets.zero,
                         crossAxisCount: 2,
                         shrinkWrap: true,
                         physics: const NeverScrollableScrollPhysics(),
@@ -733,7 +734,17 @@ class PurchaseSuccessScreen extends ConsumerWidget {
           ),
           ActionBar(children: [
             ValorButton(label: voting ? 'Back to battles' : 'Done', onPressed: () => context.pop()),
-            ValorButton(label: 'View wallet', variant: ValorButtonVariant.ghost, onPressed: () => context.pushReplacement('/wallet')),
+            ValorButton(
+              label: 'View wallet',
+              variant: ValorButtonVariant.ghost,
+              onPressed: () {
+                // Close this screen and the store; open the wallet only if we didn't come from it.
+                final router = GoRouter.of(context);
+                router.pop();
+                if (router.state.matchedLocation == '/store') router.pop();
+                if (router.state.matchedLocation != '/wallet') router.push('/wallet');
+              },
+            ),
           ]),
         ],
       ),

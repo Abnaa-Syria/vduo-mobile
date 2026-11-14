@@ -193,6 +193,7 @@ class HistoryTile extends StatelessWidget {
                   alignment: Alignment.center,
                   children: [
                     Row(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         Expanded(
                           child: Container(
@@ -235,7 +236,7 @@ class HistoryTile extends StatelessWidget {
                     const SizedBox(height: 4),
                     Text(item.game.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: ValorText.cardTitle.copyWith(color: t.textPrimary)),
                     Text(
-                      'vs ${item.opponent?.username ?? 'Player'} · ${item.myPercent}% of votes',
+                      'vs ${item.opponent?.username ?? 'Player'} · ${item.totalVotes == 0 ? 'no votes' : '${item.myPercent}% of votes'}',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: ValorText.caption.copyWith(color: won ? t.textSecondary : (draw ? t.textSecondary : t.textMuted)),

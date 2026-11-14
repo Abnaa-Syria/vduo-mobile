@@ -213,9 +213,9 @@ class _ProfilePlaceholder extends ConsumerWidget {
               children: [
                 _Stat(label: 'Popularity', value: formatCount(user?.popularity ?? 0)),
                 const SizedBox(width: 10),
-                _Stat(label: 'Voting Credits', value: wallet == null ? '—' : '${wallet.voting.total}'),
+                _Stat(label: 'Votes', value: wallet == null ? '—' : '${wallet.voting.total}'),
                 const SizedBox(width: 10),
-                _Stat(label: 'Challenge Credits', value: wallet == null ? '—' : '${wallet.challenge.total}'),
+                _Stat(label: 'Challenges', value: wallet == null ? '—' : '${wallet.challenge.total}'),
               ],
             ),
             for (final e in waiting) ...[

@@ -241,9 +241,18 @@ class SelectField extends StatelessWidget {
             ),
           ),
         ),
-        if (hasError || helper != null) ...[
+        if (hasError) ...[
           const SizedBox(height: 8),
-          Text(error ?? helper!, style: ValorText.caption.copyWith(color: hasError ? ValorTokens.error : t.textMuted)),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Padding(padding: EdgeInsets.only(top: 1, right: 6), child: Icon(Icons.warning_amber_rounded, size: 15, color: ValorTokens.error)),
+              Expanded(child: Text(error!, style: ValorText.caption.copyWith(color: ValorTokens.error))),
+            ],
+          ),
+        ] else if (helper != null) ...[
+          const SizedBox(height: 8),
+          Text(helper!, style: ValorText.caption.copyWith(color: t.textMuted)),
         ],
       ],
     );
