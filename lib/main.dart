@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'app/router.dart';
 import 'core/theme/app_theme.dart';
-import 'core/theme/valor_tokens.dart';
+import 'core/theme/theme_controller.dart';
 import 'data/providers.dart';
 import 'features/auth/auth_controller.dart';
 
@@ -39,12 +39,33 @@ class ValorApp extends ConsumerWidget {
       for (final p in [myClipsProvider, myEntriesProvider, historyProvider, rematchesProvider, transactionsProvider, storeProvider, notificationsProvider, entryProvider, rematchProvider]) {
         ref.invalidate(p);
       }
-      if (next.status != AuthStatus.signedIn) ref.invalidate(shellTabProvider);
+      if (next.status != AuthStatus.signedIn) {
+        ref.invalidate(shellTabProvider);
+        if (next.status == AuthStatus.signedOut) ref.read(appThemeProvider.notifier).reset();
+      }
+      ref.invalidate(myProfileProvider);
     });
+    // The player's applied theme comes with their profile.
+    ref.listen(myProfileProvider, (_, next) {
+      final p = next.value;
+      if (p != null) ref.read(appThemeProvider.notifier).apply(p.theme);
+    });
+    final tokens = ref.watch(appThemeProvider);
+    final dark = tokens.brightness == Brightness.dark;
     return MaterialApp.router(
       title: 'VALOR',
       debugShowCheckedModeBanner: false,
-      theme: buildValorTheme(ValorTokens.night),
+      theme: buildValorTheme(tokens),
+      builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
+        value: SystemUiOverlayStyle(
+          statusBarColor: Colors.transparent,
+          statusBarIconBrightness: dark ? Brightness.light : Brightness.dark,
+          statusBarBrightness: dark ? Brightness.dark : Brightness.light,
+          systemNavigationBarColor: Colors.transparent,
+          systemNavigationBarIconBrightness: dark ? Brightness.light : Brightness.dark,
+        ),
+        child: child!,
+      ),
       routerConfig: ref.watch(routerProvider),
     );
   }

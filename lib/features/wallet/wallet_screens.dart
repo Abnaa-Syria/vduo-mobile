@@ -41,8 +41,8 @@ class _Ambient extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Stack(children: [
-        Positioned(left: -60, top: -100, width: 520, height: 380, child: SvgPicture.asset('assets/images/ambient-top-left.svg', fit: BoxFit.fill)),
-        Positioned(right: -120, top: -20, width: 360, height: 320, child: SvgPicture.asset('assets/images/ambient-top-right.svg', fit: BoxFit.fill)),
+        Positioned(left: -60, top: -100, width: 520, height: 380, child: SvgPicture.asset('assets/images/ambient-top-left.svg', fit: BoxFit.fill, colorFilter: context.tokens.ambientFilter('ambient-top-left'))),
+        Positioned(right: -120, top: -20, width: 360, height: 320, child: SvgPicture.asset('assets/images/ambient-top-right.svg', fit: BoxFit.fill, colorFilter: context.tokens.ambientFilter('ambient-top-right'))),
       ]);
 }
 
@@ -141,7 +141,7 @@ class _CreditCard extends StatelessWidget {
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: voting ? const [Color(0xFF341A5C), Color(0xFF1B1433), Color(0xFF110F1A)] : const [Color(0xFF4A1A4A), Color(0xFF231433), Color(0xFF110F1A)],
+          colors: voting ? [t.signature1, t.signature2, t.cardBottom] : [t.cardMagentaTop, t.signature2, t.cardBottom],
         ),
         border: Border.all(color: glow.withValues(alpha: 0.4)),
         boxShadow: [BoxShadow(color: glow.withValues(alpha: 0.22), blurRadius: 30, offset: const Offset(0, 14))],
@@ -491,7 +491,7 @@ class _PackCard extends StatelessWidget {
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(28),
-            gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: voting ? const [Color(0xFF2E1A50), Color(0xFF14111F)] : const [Color(0xFF3E1A44), Color(0xFF14111F)]),
+            gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: voting ? [t.cardAccentTop, t.surface] : [t.cardMagentaTop, t.surface]),
             border: Border.all(color: t.glassStroke),
           ),
           child: Column(

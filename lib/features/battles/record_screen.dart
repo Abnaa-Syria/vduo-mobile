@@ -35,8 +35,8 @@ class RecordScreen extends ConsumerWidget {
           Expanded(
             child: Stack(
               children: [
-                Positioned(left: -160, top: 140, width: 460, height: 420, child: SvgPicture.asset('assets/images/ambient-top-left.svg', fit: BoxFit.fill)),
-                Positioned(right: -140, top: 300, width: 360, height: 360, child: SvgPicture.asset('assets/images/ambient-magenta.svg', fit: BoxFit.fill)),
+                Positioned(left: -160, top: 140, width: 460, height: 420, child: SvgPicture.asset('assets/images/ambient-top-left.svg', fit: BoxFit.fill, colorFilter: context.tokens.ambientFilter('ambient-top-left'))),
+                Positioned(right: -140, top: 300, width: 360, height: 360, child: SvgPicture.asset('assets/images/ambient-magenta.svg', fit: BoxFit.fill, colorFilter: context.tokens.ambientFilter('ambient-magenta'))),
                 Positioned.fill(
                   child: b == null
                       ? (async.hasError ? Center(child: PageError(error: async.error!, onRetry: () => ref.invalidate(battleProvider(battleId)))) : const PageLoading())

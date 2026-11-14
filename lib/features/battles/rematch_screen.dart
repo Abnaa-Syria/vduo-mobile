@@ -85,7 +85,7 @@ class _RematchScreenState extends ConsumerState<RematchScreen> {
           Expanded(
             child: Stack(
               children: [
-                Positioned(left: -120, top: 120, width: 480, height: 440, child: SvgPicture.asset('assets/images/ambient-top-left.svg', fit: BoxFit.fill)),
+                Positioned(left: -120, top: 120, width: 480, height: 440, child: SvgPicture.asset('assets/images/ambient-top-left.svg', fit: BoxFit.fill, colorFilter: context.tokens.ambientFilter('ambient-top-left'))),
                 Positioned.fill(
                   child: r == null
                       ? (async.hasError ? Center(child: PageError(error: async.error!, onRetry: _refresh)) : const PageLoading())

@@ -27,6 +27,7 @@ class Profile {
     required this.popularity,
     required this.createdAt,
     this.frame,
+    this.theme,
     required this.games,
     required this.battles,
     this.giftsReceived,
@@ -45,6 +46,9 @@ class Profile {
   final int popularity;
   final DateTime createdAt;
   final Map<String, dynamic>? frame;
+
+  /// Only on my own profile: the applied app theme ({id, slug, name, metadata}).
+  final Map<String, dynamic>? theme;
   final List<Game> games;
   final BattleStats battles;
 
@@ -65,6 +69,7 @@ class Profile {
         popularity: (j['popularity'] as num?)?.toInt() ?? 0,
         createdAt: _date(j['createdAt']),
         frame: (j['activeFrame'] as Map?)?.cast<String, dynamic>(),
+        theme: (j['activeTheme'] as Map?)?.cast<String, dynamic>(),
         games: [for (final g in (j['games'] as List? ?? const [])) Game.fromJson((g as Map).cast())],
         battles: BattleStats.fromJson((j['battles'] as Map?)?.cast()),
         giftsReceived: (j['giftsReceived'] as num?)?.toInt(),

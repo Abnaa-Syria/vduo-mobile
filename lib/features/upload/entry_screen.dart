@@ -103,7 +103,7 @@ class _EntryScreenState extends ConsumerState<EntryScreen> {
           Expanded(
             child: Stack(
               children: [
-                Positioned(left: -120, top: 200, width: 470, height: 460, child: SvgPicture.asset('assets/images/ambient-top-left.svg', fit: BoxFit.fill)),
+                Positioned(left: -120, top: 200, width: 470, height: 460, child: SvgPicture.asset('assets/images/ambient-top-left.svg', fit: BoxFit.fill, colorFilter: context.tokens.ambientFilter('ambient-top-left'))),
                 Positioned.fill(
                   child: entry == null
                       ? (async.hasError ? Center(child: PageError(error: async.error!, onRetry: () => ref.invalidate(entryProvider(widget.entryId)))) : const PageLoading())

@@ -358,11 +358,11 @@ class _SignaturePainter extends CustomPainter {
     canvas.drawPath(
       path,
       Paint()
-        ..shader = const LinearGradient(
-          begin: Alignment(-0.9, -1),
-          end: Alignment(0.7, 1),
-          colors: [Color(0xFF341A5C), Color(0xFF1B1433), Color(0xFF0E0B19)],
-          stops: [0, 0.55, 1],
+        ..shader = LinearGradient(
+          begin: const Alignment(-0.9, -1),
+          end: const Alignment(0.7, 1),
+          colors: [t.signature1, t.signature2, t.signature3],
+          stops: const [0, 0.55, 1],
         ).createShader(rect),
     );
 
@@ -375,7 +375,7 @@ class _SignaturePainter extends CustomPainter {
         ..shader = LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [t.accentSecondary.withValues(alpha: 0.30), t.accentSecondary.withValues(alpha: 0), const Color(0x003548A2), const Color(0x593548A2)],
+          colors: [t.accentSecondary.withValues(alpha: 0.30), t.accentSecondary.withValues(alpha: 0), t.ctaEnd.withValues(alpha: 0), t.ctaEnd.withValues(alpha: 0.35)],
           stops: const [0, 0.22, 0.72, 1],
         ).createShader(rect),
     );

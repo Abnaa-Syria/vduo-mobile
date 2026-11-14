@@ -88,8 +88,8 @@ class _ArenaScreenState extends ConsumerState<ArenaScreen> {
         padding: EdgeInsets.only(bottom: padding.bottom + 110),
         child: Stack(
           children: [
-            Positioned(left: -80, top: -120, width: 520, height: 420, child: SvgPicture.asset('assets/images/ambient-top-left.svg', fit: BoxFit.fill)),
-            Positioned(right: -160, top: -40, width: 420, height: 360, child: SvgPicture.asset('assets/images/ambient-magenta.svg', fit: BoxFit.fill)),
+            Positioned(left: -80, top: -120, width: 520, height: 420, child: SvgPicture.asset('assets/images/ambient-top-left.svg', fit: BoxFit.fill, colorFilter: context.tokens.ambientFilter('ambient-top-left'))),
+            Positioned(right: -160, top: -40, width: 420, height: 360, child: SvgPicture.asset('assets/images/ambient-magenta.svg', fit: BoxFit.fill, colorFilter: context.tokens.ambientFilter('ambient-magenta'))),
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [

@@ -27,6 +27,12 @@ class SessionStorage {
     await _storage.delete(key: _refresh);
   }
 
+  static const _theme = 'app_theme';
+
+  /// The applied app theme (JSON), so the next launch opens in it right away.
+  Future<String?> theme() => _storage.read(key: _theme);
+  Future<void> saveTheme(String? json) => json == null ? _storage.delete(key: _theme) : _storage.write(key: _theme, value: json);
+
   Future<bool> onboardingSeen() async => (await _storage.read(key: _onboardingSeen)) == '1';
   Future<void> markOnboardingSeen() => _storage.write(key: _onboardingSeen, value: '1');
 }

@@ -50,7 +50,7 @@ class WelcomeScreen extends StatelessWidget {
               bottom: 64 * s,
               width: 520 * s,
               height: 360 * s,
-              child: SvgPicture.asset('assets/images/ambient-bottom.svg', fit: BoxFit.fill),
+              child: SvgPicture.asset('assets/images/ambient-bottom.svg', fit: BoxFit.fill, colorFilter: context.tokens.ambientFilter('ambient-bottom')),
             ),
             Positioned(
               left: 16,

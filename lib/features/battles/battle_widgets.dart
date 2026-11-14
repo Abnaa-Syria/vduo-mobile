@@ -364,7 +364,7 @@ class BattleListTile extends StatelessWidget {
         child: Ink(
           decoration: BoxDecoration(
             borderRadius: const BorderRadius.only(topLeft: _l, topRight: _l, bottomRight: _l, bottomLeft: Radius.circular(12)),
-            gradient: const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF1E1830), Color(0xFF110F1A)]),
+            gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [context.tokens.cardTop, context.tokens.cardBottom]),
             border: Border.all(color: t.glassStroke),
             boxShadow: const [BoxShadow(color: Color(0x59000000), blurRadius: 20, offset: Offset(0, 10))],
           ),

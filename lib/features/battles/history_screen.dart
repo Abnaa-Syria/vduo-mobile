@@ -52,8 +52,8 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
             SliverToBoxAdapter(
               child: Stack(
                 children: [
-                  Positioned(left: -60, top: -80, width: 520, height: 380, child: SvgPicture.asset('assets/images/ambient-top-left.svg', fit: BoxFit.fill)),
-                  Positioned(right: -120, top: -20, width: 360, height: 320, child: SvgPicture.asset('assets/images/ambient-magenta.svg', fit: BoxFit.fill)),
+                  Positioned(left: -60, top: -80, width: 520, height: 380, child: SvgPicture.asset('assets/images/ambient-top-left.svg', fit: BoxFit.fill, colorFilter: context.tokens.ambientFilter('ambient-top-left'))),
+                  Positioned(right: -120, top: -20, width: 360, height: 320, child: SvgPicture.asset('assets/images/ambient-magenta.svg', fit: BoxFit.fill, colorFilter: context.tokens.ambientFilter('ambient-magenta'))),
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -181,7 +181,7 @@ class HistoryTile extends StatelessWidget {
           padding: const EdgeInsets.all(8),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(24),
-            gradient: const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF1E1830), Color(0xFF110F1A)]),
+            gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [context.tokens.cardTop, context.tokens.cardBottom]),
             border: Border.all(color: t.glassStroke),
           ),
           child: Row(

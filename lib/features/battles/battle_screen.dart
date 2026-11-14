@@ -99,8 +99,8 @@ class _BattleScreenState extends ConsumerState<BattleScreen> {
       backgroundColor: t.bg,
       body: Stack(
         children: [
-          Positioned(left: -140, top: 120, width: 470, height: 460, child: SvgPicture.asset('assets/images/ambient-top-left.svg', fit: BoxFit.fill)),
-          Positioned(right: -140, top: 360, width: 380, height: 420, child: SvgPicture.asset('assets/images/ambient-magenta.svg', fit: BoxFit.fill)),
+          Positioned(left: -140, top: 120, width: 470, height: 460, child: SvgPicture.asset('assets/images/ambient-top-left.svg', fit: BoxFit.fill, colorFilter: context.tokens.ambientFilter('ambient-top-left'))),
+          Positioned(right: -140, top: 360, width: 380, height: 420, child: SvgPicture.asset('assets/images/ambient-magenta.svg', fit: BoxFit.fill, colorFilter: context.tokens.ambientFilter('ambient-magenta'))),
           Positioned.fill(
             child: battle == null
                 ? (async.hasError ? _LoadError(error: async.error!, onRetry: _reload) : Center(child: CircularProgressIndicator(color: t.accentSecondary, strokeWidth: 2.5)))
@@ -310,6 +310,26 @@ class _ActiveBody extends StatelessWidget {
                   if (battle.myVote == null && !battle.isParticipant && open) ...[
                     const SizedBox(height: 8),
                     const _Rule(icon: Icons.info_outline_rounded, text: 'Judge the play, not the player. One final vote per battle.'),
+                  ],
+                  if (!battle.isParticipant && open) ...[
+                    const SizedBox(height: 14),
+                    Row(children: [
+                      for (final side in const ['A', 'B']) ...[
+                        if (side == 'B') const SizedBox(width: 10),
+                        Expanded(
+                          child: OutlinedButton.icon(
+                            onPressed: () => context.push('/gifts?battle=${battle.id}&side=$side'),
+                            icon: Icon(Icons.card_giftcard_rounded, size: 18, color: t.accentSecondary),
+                            label: Text('Gift clip $side', style: ValorText.label.copyWith(color: t.textPrimary)),
+                            style: OutlinedButton.styleFrom(
+                              minimumSize: const Size.fromHeight(46),
+                              side: BorderSide(color: t.borderSubtle),
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(t.radiusControl)),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ]),
                   ],
                 ],
               ),

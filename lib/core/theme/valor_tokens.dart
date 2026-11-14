@@ -43,6 +43,18 @@ class ValorTokens extends ThemeExtension<ValorTokens> {
     required this.onMediaAccent,
     required this.radiusCard,
     required this.radiusControl,
+    this.cardTop = const Color(0xFF1E1830),
+    this.cardBottom = const Color(0xFF110F1A),
+    this.cardAccentTop = const Color(0xFF251B40),
+    this.cardMagentaTop = const Color(0xFF33182E),
+    this.badgeTop = const Color(0xFF221A38),
+    this.badgeBottom = const Color(0xFF14111E),
+    this.hero1 = const Color(0xFF3A1D63),
+    this.hero2 = const Color(0xFF1D1536),
+    this.hero3 = const Color(0xFF0D0B17),
+    this.signature1 = const Color(0xFF341A5C),
+    this.signature2 = const Color(0xFF1B1433),
+    this.signature3 = const Color(0xFF0E0B19),
   });
 
   final Brightness brightness;
@@ -82,6 +94,20 @@ class ValorTokens extends ThemeExtension<ValorTokens> {
   final Color onMediaAccent;
   final double radiusCard;
   final double radiusControl;
+
+  // Gradient stops for cards, badges, hero and signature surfaces.
+  final Color cardTop;
+  final Color cardBottom;
+  final Color cardAccentTop;
+  final Color cardMagentaTop;
+  final Color badgeTop;
+  final Color badgeBottom;
+  final Color hero1;
+  final Color hero2;
+  final Color hero3;
+  final Color signature1;
+  final Color signature2;
+  final Color signature3;
 
   /// State colors are fixed across themes (VALOR State collection).
   static const error = Color(0xFFF07A93);
@@ -186,7 +212,26 @@ class ValorTokens extends ThemeExtension<ValorTokens> {
       onMediaAccent: c('on-media-accent', d.onMediaAccent),
       radiusCard: n('radius-card', d.radiusCard),
       radiusControl: n('radius-control', d.radiusControl),
+      cardTop: c('card-top', d.cardTop),
+      cardBottom: c('card-bottom', d.cardBottom),
+      cardAccentTop: c('card-accent-top', d.cardAccentTop),
+      cardMagentaTop: c('card-magenta-top', d.cardMagentaTop),
+      badgeTop: c('badge-top', d.badgeTop),
+      badgeBottom: c('badge-bottom', d.badgeBottom),
+      hero1: c('hero-1', d.hero1),
+      hero2: c('hero-2', d.hero2),
+      hero3: c('hero-3', d.hero3),
+      signature1: c('signature-1', d.signature1),
+      signature2: c('signature-2', d.signature2),
+      signature3: c('signature-3', d.signature3),
     );
+  }
+
+  /// The ambient light SVGs are drawn in VALOR Night's violet/magenta; other themes tint them.
+  ColorFilter? ambientFilter(String name) {
+    if (accent == night.accent && accentSecondary == night.accentSecondary) return null;
+    final c = name.contains('magenta') || name.contains('right') ? accentSecondary : accent;
+    return ColorFilter.mode(c, BlendMode.srcIn);
   }
 
   @override

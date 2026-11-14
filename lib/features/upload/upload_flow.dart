@@ -386,7 +386,7 @@ class _UploadFlowScreenState extends ConsumerState<UploadFlowScreen> {
             Expanded(
               child: Stack(
                 children: [
-                  Positioned(left: 60, top: 230, width: 420, height: 380, child: SvgPicture.asset('assets/images/ambient-top-left.svg', fit: BoxFit.fill)),
+                  Positioned(left: 60, top: 230, width: 420, height: 380, child: SvgPicture.asset('assets/images/ambient-top-left.svg', fit: BoxFit.fill, colorFilter: context.tokens.ambientFilter('ambient-top-left'))),
                   Positioned.fill(
                     child: SingleChildScrollView(
                       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
@@ -851,7 +851,7 @@ class _OptionCard extends StatelessWidget {
             gradient: LinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
-              colors: selected ? const [Color(0xFF3A1D63), Color(0xFF1D1536)] : const [Color(0xFF1E1830), Color(0xFF110F1A)],
+              colors: selected ? [context.tokens.hero1, context.tokens.hero2] : [context.tokens.cardTop, context.tokens.cardBottom],
             ),
             border: Border.all(color: selected ? t.accentSecondary : t.glassStroke, width: selected ? 1.5 : 1),
             boxShadow: selected ? [BoxShadow(color: t.accent.withValues(alpha: 0.35), blurRadius: 24, offset: const Offset(0, 10))] : null,

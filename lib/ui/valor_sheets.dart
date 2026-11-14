@@ -35,7 +35,7 @@ class _SheetFrame extends StatelessWidget {
       constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.88),
       decoration: BoxDecoration(
         borderRadius: const BorderRadius.vertical(top: Radius.circular(36)),
-        gradient: const LinearGradient(begin: Alignment(-0.6, -1), end: Alignment(0.6, 1), colors: [Color(0xFF341A5C), Color(0xFF1B1433), Color(0xFF14122C)]),
+        gradient: LinearGradient(begin: const Alignment(-0.6, -1), end: const Alignment(0.6, 1), colors: [context.tokens.signature1, context.tokens.signature2, context.tokens.signature3]),
         border: Border(top: BorderSide(color: t.accentStroke)),
       ),
       padding: EdgeInsets.fromLTRB(16, 10, 16, bottom + 16),

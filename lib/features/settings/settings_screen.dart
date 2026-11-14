@@ -197,6 +197,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             group('Profile', [
               row(Icons.photo_camera_outlined, 'Change profile photo', onTap: _uploading ? null : _changePhoto),
               row(Icons.alternate_email_rounded, 'Username', value: p.username, onTap: () => _editUsername(p)),
+              row(Icons.palette_outlined, 'Customization studio', value: 'Frames, themes and avatars', onTap: () => context.push('/studio')),
+              row(Icons.thumb_up_alt_outlined, 'Popularity & gifts', value: '${formatCount(p.popularity)} popularity', onTap: () => context.push('/popularity')),
             ]),
             group('Invite friends', [
               if (p.referralCode != null)

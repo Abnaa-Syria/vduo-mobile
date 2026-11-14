@@ -16,6 +16,8 @@ import '../features/profile/clip_screen.dart';
 import '../features/profile/gallery_screen.dart';
 import '../features/profile/profile_screen.dart';
 import '../features/settings/settings_screen.dart';
+import '../features/studio/gift_screens.dart';
+import '../features/studio/studio_screens.dart';
 import '../features/upload/entry_screen.dart';
 import '../features/upload/upload_flow.dart';
 import '../features/wallet/wallet_screens.dart';
@@ -75,6 +77,14 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/clips/:id', builder: (_, state) => ClipScreen(clipId: state.pathParameters['id']!, openComments: state.uri.queryParameters['comments'] == '1')),
       GoRoute(path: '/gallery', builder: (_, _) => const GalleryScreen()),
       GoRoute(path: '/settings', builder: (_, _) => const SettingsScreen()),
+      GoRoute(path: '/studio', builder: (_, _) => const StudioScreen()),
+      GoRoute(path: '/studio/frames', builder: (_, _) => const FramesScreen()),
+      GoRoute(path: '/studio/frames/:id', builder: (_, state) => FramePreviewScreen(itemId: state.pathParameters['id']!)),
+      GoRoute(path: '/studio/themes', builder: (_, _) => const ThemesScreen()),
+      GoRoute(path: '/studio/themes/:id', builder: (_, state) => ThemePreviewScreen(itemId: state.pathParameters['id']!)),
+      GoRoute(path: '/popularity', builder: (_, _) => const PopularityScreen()),
+      GoRoute(path: '/gifts', builder: (_, state) => GiftCatalogScreen(target: GiftTarget.fromQuery(state.uri.queryParameters)!)),
+      GoRoute(path: '/gifts/send', builder: (_, state) => SendGiftScreen(gift: state.extra! as GiftItem, target: GiftTarget.fromQuery(state.uri.queryParameters)!)),
       GoRoute(path: '/settings/blocked', builder: (_, _) => const BlockedPlayersScreen()),
     ],
   );

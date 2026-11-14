@@ -179,3 +179,29 @@ final blocksProvider = FutureProvider.autoDispose<List<BlockedPlayer>>((ref) asy
       BlockedPlayer(player: PlayerSummary.fromJson(((b as Map)['player'] as Map).cast()), blockedAt: DateTime.parse(b['blockedAt'] as String).toLocal()),
   ];
 });
+
+// ── Phase 5: customization, gifts, popularity ──
+
+/// Frames, themes or avatars (kind = FRAME | THEME | AVATAR).
+final cosmeticsProvider = FutureProvider.family<List<Cosmetic>, String>((ref, kind) async {
+  final data = await ref.watch(apiClientProvider).get<List<dynamic>>('/v1/cosmetics', query: {'kind': kind});
+  final items = [for (final c in data) Cosmetic.fromJson((c as Map).cast())];
+  // Default first, then free, then premium (stable within each group).
+  int rank(Cosmetic c) => c.isDefault ? 0 : (c.isFree ? 1 : 2);
+  return [for (final r in [0, 1, 2]) ...items.where((c) => rank(c) == r)];
+});
+
+final giftCatalogProvider = FutureProvider<List<GiftTier>>((ref) async {
+  final data = await ref.watch(apiClientProvider).get<List<dynamic>>('/v1/gifts');
+  return [
+    for (final t in data)
+      GiftTier(
+        tier: (t as Map)['tier'] as String,
+        items: [for (final g in (t['items'] as List)) GiftItem.fromJson((g as Map).cast(), tier: t['tier'] as String)],
+      ),
+  ];
+});
+
+final popularityProvider = FutureProvider.autoDispose<Popularity>((ref) async {
+  return Popularity.fromJson(await ref.watch(apiClientProvider).get<Json>('/v1/me/popularity'));
+});

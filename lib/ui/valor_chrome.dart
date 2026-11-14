@@ -187,8 +187,8 @@ class AmbientBackground extends StatelessWidget {
       color: context.tokens.bg,
       child: Stack(
         children: [
-          Positioned(left: -60, top: -140, width: 520, height: 380, child: SvgPicture.asset('assets/images/ambient-top-left.svg', fit: BoxFit.fill)),
-          Positioned(left: 170, top: -60, width: 360, height: 320, child: SvgPicture.asset('assets/images/ambient-top-right.svg', fit: BoxFit.fill)),
+          Positioned(left: -60, top: -140, width: 520, height: 380, child: SvgPicture.asset('assets/images/ambient-top-left.svg', fit: BoxFit.fill, colorFilter: context.tokens.ambientFilter('ambient-top-left'))),
+          Positioned(left: 170, top: -60, width: 360, height: 320, child: SvgPicture.asset('assets/images/ambient-top-right.svg', fit: BoxFit.fill, colorFilter: context.tokens.ambientFilter('ambient-top-right'))),
           Positioned.fill(child: child),
         ],
       ),

@@ -95,7 +95,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
       backgroundColor: t.bg,
       body: Stack(
         children: [
-          Positioned(left: -60, top: -100, width: 520, height: 380, child: SvgPicture.asset('assets/images/ambient-top-left.svg', fit: BoxFit.fill)),
+          Positioned(left: -60, top: -100, width: 520, height: 380, child: SvgPicture.asset('assets/images/ambient-top-left.svg', fit: BoxFit.fill, colorFilter: context.tokens.ambientFilter('ambient-top-left'))),
           RefreshIndicator(
             color: t.accentSecondary,
             backgroundColor: t.surfaceRaised,
