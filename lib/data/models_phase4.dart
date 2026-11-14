@@ -7,13 +7,13 @@ class BattleStats {
   final int total, won, lost, draws, winRate, votesReceived;
 
   factory BattleStats.fromJson(Map<String, dynamic>? j) => BattleStats(
-        total: (j?['total'] as num?)?.toInt() ?? 0,
-        won: (j?['won'] as num?)?.toInt() ?? 0,
-        lost: (j?['lost'] as num?)?.toInt() ?? 0,
-        draws: (j?['draws'] as num?)?.toInt() ?? 0,
-        winRate: (j?['winRate'] as num?)?.toInt() ?? 0,
-        votesReceived: (j?['votesReceived'] as num?)?.toInt() ?? 0,
-      );
+    total: (j?['total'] as num?)?.toInt() ?? 0,
+    won: (j?['won'] as num?)?.toInt() ?? 0,
+    lost: (j?['lost'] as num?)?.toInt() ?? 0,
+    draws: (j?['draws'] as num?)?.toInt() ?? 0,
+    winRate: (j?['winRate'] as num?)?.toInt() ?? 0,
+    votesReceived: (j?['votesReceived'] as num?)?.toInt() ?? 0,
+  );
 }
 
 /// /v1/me (mine = true) or /v1/players/:id.
@@ -67,26 +67,26 @@ class Profile {
   final bool mine;
 
   factory Profile.fromJson(Map<String, dynamic> j, {required bool mine}) => Profile(
-        id: j['id'] as String,
-        username: j['username'] as String,
-        email: j['email'] as String?,
-        avatarUrl: j['avatarUrl'] as String?,
-        bannerUrl: j['bannerUrl'] as String?,
-        popularity: (j['popularity'] as num?)?.toInt() ?? 0,
-        createdAt: _date(j['createdAt']),
-        frame: (j['activeFrame'] as Map?)?.cast<String, dynamic>(),
-        theme: (j['activeTheme'] as Map?)?.cast<String, dynamic>(),
-        games: [for (final g in (j['games'] as List? ?? const [])) Game.fromJson((g as Map).cast())],
-        battles: BattleStats.fromJson((j['battles'] as Map?)?.cast()),
-        giftsReceived: (j['giftsReceived'] as num?)?.toInt(),
-        friendsJoined: (j['friendsJoined'] as num?)?.toInt(),
-        inviteUrl: j['inviteUrl'] as String?,
-        referralCode: j['referralCode'] as String?,
-        hideReferralCount: j['hideReferralCount'] != false,
-        referralPoints: (j['referralPoints'] as num?)?.toInt(),
-        referralPointsEarned: (j['referralPointsEarned'] as num?)?.toInt(),
-        mine: mine,
-      );
+    id: j['id'] as String,
+    username: j['username'] as String,
+    email: j['email'] as String?,
+    avatarUrl: j['avatarUrl'] as String?,
+    bannerUrl: j['bannerUrl'] as String?,
+    popularity: (j['popularity'] as num?)?.toInt() ?? 0,
+    createdAt: _date(j['createdAt']),
+    frame: (j['activeFrame'] as Map?)?.cast<String, dynamic>(),
+    theme: (j['activeTheme'] as Map?)?.cast<String, dynamic>(),
+    games: [for (final g in (j['games'] as List? ?? const [])) Game.fromJson((g as Map).cast())],
+    battles: BattleStats.fromJson((j['battles'] as Map?)?.cast()),
+    giftsReceived: (j['giftsReceived'] as num?)?.toInt(),
+    friendsJoined: (j['friendsJoined'] as num?)?.toInt(),
+    inviteUrl: j['inviteUrl'] as String?,
+    referralCode: j['referralCode'] as String?,
+    hideReferralCount: j['hideReferralCount'] != false,
+    referralPoints: (j['referralPoints'] as num?)?.toInt(),
+    referralPointsEarned: (j['referralPointsEarned'] as num?)?.toInt(),
+    mine: mine,
+  );
 }
 
 class BadgeItem {
@@ -135,18 +135,16 @@ class ClipComment {
   final PlayerSummary user;
   final bool isMine;
 
-  factory ClipComment.fromJson(Map<String, dynamic> j) => ClipComment(
-        id: j['id'] as String,
-        body: j['body'] as String,
-        createdAt: _date(j['createdAt']),
-        user: PlayerSummary.fromJson((j['user'] as Map).cast()),
-        isMine: j['isMine'] == true,
-      );
+  factory ClipComment.fromJson(Map<String, dynamic> j) =>
+      ClipComment(id: j['id'] as String, body: j['body'] as String, createdAt: _date(j['createdAt']), user: PlayerSummary.fromJson((j['user'] as Map).cast()), isMine: j['isMine'] == true);
 }
 
 class LeaderboardRow {
-  const LeaderboardRow({required this.rank, required this.player, this.frame, required this.wins, required this.votes, required this.battles});
+  const LeaderboardRow({required this.rank, required this.player, this.frame, this.mainGame, required this.wins, required this.votes, required this.battles});
   final int rank;
+
+  /// The game the player battled in most during the period (shown under the name).
+  final String? mainGame;
   final PlayerSummary player;
   final Map<String, dynamic>? frame;
   final int wins;
@@ -159,6 +157,7 @@ class LeaderboardRow {
       rank: (j['rank'] as num).toInt(),
       player: PlayerSummary.fromJson(p),
       frame: (p['activeFrame'] as Map?)?.cast<String, dynamic>(),
+      mainGame: (j['mainGame'] as Map?)?['name'] as String?,
       wins: (j['wins'] as num?)?.toInt() ?? 0,
       votes: (j['votes'] as num?)?.toInt() ?? 0,
       battles: (j['battles'] as num?)?.toInt() ?? 0,

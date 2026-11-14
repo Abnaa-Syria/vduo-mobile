@@ -6,28 +6,89 @@ import '../../core/theme/app_theme.dart';
 import '../../core/theme/valor_tokens.dart';
 import '../../data/models.dart';
 import '../../data/providers.dart';
-import '../../ui/framed_avatar.dart';
 import '../../ui/screen_header.dart';
 import '../../ui/valor_sheets.dart';
 import '../../ui/valor_widgets.dart';
 import '../auth/auth_controller.dart';
 
-/// Podium spot styles (Figma 13): #1 gold, #2 violet, #3 magenta.
+/// Podium spot styles (Figma 13, node 153:2605): #1 gold, #2 violet, #3 magenta.
+/// Geometry is the Figma frame's absolute layout inside a 390×352 podium.
 class _Spot {
-  const _Spot(this.top, this.border, this.number, this.height, this.width, this.radius, this.avatar, this.numberSize);
+  const _Spot({
+    required this.top,
+    required this.border,
+    required this.number,
+    required this.plinth,
+    required this.radius,
+    required this.ringTop,
+    required this.ring,
+    required this.ringStroke,
+    required this.ringWidth,
+    required this.ringGlow,
+    required this.ringBlur,
+    required this.light,
+    required this.numberSize,
+  });
   final Color top;
   final Color border;
   final List<Color> number;
-  final double height;
-  final double width;
+  final Rect plinth;
   final BorderRadius radius;
-  final double avatar;
+  final double ringTop;
+  final double ring;
+  final List<Color> ringStroke;
+  final double ringWidth;
+  final Color ringGlow;
+  final double ringBlur;
+  final Color light;
   final double numberSize;
 }
 
-const _first = _Spot(Color(0xFF3A2A66), Color(0xB3E8C27A), [Color(0xFFF6DFA6), Color(0xFFC9973F)], 156, 126, BorderRadius.vertical(top: Radius.circular(28)), 88, 64);
-const _second = _Spot(Color(0xFF2C2350), Color(0xB3B38BFF), [Color(0xFFE4D8FF), Color(0xFF8E6CD8)], 104, 108, BorderRadius.only(topLeft: Radius.circular(28), topRight: Radius.circular(10)), 66, 48);
-const _third = _Spot(Color(0xFF2A1F45), Color(0xB3DD58B2), [Color(0xFFF4C6E4), Color(0xFFB04A92)], 80, 108, BorderRadius.only(topLeft: Radius.circular(10), topRight: Radius.circular(28)), 66, 48);
+const _first = _Spot(
+  top: Color(0xFF3A2A66),
+  border: Color(0xB3E8C27A),
+  number: [Color(0xFFF6DFA6), Color(0xFFC9973F)],
+  plinth: Rect.fromLTWH(132, 196, 126, 156),
+  radius: BorderRadius.vertical(top: Radius.circular(28)),
+  ringTop: 45,
+  ring: 98,
+  ringStroke: [Color(0xFFF6DFA6), Color(0xFFC9973F)],
+  ringWidth: 2,
+  ringGlow: Color(0x59E8C27A),
+  ringBlur: 11,
+  light: Color(0xFFE8C27A),
+  numberSize: 64,
+);
+const _second = _Spot(
+  top: Color(0xFF2C2350),
+  border: Color(0xB3B38BFF),
+  number: [Color(0xFFE4D8FF), Color(0xFF8E6CD8)],
+  plinth: Rect.fromLTWH(16, 248, 108, 104),
+  radius: BorderRadius.only(topLeft: Radius.circular(28), topRight: Radius.circular(10)),
+  ringTop: 123,
+  ring: 76,
+  ringStroke: [Color(0xFFB38BFF), Color(0xFFB38BFF)],
+  ringWidth: 1.5,
+  ringGlow: Color(0x737C3AED),
+  ringBlur: 9,
+  light: Color(0xFFB38BFF),
+  numberSize: 48,
+);
+const _third = _Spot(
+  top: Color(0xFF2A1F45),
+  border: Color(0xB3DD58B2),
+  number: [Color(0xFFF4C6E4), Color(0xFFB04A92)],
+  plinth: Rect.fromLTWH(266, 272, 108, 80),
+  radius: BorderRadius.only(topLeft: Radius.circular(10), topRight: Radius.circular(28)),
+  ringTop: 147,
+  ring: 76,
+  ringStroke: [Color(0xFFDD58B2), Color(0xFFDD58B2)],
+  ringWidth: 1.5,
+  ringGlow: Color(0x59DD58B2),
+  ringBlur: 9,
+  light: Color(0xFFDD58B2),
+  numberSize: 48,
+);
 
 /// Figma 13 — Leaderboard tab: weekly / monthly, podium for the top three, rankings card, my row pinned.
 class LeaderboardScreen extends ConsumerStatefulWidget {
@@ -62,12 +123,14 @@ class _LeaderboardScreenState extends ConsumerState<LeaderboardScreen> {
             ref.invalidate(leaderboardProvider(_period));
             await ref.read(leaderboardProvider(_period).future).then((_) {}, onError: (_) {});
           },
-          child: CustomScrollView(
+          child: ListView(
+            padding: EdgeInsets.zero,
             physics: const AlwaysScrollableScrollPhysics(),
-            slivers: [
-              SliverToBoxAdapter(
+            children: [
+              _Box(
                 child: ScreenHeader(
                   back: false,
+                  light: const _ArenaLight(),
                   title: 'Leaderboard',
                   subtitle: 'The community’s standout players.',
                   below: Padding(
@@ -77,19 +140,23 @@ class _LeaderboardScreenState extends ConsumerState<LeaderboardScreen> {
                 ),
               ),
               if (board == null)
-                SliverToBoxAdapter(child: async.hasError ? PageError(error: async.error!, onRetry: () => ref.invalidate(leaderboardProvider(_period))) : const PageLoading())
+                _Box(
+                  child: async.hasError ? PageError(error: async.error!, onRetry: () => ref.invalidate(leaderboardProvider(_period))) : const PageLoading(),
+                )
               else if (board.items.isEmpty)
-                const SliverToBoxAdapter(child: StateMessage(icon: Icons.emoji_events_outlined, title: 'No winners yet', message: 'Win a 1v1 battle to be the first name on the board.'))
+                const _Box(
+                  child: StateMessage(icon: Icons.emoji_events_outlined, title: 'No winners yet', message: 'Win a 1v1 battle to be the first name on the board.'),
+                )
               else ...[
-                SliverToBoxAdapter(child: _Podium(rows: board.items.take(3).toList(), me: me)),
+                _Box(child: _Podium(rows: board.items.take(3).toList())),
                 if (top10.length > 3) ...[
-                  SliverToBoxAdapter(
+                  _Box(
                     child: Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 24, 16, 12),
+                      padding: const EdgeInsets.fromLTRB(16, 8, 16, 14),
                       child: Text('Rankings', style: ValorText.sectionTitle.copyWith(color: t.textPrimary)),
                     ),
                   ),
-                  SliverToBoxAdapter(
+                  _Box(
                     child: Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 16),
                       child: Container(
@@ -98,21 +165,23 @@ class _LeaderboardScreenState extends ConsumerState<LeaderboardScreen> {
                           gradient: const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF1A1529), Color(0xFF110F1A)]),
                           border: Border.all(color: t.rimStart),
                         ),
-                        child: Column(children: [
-                          for (var i = 3; i < top10.length; i++) ...[
-                            if (i > 3) const Divider(height: 1, thickness: 1, indent: 52, color: Color(0x0FFFFFFF)),
-                            _RankRow(row: top10[i], isMe: top10[i].player.id == me),
+                        child: Column(
+                          children: [
+                            for (var i = 3; i < top10.length; i++) ...[
+                              if (i > 3) const Divider(height: 1, thickness: 1, indent: 52, color: Color(0x0FFFFFFF)),
+                              _RankRow(row: top10[i], isMe: top10[i].player.id == me),
+                            ],
                           ],
-                        ]),
+                        ),
                       ),
                     ),
                   ),
                 ],
-                SliverToBoxAdapter(
+                _Box(
                   child: Padding(
-                    padding: EdgeInsets.fromLTRB(16, 14, 16, bottom + (pinned ? 200 : 120)),
+                    padding: EdgeInsets.fromLTRB(16, 14, 16, bottom + (pinned ? 200 : 140)),
                     child: Text(
-                      pinned ? 'Top 10 · Your position is pinned below' : 'Top ${top10.length}',
+                      pinned ? 'Top 10 · Your position is pinned below' : '',
                       textAlign: TextAlign.center,
                       style: ValorText.caption.copyWith(color: t.textMuted),
                     ),
@@ -137,122 +206,236 @@ class _LeaderboardScreenState extends ConsumerState<LeaderboardScreen> {
               ),
             ),
           ),
-          Positioned(left: 16, right: 16, bottom: bottom + 64 + 18, child: _PinnedMe(row: mine)),
+          Positioned(
+            left: 16,
+            right: 16,
+            bottom: bottom + 64 + 18,
+            child: _PinnedMe(row: mine),
+          ),
         ],
       ],
     );
   }
 }
 
+/// Figma "Arena light — indigo": 520×420 ellipse at (−65, 60), #3548A2 at 42%, blur 60.
+class _ArenaLight extends StatelessWidget {
+  const _ArenaLight();
+
+  @override
+  Widget build(BuildContext context) {
+    return const Positioned(
+      left: -65,
+      top: 60,
+      width: 520,
+      height: 420,
+      child: IgnorePointer(child: CustomPaint(painter: _BlurPainter.ellipse(Color(0x6B3548A2), 60))),
+    );
+  }
+}
+
+/// Paints a blurred shape (Figma layer blur: Gaussian, σ = stdDeviation).
+class _BlurPainter extends CustomPainter {
+  const _BlurPainter.ellipse(this.color, this.sigma) : trapezoid = null, gradient = null;
+  const _BlurPainter.spotlight(this.trapezoid, this.gradient, this.sigma) : color = null;
+
+  final Color? color;
+  final double sigma;
+
+  /// Top-left x, top-right x, bottom-right x, bottom-left x (relative to the box).
+  final List<double>? trapezoid;
+  final Gradient? gradient;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()..maskFilter = MaskFilter.blur(BlurStyle.normal, sigma);
+    final rect = Offset.zero & size;
+    final q = trapezoid;
+    if (q != null) {
+      paint.shader = gradient!.createShader(rect);
+      canvas.drawPath(
+        Path()
+          ..moveTo(q[0], 0)
+          ..lineTo(q[1], 0)
+          ..lineTo(q[2], size.height)
+          ..lineTo(q[3], size.height)
+          ..close(),
+        paint,
+      );
+    } else {
+      paint.color = color!;
+      canvas.drawOval(rect, paint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_BlurPainter old) => old.color != color || old.sigma != sigma;
+}
+
+/// Figma 13 "Top 3 — podium": 390×352, spotlight on #1, podium glow, three plinths, ringed avatars.
 class _Podium extends StatelessWidget {
-  const _Podium({required this.rows, required this.me});
+  const _Podium({required this.rows});
   final List<LeaderboardRow> rows;
-  final String? me;
 
   @override
   Widget build(BuildContext context) {
     final t = context.tokens;
     LeaderboardRow? at(int i) => rows.length > i ? rows[i] : null;
-    final first = at(0), second = at(1), third = at(2);
-    return SizedBox(
-      height: 372,
-      child: Stack(
-        alignment: Alignment.bottomCenter,
-        children: [
-          // Spotlight cone above #1 and the glow under the podium.
-          Positioned(
-            top: 0,
-            width: 220,
-            height: 260,
-            child: IgnorePointer(
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [t.accentSecondary.withValues(alpha: 0.0), t.accentSecondary.withValues(alpha: 0.10), t.accentSecondary.withValues(alpha: 0)]),
+    final spots = [(at(1), _second, 2), (at(0), _first, 1), (at(2), _third, 3)];
+    return Center(
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: SizedBox(
+          width: 390,
+          height: 352,
+          child: Stack(
+            clipBehavior: Clip.hardEdge,
+            children: [
+              // Spotlight on #1: 146×204 trapezoid, violet 0 → 20% → 0, blur 9.
+              const Positioned(
+                left: 122,
+                top: 0,
+                width: 146,
+                height: 204,
+                child: CustomPaint(
+                  painter: _BlurPainter.spotlight(
+                    [50, 96, 146, 0],
+                    LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, stops: [0, 0.55, 1], colors: [Color(0x00B38BFF), Color(0x33B38BFF), Color(0x00B38BFF)]),
+                    9,
+                  ),
                 ),
               ),
-            ),
-          ),
-          Positioned(
-            bottom: -30,
-            width: 360,
-            height: 110,
-            child: IgnorePointer(child: DecoratedBox(decoration: BoxDecoration(gradient: RadialGradient(colors: [t.accent.withValues(alpha: 0.35), t.accent.withValues(alpha: 0)])))),
-          ),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              if (second != null) _PodiumSpot(row: second, rank: 2, spot: _second, isMe: second.player.id == me) else const SizedBox(width: 108),
-              const SizedBox(width: 8),
-              if (first != null) _PodiumSpot(row: first, rank: 1, spot: _first, isMe: first.player.id == me, crown: true),
-              const SizedBox(width: 8),
-              if (third != null) _PodiumSpot(row: third, rank: 3, spot: _third, isMe: third.player.id == me) else const SizedBox(width: 108),
+              // Podium glow: 360×160 ellipse, #7C3AED at 28%, blur 35.
+              const Positioned(left: 15, top: 214, width: 360, height: 160, child: CustomPaint(painter: _BlurPainter.ellipse(Color(0x477C3AED), 35))),
+              for (final (row, spot, rank) in spots) ...[
+                Positioned.fromRect(
+                  rect: spot.plinth,
+                  child: _Plinth(spot: spot, rank: rank),
+                ),
+                if (row != null) ..._person(context, t, row, spot, rank),
+              ],
+              if (at(0) != null) const Positioned(left: 182, top: 14, child: VIcon('crown-bold', size: 26, color: Color(0xFFE8C27A))),
             ],
           ),
-        ],
+        ),
+      ),
+    );
+  }
+
+  List<Widget> _person(BuildContext context, ValorTokens t, LeaderboardRow row, _Spot spot, int rank) {
+    final cx = spot.plinth.center.dx;
+    final first = rank == 1;
+    void open() => context.push('/players/${row.player.id}');
+    return [
+      Positioned(
+        left: cx - spot.ring / 2,
+        top: spot.ringTop,
+        child: GestureDetector(
+          onTap: open,
+          child: _Ring(row: row, spot: spot),
+        ),
+      ),
+      Positioned(
+        left: cx - 62,
+        width: 124,
+        top: spot.ringTop + spot.ring + (first ? 5 : 3),
+        child: GestureDetector(
+          onTap: open,
+          child: Column(
+            children: [
+              Text(
+                row.player.username,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.center,
+                style: (first ? ValorText.cardTitle : ValorText.label).copyWith(color: t.textPrimary),
+              ),
+              if (row.mainGame != null)
+                Text(
+                  row.mainGame!,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.center,
+                  style: ValorText.caption.copyWith(color: t.textMuted),
+                ),
+            ],
+          ),
+        ),
+      ),
+    ];
+  }
+}
+
+/// Figma "Ring": dark disc with a coloured stroke and a soft glow; the avatar sits 5px inside.
+class _Ring extends StatelessWidget {
+  const _Ring({required this.row, required this.spot});
+  final LeaderboardRow row;
+  final _Spot spot;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: spot.ring,
+      height: spot.ring,
+      padding: EdgeInsets.all(spot.ringWidth),
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        gradient: LinearGradient(begin: Alignment.topLeft, end: const Alignment(0.45, 0.45), colors: spot.ringStroke),
+        boxShadow: [BoxShadow(color: spot.ringGlow, blurRadius: spot.ringBlur * 2)],
+      ),
+      child: Container(
+        decoration: const BoxDecoration(shape: BoxShape.circle, color: Color(0xFF090811)),
+        alignment: Alignment.center,
+        child: ValorAvatar(url: row.player.avatarUrl, name: row.player.username, size: spot.ring - 10, borderWidth: 0, borderColor: const Color(0x00000000)),
       ),
     );
   }
 }
 
-class _PodiumSpot extends StatelessWidget {
-  const _PodiumSpot({required this.row, required this.rank, required this.spot, required this.isMe, this.crown = false});
-  final LeaderboardRow row;
-  final int rank;
+/// Figma plinth: gradient top → #151124 (45%) → #090811, 1px rank border, top light, gradient rank number.
+class _Plinth extends StatelessWidget {
+  const _Plinth({required this.spot, required this.rank});
   final _Spot spot;
-  final bool isMe;
-  final bool crown;
+  final int rank;
 
   @override
   Widget build(BuildContext context) {
-    final t = context.tokens;
-    final ring = spot.avatar + 10;
-    return GestureDetector(
-      onTap: () => context.push('/players/${row.player.id}'),
-      child: SizedBox(
-        width: spot.width,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (crown) const VIcon('crown-bold', size: 26, color: Color(0xFFE8C27A)) else const SizedBox(height: 0),
-            if (crown) const SizedBox(height: 4),
-            SizedBox(
-              width: ring + 20,
-              height: ring + 20,
-              child: FramedAvatar(url: row.player.avatarUrl, name: row.player.username, frame: FrameStyle.fromJson(row.frame), size: ring + 20, glow: false),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              isMe ? 'You' : row.player.username,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: (crown ? ValorText.cardTitle : ValorText.label).copyWith(color: t.textPrimary),
-            ),
-            Text('${row.wins} ${row.wins == 1 ? 'win' : 'wins'}', style: ValorText.caption.copyWith(color: t.textMuted)),
-            const SizedBox(height: 8),
-            Container(
-              height: spot.height,
-              decoration: BoxDecoration(
-                borderRadius: spot.radius,
-                gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, stops: const [0, 0.45, 1], colors: [spot.top, const Color(0xFF151124), t.bg]),
-                border: Border(top: BorderSide(color: spot.border), left: BorderSide(color: spot.border), right: BorderSide(color: spot.border)),
-              ),
-              foregroundDecoration: BoxDecoration(
-                borderRadius: spot.radius,
-                gradient: LinearGradient(begin: Alignment.topCenter, end: const Alignment(0, -0.6), colors: [spot.border.withValues(alpha: 0.35), spot.border.withValues(alpha: 0)]),
-              ),
-              alignment: Alignment.topCenter,
-              padding: const EdgeInsets.only(top: 13),
-              child: ShaderMask(
-                shaderCallback: (r) => LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: spot.number).createShader(r),
-                child: Text(
-                  '$rank',
-                  style: ValorText.hero.copyWith(color: Colors.white, fontSize: spot.numberSize, height: 1, letterSpacing: -spot.numberSize * 0.04),
-                ),
+    final w = spot.plinth.width;
+    return Container(
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        borderRadius: spot.radius,
+        gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, stops: const [0, 0.45, 1], colors: [spot.top, const Color(0xFF151124), const Color(0xFF090811)]),
+      ),
+      foregroundDecoration: BoxDecoration(
+        borderRadius: spot.radius,
+        border: Border.all(color: spot.border),
+      ),
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          // Top light: ellipse 80% of the plinth width × 40 on the top edge, 35%, blur 9.
+          Positioned(
+            left: w * 0.092,
+            top: -21,
+            width: w * 0.8,
+            height: 40,
+            child: CustomPaint(painter: _BlurPainter.ellipse(spot.light.withValues(alpha: 0.35), 9)),
+          ),
+          Positioned(
+            left: 0,
+            right: 0,
+            top: 13,
+            child: ShaderMask(
+              shaderCallback: (r) => LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: spot.number).createShader(r),
+              child: Text(
+                '$rank',
+                textAlign: TextAlign.center,
+                style: ValorText.hero.copyWith(color: Colors.white, fontSize: spot.numberSize, height: 1.28, letterSpacing: -spot.numberSize * 0.04),
               ),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -271,26 +454,51 @@ class _RankRow extends StatelessWidget {
       onTap: () => context.push('/players/${row.player.id}'),
       child: SizedBox(
         height: 64,
-        child: Row(children: [
-          const SizedBox(width: 12),
-          SizedBox(
-            width: 28,
-            child: Text('${row.rank}', textAlign: TextAlign.center, style: ValorText.cardTitle.copyWith(color: isMe ? t.accentText : t.textMuted)),
-          ),
-          const SizedBox(width: 12),
-          ValorAvatar(url: row.player.avatarUrl, name: row.player.username, size: 40),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Row(children: [
-                Flexible(child: Text(row.player.username, maxLines: 1, overflow: TextOverflow.ellipsis, style: ValorText.label.copyWith(color: t.textPrimary))),
-                if (isMe) ...[const SizedBox(width: 8), const _YouTag()],
-              ]),
-              Text('${row.wins} ${row.wins == 1 ? 'win' : 'wins'} · ${formatCount(row.votes)} votes', style: ValorText.caption.copyWith(color: t.textMuted)),
-            ]),
-          ),
-          const SizedBox(width: 16),
-        ]),
+        child: Row(
+          children: [
+            const SizedBox(width: 12),
+            SizedBox(
+              width: 28,
+              child: Text(
+                '${row.rank}',
+                textAlign: TextAlign.center,
+                style: ValorText.cardTitle.copyWith(color: isMe ? t.accentText : t.textMuted),
+              ),
+            ),
+            const SizedBox(width: 12),
+            ValorAvatar(url: row.player.avatarUrl, name: row.player.username, size: 40, borderWidth: 0, borderColor: const Color(0x00000000)),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Flexible(
+                        child: Text(
+                          row.player.username,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: ValorText.label.copyWith(color: t.textPrimary),
+                        ),
+                      ),
+                      if (isMe) ...[const SizedBox(width: 8), const _YouTag()],
+                    ],
+                  ),
+                  if (row.mainGame != null)
+                    Text(
+                      row.mainGame!,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: ValorText.caption.copyWith(color: t.textMuted),
+                    ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 16),
+          ],
+        ),
       ),
     );
   }
@@ -330,29 +538,64 @@ class _PinnedMe extends StatelessWidget {
             gradient: const LinearGradient(colors: [Color(0xFF2B1D55), Color(0xFF1A1529)]),
             border: Border.all(color: const Color(0xCCB38BFF)),
           ),
-          child: Row(children: [
-            const SizedBox(width: 12),
-            SizedBox(
-              width: 28,
-              child: Text('${row.rank}', textAlign: TextAlign.center, style: ValorText.cardTitle.copyWith(color: t.accentText, fontWeight: FontWeight.w700)),
-            ),
-            const SizedBox(width: 12),
-            ValorAvatar(url: row.player.avatarUrl, name: row.player.username, size: 40),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Row(children: [
-                  Flexible(child: Text(row.player.username, maxLines: 1, overflow: TextOverflow.ellipsis, style: ValorText.label.copyWith(color: t.textPrimary))),
-                  const SizedBox(width: 8),
-                  const _YouTag(),
-                ]),
-                Text('${row.wins} ${row.wins == 1 ? 'win' : 'wins'} · ${formatCount(row.votes)} votes', style: ValorText.caption.copyWith(color: t.textMuted)),
-              ]),
-            ),
-            const SizedBox(width: 16),
-          ]),
+          child: Row(
+            children: [
+              const SizedBox(width: 12),
+              SizedBox(
+                width: 28,
+                child: Text(
+                  '${row.rank}',
+                  textAlign: TextAlign.center,
+                  style: ValorText.cardTitle.copyWith(color: t.accentText, fontWeight: FontWeight.w700),
+                ),
+              ),
+              const SizedBox(width: 12),
+              ValorAvatar(url: row.player.avatarUrl, name: row.player.username, size: 40, borderWidth: 0, borderColor: const Color(0x00000000)),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Flexible(
+                          child: Text(
+                            row.player.username,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: ValorText.label.copyWith(color: t.textPrimary),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        const _YouTag(),
+                      ],
+                    ),
+                    if (row.mainGame != null)
+                      Text(
+                        row.mainGame!,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: ValorText.caption.copyWith(color: t.textMuted),
+                      ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 16),
+            ],
+          ),
         ),
       ),
     );
   }
+}
+
+/// Plain list item. The page is a ListView (not slivers) so later rows paint over the header's
+/// overflowing arena light instead of under it.
+class _Box extends StatelessWidget {
+  const _Box({required this.child});
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => child;
 }
