@@ -52,22 +52,30 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
             SliverToBoxAdapter(
               child: Stack(
                 children: [
-                  Positioned(left: -60, top: -80, width: 520, height: 380, child: SvgPicture.asset('assets/images/ambient-top-left.svg', fit: BoxFit.fill, colorFilter: context.tokens.ambientFilter('ambient-top-left'))),
-                  Positioned(right: -120, top: -20, width: 360, height: 320, child: SvgPicture.asset('assets/images/ambient-magenta.svg', fit: BoxFit.fill, colorFilter: context.tokens.ambientFilter('ambient-magenta'))),
+                  const Positioned(
+                    left: 0,
+                    right: 0,
+                    top: 0,
+                    child: HeroAtmosphere(image: 'assets/images/history-podium.jpg', height: 330, relight: 0.6, fade: [0.6, 0.3, 0.7, 1], fadeStops: [0, 0.3, 0.62, 1]),
+                  ),
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       SizedBox(height: padding.top + 4),
                       Padding(
                         padding: const EdgeInsets.only(left: 6),
-                        child: IconButton(tooltip: 'Back', onPressed: () => context.pop(), icon: SvgPicture.asset('assets/icons/chevron-left.svg', width: 24, colorFilter: ColorFilter.mode(t.textPrimary, BlendMode.srcIn))),
+                        child: SizedBox(
+                          width: 44,
+                          height: 44,
+                          child: IconButton(padding: EdgeInsets.zero, tooltip: 'Back', onPressed: () => context.pop(), icon: SvgPicture.asset('assets/icons/chevron-left.svg', width: 24, colorFilter: ColorFilter.mode(t.textPrimary, BlendMode.srcIn))),
+                        ),
                       ),
-                      const Padding(padding: EdgeInsets.fromLTRB(16, 6, 16, 0), child: PageTitle(overline: 'Completed 1v1 battles', title: 'Battle History')),
+                      const Padding(padding: EdgeInsets.fromLTRB(16, 14, 16, 0), child: PageTitle(overline: 'Completed 1v1 battles', title: 'Battle History')),
                       const SizedBox(height: 20),
                       Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: _RecordSummary(stats: stats)),
                       const SizedBox(height: 20),
                       GameChips(games: games, selectedId: _gameId, onSelected: (id) => setState(() => _gameId = id)),
-                      const SizedBox(height: 8),
+                      const SizedBox(height: 12),
                       Padding(padding: const EdgeInsets.symmetric(horizontal: 8), child: TextTabs(divider: true, tabs: const ['All', 'Won', 'Lost'], index: _tab, onChanged: (i) => setState(() => _tab = i))),
                     ],
                   ),
@@ -115,23 +123,25 @@ class _RecordSummary extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.tokens;
     final s = stats;
-    Widget stat(String value, String label, CrossAxisAlignment align) => Column(
-          crossAxisAlignment: align,
-          children: [Text(value, style: ValorText.timer.copyWith(color: t.textPrimary)), Text(label, style: ValorText.caption.copyWith(color: t.textSecondary))],
+    Widget stat(String value, String label, {Color? color}) => Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [Text(value, style: ValorText.timer.copyWith(color: color ?? t.textPrimary)), Text(label, style: ValorText.caption.copyWith(color: t.textMuted))],
         );
     final decided = (s?.won ?? 0) + (s?.lost ?? 0);
     return SignatureSurface(
-      radius: 28,
+      borderRadius: ContentCard.corners(Corner.bottomLeft),
+      bloom: false,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(19, 17, 19, 17),
+        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Expanded(child: stat('${s?.won ?? '–'}', 'Wins', CrossAxisAlignment.start)),
-                Expanded(child: stat('${s?.lost ?? '–'}', 'Losses', CrossAxisAlignment.center)),
-                Expanded(child: stat(s == null ? '–' : '${s.winRate}%', 'Win rate', CrossAxisAlignment.end)),
+                stat('${s?.won ?? '–'}', 'Wins'),
+                stat('${s?.lost ?? '–'}', 'Losses', color: t.textSecondary),
+                stat(s == null ? '–' : '${s.winRate}%', 'Win rate'),
               ],
             ),
             const SizedBox(height: 12),
@@ -139,7 +149,7 @@ class _RecordSummary extends StatelessWidget {
               children: [
                 Expanded(
                   flex: decided == 0 ? 1 : (s!.won == 0 ? 1 : s.won * 10),
-                  child: Container(height: 6, decoration: BoxDecoration(borderRadius: BorderRadius.circular(3), gradient: decided == 0 ? null : LinearGradient(colors: [t.ctaStart, t.ctaMid]), color: decided == 0 ? t.borderSubtle : null)),
+                  child: Container(height: 6, decoration: BoxDecoration(borderRadius: BorderRadius.circular(3), gradient: decided == 0 ? null : t.ctaGradient, color: decided == 0 ? t.borderSubtle : null)),
                 ),
                 const SizedBox(width: 4),
                 Expanded(
@@ -160,6 +170,13 @@ class _RecordSummary extends StatelessWidget {
   }
 }
 
+const _thumbScrim = LinearGradient(
+  begin: Alignment.topCenter,
+  end: Alignment.bottomCenter,
+  stops: [0.45, 1],
+  colors: [Color(0x00070611), Color(0xD9070611)],
+);
+
 /// Figma "Battle History Item".
 class HistoryTile extends StatelessWidget {
   const HistoryTile({super.key, required this.item, required this.onTap});
@@ -176,13 +193,15 @@ class HistoryTile extends StatelessWidget {
       type: MaterialType.transparency,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: ContentCard.corners(Corner.bottomLeft),
         child: Ink(
-          padding: const EdgeInsets.all(8),
+          padding: const EdgeInsets.fromLTRB(8, 8, 4, 8),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(24),
-            gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [context.tokens.cardTop, context.tokens.cardBottom]),
-            border: Border.all(color: t.glassStroke),
+            borderRadius: ContentCard.corners(Corner.bottomLeft),
+            color: t.surface,
+            gradient: won ? RadialGradient(center: const Alignment(-0.57, 0), radius: 0.75, colors: [t.accent.withValues(alpha: 0.30), t.surface]) : null,
+            border: won ? Border.all(color: t.accentSecondary.withValues(alpha: 0.45)) : null,
+            boxShadow: const [BoxShadow(color: Color(0x73000000), blurRadius: 28, offset: Offset(0, 12))],
           ),
           child: Row(
             children: [
@@ -196,27 +215,35 @@ class HistoryTile extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         Expanded(
-                          child: Container(
-                            foregroundDecoration: BoxDecoration(borderRadius: BorderRadius.circular(14), border: Border.all(color: t.accentSecondary, width: 1.5)),
-                            child: ClipRRect(
-                              borderRadius: BorderRadius.circular(14),
-                              child: Stack(fit: StackFit.expand, children: [
-                                NetImage(item.myThumbnailUrl),
-                                Positioned(left: 7, bottom: 5, child: Text('You', style: ValorText.caption.copyWith(color: t.onMedia, fontWeight: FontWeight.w600))),
-                              ]),
-                            ),
+                          child: ClipRRect(
+                            borderRadius: const BorderRadius.horizontal(left: Radius.circular(20), right: Radius.circular(6)),
+                            child: Stack(fit: StackFit.expand, children: [
+                              NetImage(item.myThumbnailUrl),
+                              const DecoratedBox(decoration: BoxDecoration(gradient: _thumbScrim)),
+                              if (!won && !draw) const ColoredBox(color: Color(0x73090811)),
+                              Positioned(left: 6.5, bottom: 8, child: Text('You', style: ValorText.caption.copyWith(color: t.onMedia))),
+                            ]),
                           ),
                         ),
                         const SizedBox(width: 4),
-                        Expanded(child: ClipRRect(borderRadius: BorderRadius.circular(14), child: NetImage(item.opponentThumbnailUrl))),
+                        Expanded(
+                          child: ClipRRect(
+                            borderRadius: const BorderRadius.horizontal(left: Radius.circular(6), right: Radius.circular(20)),
+                            child: Stack(fit: StackFit.expand, children: [
+                              NetImage(item.opponentThumbnailUrl),
+                              const DecoratedBox(decoration: BoxDecoration(gradient: _thumbScrim)),
+                              if (won) const ColoredBox(color: Color(0x73090811)),
+                            ]),
+                          ),
+                        ),
                       ],
                     ),
                     Container(
-                      width: 26,
-                      height: 26,
-                      decoration: BoxDecoration(shape: BoxShape.circle, color: const Color(0xE6090811), border: Border.all(color: t.glassStrokeStrong)),
+                      width: 24,
+                      height: 24,
+                      decoration: BoxDecoration(shape: BoxShape.circle, color: t.bg, border: Border.all(color: t.accentStroke)),
                       alignment: Alignment.center,
-                      child: Text('VS', style: ValorText.caption.copyWith(color: t.onMedia, fontWeight: FontWeight.w700, fontSize: 10)),
+                      child: Text('VS', style: ValorText.caption.copyWith(color: t.onMediaSecondary, fontSize: 10)),
                     ),
                   ],
                 ),
@@ -239,12 +266,12 @@ class HistoryTile extends StatelessWidget {
                       'vs ${item.opponent?.username ?? 'Player'} · ${item.totalVotes == 0 ? 'no votes' : '${item.myPercent}% of votes'}',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: ValorText.caption.copyWith(color: won ? t.textSecondary : (draw ? t.textSecondary : t.textMuted)),
+                      style: ValorText.caption.copyWith(color: t.textSecondary),
                     ),
                   ],
                 ),
               ),
-              Icon(Icons.chevron_right_rounded, color: t.textSecondary),
+              SizedBox(width: 44, height: 44, child: Center(child: VIcon('chevron-right', size: 20, color: t.textSecondary))),
             ],
           ),
         ),
@@ -264,18 +291,18 @@ class ResultBadge extends StatelessWidget {
     final t = context.tokens;
     final won = result == 'WON';
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+      padding: won ? const EdgeInsets.fromLTRB(6, 3, 8, 3) : const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration: BoxDecoration(
         gradient: won ? t.ctaGradient : null,
-        color: won ? null : const Color(0x99090811),
-        borderRadius: BorderRadius.circular(6),
+        color: won ? null : t.surfaceRaised,
+        borderRadius: BorderRadius.circular(8),
         border: won ? null : Border.all(color: t.borderSubtle),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (won) ...[Icon(Icons.emoji_events_rounded, size: 12, color: t.onAccent), const SizedBox(width: 4)],
-          Text(won ? 'WIN' : (result == 'DRAW' ? 'DRAW' : 'LOSS'), style: ValorText.overline.copyWith(color: won ? t.onAccent : t.textSecondary, fontSize: 10, height: 1.4)),
+          if (won) ...[VIcon('crown-bold', size: 12, color: t.onAccent), const SizedBox(width: 4)],
+          Text(won ? 'WIN' : (result == 'DRAW' ? 'DRAW' : 'LOSS'), style: ValorText.overline.copyWith(color: won ? t.onAccent : t.textSecondary, height: 16 / 11)),
         ],
       ),
     );

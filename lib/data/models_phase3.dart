@@ -190,7 +190,7 @@ class Rematch {
 }
 
 class LedgerEntry {
-  const LedgerEntry({required this.id, required this.type, required this.source, required this.amount, required this.reason, this.note, required this.createdAt});
+  const LedgerEntry({required this.id, required this.type, required this.source, required this.amount, required this.reason, this.note, required this.createdAt, this.count = 1, this.priceSar});
 
   final String id;
   final String type; // VOTING | CHALLENGE
@@ -200,6 +200,23 @@ class LedgerEntry {
   final String? note;
   final DateTime createdAt;
 
+  /// How many ledger rows this one stands for (consecutive free usages are collapsed).
+  final int count;
+  final String? priceSar;
+
+  /// Folds an older, identical-kind entry into this one (createdAt keeps the latest).
+  LedgerEntry merged(LedgerEntry older) => LedgerEntry(
+        id: id,
+        type: type,
+        source: source,
+        amount: amount + older.amount,
+        reason: reason,
+        note: null,
+        createdAt: createdAt,
+        count: count + older.count,
+        priceSar: priceSar,
+      );
+
   factory LedgerEntry.fromJson(Map<String, dynamic> j) => LedgerEntry(
         id: j['id'] as String,
         type: j['type'] as String,
@@ -208,6 +225,7 @@ class LedgerEntry {
         reason: j['reason'] as String,
         note: j['note'] as String?,
         createdAt: _date(j['createdAt']),
+        priceSar: (j['priceSar'] ?? (j['purchase'] as Map?)?['priceSar'])?.toString(),
       );
 }
 

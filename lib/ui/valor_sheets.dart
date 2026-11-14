@@ -222,7 +222,7 @@ class NoCreditsSheet extends ConsumerWidget {
           label: 'Get $name Credits',
           onPressed: () {
             Navigator.of(context).pop();
-            context.push('/store?tab=${voting ? 'voting' : 'challenge'}');
+            context.push('/store?tab=${voting ? 'voting' : 'challenge'}&from=battle');
           },
         ),
         const SizedBox(height: 4),

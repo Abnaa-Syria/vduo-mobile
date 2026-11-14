@@ -114,17 +114,17 @@ class _RecordBody extends ConsumerWidget {
                           children: [
                             Row(
                               children: [
-                                Expanded(child: _RecordClip(clip: a, percent: noVotes ? null : r.percentA, result: winner == null ? 'DRAW' : (winner == 'A' ? 'WON' : 'LOST'))),
+                                Expanded(child: _RecordClip(clip: a, left: true, percent: noVotes ? null : r.percentA, result: winner == null ? 'DRAW' : (winner == 'A' ? 'WON' : 'LOST'))),
                                 const SizedBox(width: 12),
-                                Expanded(child: _RecordClip(clip: bClip, percent: noVotes ? null : r.percentB, result: winner == null ? 'DRAW' : (winner == 'B' ? 'WON' : 'LOST'))),
+                                Expanded(child: _RecordClip(clip: bClip, left: false, percent: noVotes ? null : r.percentB, result: winner == null ? 'DRAW' : (winner == 'B' ? 'WON' : 'LOST'))),
                               ],
                             ),
                             Container(
                               width: 40,
                               height: 40,
-                              decoration: BoxDecoration(shape: BoxShape.circle, color: const Color(0xF2090811), border: Border.all(color: t.glassStrokeStrong)),
+                              decoration: BoxDecoration(shape: BoxShape.circle, color: t.bg, border: Border.all(color: t.accentStroke, width: 1.2)),
                               alignment: Alignment.center,
-                              child: Text('VS', style: ValorText.label.copyWith(color: t.onMedia)),
+                              child: Text('VS', style: ValorText.label.copyWith(color: t.textSecondary)),
                             ),
                           ],
                         ),
@@ -132,9 +132,9 @@ class _RecordBody extends ConsumerWidget {
                       const SizedBox(height: 8),
                       Row(
                         children: [
-                          Expanded(child: _Creator(clip: a, role: '${a.isMine ? 'You · ' : ''}${outcome('A')}', label: name(a))),
+                          Expanded(child: _Creator(clip: a, won: winner == 'A', role: '${a.isMine ? 'You · ' : ''}${outcome('A')}', label: name(a))),
                           const SizedBox(width: 12),
-                          Expanded(child: _Creator(clip: bClip, role: '${bClip.isMine ? 'You · ' : ''}${outcome('B')}', label: name(bClip))),
+                          Expanded(child: _Creator(clip: bClip, won: winner == 'B', role: '${bClip.isMine ? 'You · ' : ''}${outcome('B')}', label: name(bClip))),
                         ],
                       ),
                     ],
@@ -144,10 +144,18 @@ class _RecordBody extends ConsumerWidget {
               Positioned(
                 bottom: 2,
                 child: Container(
-                  padding: const EdgeInsets.fromLTRB(12, 7, 14, 7),
-                  decoration: BoxDecoration(color: const Color(0xF2090811), borderRadius: BorderRadius.circular(16), border: Border.all(color: t.glassStroke)),
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+                  decoration: BoxDecoration(
+                    color: const Color(0x99090811),
+                    borderRadius: BorderRadius.circular(14),
+                    boxShadow: const [BoxShadow(color: Color(0x73000000), blurRadius: 14, offset: Offset(0, 6))],
+                  ),
+                  foregroundDecoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(14),
+                    gradient: const LinearGradient(begin: Alignment.topCenter, end: Alignment(0, -0.5), colors: [Color(0x24FFFFFF), Color(0x00FFFFFF)]),
+                  ),
                   child: Row(mainAxisSize: MainAxisSize.min, children: [
-                    Icon(Icons.emoji_events_rounded, size: 16, color: t.accentSecondary),
+                    VIcon('crown-bold', size: 16, color: t.accentSecondary),
                     const SizedBox(width: 8),
                     Text(noVotes ? 'No votes' : '${r.percentA} – ${r.percentB}', style: ValorText.label.copyWith(color: t.textPrimary)),
                   ]),
@@ -155,30 +163,29 @@ class _RecordBody extends ConsumerWidget {
               ),
             ],
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: 18),
           Row(
             children: [
-              Expanded(child: Text(noVotes ? nameOrYou(a) : '${nameOrYou(a)} · ${r.percentA}%', maxLines: 1, overflow: TextOverflow.ellipsis, style: ValorText.label.copyWith(color: t.textPrimary))),
+              Expanded(child: Text(noVotes ? nameOrYou(a) : '${nameOrYou(a)} · ${r.percentA}%', maxLines: 1, overflow: TextOverflow.ellipsis, style: ValorText.label.copyWith(color: winner == 'B' ? t.textSecondary : t.textPrimary))),
               Text('FINAL VOTE', style: ValorText.overline.copyWith(color: t.textMuted)),
-              Expanded(child: Text(noVotes ? nameOrYou(bClip) : '${r.percentB}% · ${nameOrYou(bClip)}', maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.right, style: ValorText.label.copyWith(color: t.textPrimary))),
+              Expanded(child: Text(noVotes ? nameOrYou(bClip) : '${r.percentB}% · ${nameOrYou(bClip)}', maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.right, style: ValorText.label.copyWith(color: winner == 'A' ? t.textSecondary : t.textPrimary))),
             ],
           ),
           const SizedBox(height: 8),
           Row(children: [
-            Expanded(flex: r.totalVotes == 0 ? 1 : r.percentA.clamp(1, 100), child: Container(height: 8, decoration: BoxDecoration(borderRadius: BorderRadius.circular(4), gradient: winner == 'B' || r.totalVotes == 0 ? null : LinearGradient(colors: [t.ctaStart, t.ctaMid]), color: winner == 'B' || r.totalVotes == 0 ? t.borderSubtle : null))),
+            Expanded(flex: r.totalVotes == 0 ? 1 : r.percentA.clamp(1, 100), child: Container(height: 8, decoration: BoxDecoration(borderRadius: BorderRadius.circular(4), gradient: winner == 'B' || r.totalVotes == 0 ? null : t.ctaGradient, color: winner == 'B' || r.totalVotes == 0 ? t.borderSubtle : null))),
             const SizedBox(width: 4),
-            Expanded(flex: r.totalVotes == 0 ? 1 : r.percentB.clamp(1, 100), child: Container(height: 8, decoration: BoxDecoration(borderRadius: BorderRadius.circular(4), gradient: winner == 'B' ? LinearGradient(colors: [t.ctaStart, t.ctaMid]) : null, color: winner == 'B' ? null : t.borderSubtle))),
+            Expanded(flex: r.totalVotes == 0 ? 1 : r.percentB.clamp(1, 100), child: Container(height: 8, decoration: BoxDecoration(borderRadius: BorderRadius.circular(4), gradient: winner == 'B' ? t.ctaGradient : null, color: winner == 'B' ? null : t.borderSubtle))),
           ]),
           const SizedBox(height: 18),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-            decoration: BoxDecoration(color: t.surface, borderRadius: BorderRadius.circular(24), border: Border.all(color: t.glassStroke)),
+          ContentCard(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
             child: Column(
               children: [
                 _Detail(label: 'Result', value: resultLine),
                 _Detail(label: 'Game', value: '${battle.game.name} · both clips'),
-                _Detail(label: 'Audience votes', value: '${formatCount(r.totalVotes)} · ${r.votesA} for Clip A, ${r.votesB} for Clip B'),
-                _Detail(label: 'Your clip', value: battle.mySide == null ? '—' : 'Clip ${battle.mySide} · back on your profile with this result', last: true),
+                _Detail(label: 'Voting', value: '24 hours · closed ${dateTime(battle.votingEndsAt)}'),
+                _Detail(label: 'Clips', value: 'Back on both creators’ profiles with this result'),
               ],
             ),
           ),
@@ -189,31 +196,56 @@ class _RecordBody extends ConsumerWidget {
 }
 
 class _RecordClip extends StatelessWidget {
-  const _RecordClip({required this.clip, required this.percent, required this.result});
+  const _RecordClip({required this.clip, required this.percent, required this.result, required this.left});
 
   final BattleClip clip;
   final int? percent;
   final String result;
+  final bool left;
 
   @override
   Widget build(BuildContext context) {
     final t = context.tokens;
     final won = result == 'WON';
+    final lost = result == 'LOST';
+    final radius = left
+        ? const BorderRadius.only(topLeft: Radius.circular(28), topRight: Radius.circular(10), bottomRight: Radius.circular(10), bottomLeft: Radius.circular(12))
+        : const BorderRadius.only(topLeft: Radius.circular(10), topRight: Radius.circular(28), bottomRight: Radius.circular(12), bottomLeft: Radius.circular(10));
     return GestureDetector(
       onTap: clip.videoUrl == null ? null : () => ClipPlayerScreen.open(context, url: clip.videoUrl!, title: clip.title ?? 'Clip ${clip.side}', poster: clip.thumbnailUrl),
       child: Container(
-        foregroundDecoration: won ? BoxDecoration(borderRadius: BorderRadius.circular(18), border: Border.all(color: t.accentSecondary, width: 1.5)) : null,
+        foregroundDecoration: won ? BoxDecoration(borderRadius: radius, border: Border.all(color: t.accentSecondary, width: 2)) : null,
         child: ClipRRect(
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: radius,
           child: Stack(
             fit: StackFit.expand,
             children: [
-              Opacity(opacity: won || result == 'DRAW' ? 1 : 0.75, child: NetImage(clip.thumbnailUrl)),
-              const DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, stops: [0.4, 1], colors: [Color(0x00070611), Color(0xE0070611)]))),
-              const Center(child: PlayBadge(size: 40)),
+              NetImage(clip.thumbnailUrl),
+              const DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    stops: [0, 0.3, 0.55, 1],
+                    colors: [Color(0x80070611), Color(0x00070611), Color(0x00070611), Color(0xE6070611)],
+                  ),
+                ),
+              ),
+              if (lost) const ColoredBox(color: Color(0x66090811)),
+              const Center(child: PlayBadge(size: 48)),
               Positioned(left: 10, top: 10, child: ResultBadge(result: result)),
-              if (clip.isMine) Positioned(right: 10, top: 10, child: Text('You', style: ValorText.label.copyWith(color: t.onMedia))),
-              if (percent != null) Positioned(left: 12, bottom: 8, child: Text('$percent%', style: ValorText.screenTitle.copyWith(color: t.onMedia, fontSize: 30))),
+              if (clip.isMine)
+                Positioned(
+                  right: 10,
+                  top: 10,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                    decoration: BoxDecoration(color: const Color(0x99090811), borderRadius: BorderRadius.circular(8)),
+                    child: Text('You', style: ValorText.caption.copyWith(color: t.onMedia)),
+                  ),
+                ),
+              if (percent != null)
+                Positioned(left: 12, bottom: 14, child: Text('$percent%', style: ValorText.timer.copyWith(color: lost ? t.onMediaSecondary : t.onMedia))),
             ],
           ),
         ),
@@ -223,53 +255,64 @@ class _RecordClip extends StatelessWidget {
 }
 
 class _Creator extends StatelessWidget {
-  const _Creator({required this.clip, required this.role, required this.label});
+  const _Creator({required this.clip, required this.role, required this.label, this.won = false});
 
   final BattleClip clip;
   final String role;
   final String label;
+  final bool won;
 
   @override
   Widget build(BuildContext context) {
     final t = context.tokens;
+    final id = clip.player?.id;
     return Row(
       children: [
-        ValorAvatar(url: clip.player?.avatarUrl, name: clip.player?.username ?? '?'),
+        ValorAvatar(url: clip.player?.avatarUrl, name: clip.player?.username ?? '?', borderColor: won ? t.accentSecondary : null, borderWidth: won ? 1.5 : 1),
         const SizedBox(width: 8),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(clip.player?.username ?? 'Player', maxLines: 1, overflow: TextOverflow.ellipsis, style: ValorText.label.copyWith(color: t.textPrimary)),
-              Text(role, style: ValorText.caption.copyWith(color: role.contains('Winner') ? t.accentText : t.textSecondary)),
+              Text(role, maxLines: 1, overflow: TextOverflow.ellipsis, style: ValorText.caption.copyWith(color: won ? t.accentText : t.textMuted)),
             ],
           ),
         ),
+        if (id != null)
+          SizedBox(
+            width: 32,
+            height: 44,
+            child: IconButton(
+              padding: EdgeInsets.zero,
+              tooltip: 'View profile',
+              onPressed: () => GoRouter.of(context).push('/players/$id'),
+              icon: VIcon('chevron-right', size: 24, color: t.textSecondary),
+            ),
+          ),
       ],
     );
   }
 }
 
 class _Detail extends StatelessWidget {
-  const _Detail({required this.label, required this.value, this.last = false});
+  const _Detail({required this.label, required this.value});
 
   final String label;
   final String value;
-  final bool last;
 
   @override
   Widget build(BuildContext context) {
     final t = context.tokens;
     return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.symmetric(vertical: 10),
-      decoration: BoxDecoration(border: last ? null : Border(bottom: BorderSide(color: t.borderSubtle))),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      constraints: const BoxConstraints(minHeight: 60),
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      decoration: BoxDecoration(border: Border(bottom: BorderSide(color: t.borderSubtle))),
+      child: Row(
         children: [
-          Text(label, style: ValorText.caption.copyWith(color: t.textMuted)),
-          const SizedBox(height: 2),
-          Text(value, style: ValorText.label.copyWith(color: t.textPrimary)),
+          SizedBox(width: 92, child: Text(label, style: ValorText.secondary.copyWith(color: t.textSecondary))),
+          const SizedBox(width: 12),
+          Expanded(child: Text(value, textAlign: TextAlign.right, style: ValorText.label.copyWith(color: t.textPrimary))),
         ],
       ),
     );
@@ -347,7 +390,7 @@ class _RematchButton extends StatelessWidget {
             border: Border.all(color: enabled ? t.accentStroke : t.borderSubtle),
           ),
           child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-            VIcon('flash', size: 20, color: enabled ? t.textPrimary : t.disabledText),
+            VIcon('flash-bold', size: 20, color: enabled ? t.textPrimary : t.disabledText),
             const SizedBox(width: 8),
             Text('Rematch', style: ValorText.label.copyWith(color: enabled ? t.textPrimary : t.disabledText)),
           ]),
