@@ -859,6 +859,19 @@ class PopularityScreen extends ConsumerStatefulWidget {
 class _PopularityScreenState extends ConsumerState<PopularityScreen> {
   int _tab = 0;
   bool? _hideFriends;
+  bool? _hideGifts;
+
+  Future<void> _setHideGifts(bool hide) async {
+    setState(() => _hideGifts = hide);
+    try {
+      await ref.read(apiClientProvider).request<dynamic>('PATCH', '/v1/me', body: {'hideGiftCollection': hide});
+      ref.invalidate(myProfileProvider);
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _hideGifts = !hide);
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(ApiException.from(e).message)));
+    }
+  }
 
   Future<void> _setHideFriends(bool hide) async {
     setState(() => _hideFriends = hide);
@@ -890,6 +903,7 @@ class _PopularityScreenState extends ConsumerState<PopularityScreen> {
     final fromGifts = p?.sources['GIFT'] ?? 0;
     final friends = profile?.friendsJoined;
     final hideFriends = _hideFriends ?? profile?.hideReferralCount ?? true;
+    final hideGifts = _hideGifts ?? profile?.hideGiftCollection ?? false;
 
     Widget visibilityRow(String title, String sub, Widget trailing, {bool divider = true}) => Container(
       padding: const EdgeInsets.symmetric(vertical: 12),
@@ -1095,8 +1109,11 @@ class _PopularityScreenState extends ConsumerState<PopularityScreen> {
                                 ),
                                 divider: false,
                               ),
-                              // No API for collection visibility yet: shown on, not editable.
-                              visibilityRow('Gifts & stickers collection', 'On: other players see your collection. You can’t change this yet.', const ValorToggle(value: true)),
+                              visibilityRow(
+                                'Gifts & stickers collection',
+                                hideGifts ? 'Off: your collection is hidden from other players.' : 'On: other players see your collection.',
+                                ValorToggle(value: !hideGifts, onChanged: profile == null ? null : (on) => _setHideGifts(!on)),
+                              ),
                               visibilityRow(
                                 'Friends joined count',
                                 hideFriends ? 'Off: other players see “Hidden”.' : 'On: other players see how many friends joined.',

@@ -35,6 +35,7 @@ class Profile {
     this.inviteUrl,
     this.referralCode,
     this.hideReferralCount = true,
+    this.hideGiftCollection = false,
     this.referralPoints,
     this.referralPointsEarned,
     required this.mine,
@@ -61,6 +62,9 @@ class Profile {
   final String? referralCode;
   final bool hideReferralCount;
 
+  /// Mine only: hide my gifts & stickers collection from other players.
+  final bool hideGiftCollection;
+
   /// Mine only: popularity per friend who joins, and earned so far.
   final int? referralPoints;
   final int? referralPointsEarned;
@@ -83,6 +87,7 @@ class Profile {
     inviteUrl: j['inviteUrl'] as String?,
     referralCode: j['referralCode'] as String?,
     hideReferralCount: j['hideReferralCount'] != false,
+    hideGiftCollection: j['hideGiftCollection'] == true,
     referralPoints: (j['referralPoints'] as num?)?.toInt(),
     referralPointsEarned: (j['referralPointsEarned'] as num?)?.toInt(),
     mine: mine,
@@ -128,15 +133,38 @@ class BadgeItem {
 }
 
 class ClipComment {
-  const ClipComment({required this.id, required this.body, required this.createdAt, required this.user, required this.isMine});
+  const ClipComment({required this.id, required this.body, required this.createdAt, required this.user, required this.isMine, this.likesCount = 0, this.likedByMe = false});
   final String id;
   final String body;
   final DateTime createdAt;
   final PlayerSummary user;
   final bool isMine;
+  final int likesCount;
+  final bool likedByMe;
 
-  factory ClipComment.fromJson(Map<String, dynamic> j) =>
-      ClipComment(id: j['id'] as String, body: j['body'] as String, createdAt: _date(j['createdAt']), user: PlayerSummary.fromJson((j['user'] as Map).cast()), isMine: j['isMine'] == true);
+  factory ClipComment.fromJson(Map<String, dynamic> j) => ClipComment(
+    id: j['id'] as String,
+    body: j['body'] as String,
+    createdAt: _date(j['createdAt']),
+    user: PlayerSummary.fromJson((j['user'] as Map).cast()),
+    isMine: j['isMine'] == true,
+    likesCount: (j['likesCount'] as num?)?.toInt() ?? 0,
+    likedByMe: j['likedByMe'] == true,
+  );
+}
+
+/// GET /v1/me/referrals: a friend who joined with my invite (newest first).
+class Referral {
+  const Referral({required this.player, required this.joinedAt, required this.points});
+  final PlayerSummary player;
+  final DateTime joinedAt;
+  final int points;
+
+  factory Referral.fromJson(Map<String, dynamic> j) => Referral(
+    player: PlayerSummary.fromJson((j['player'] as Map).cast()),
+    joinedAt: _date(j['joinedAt']),
+    points: (j['points'] as num?)?.toInt() ?? 0,
+  );
 }
 
 class LeaderboardRow {

@@ -180,6 +180,12 @@ final blocksProvider = FutureProvider.autoDispose<List<BlockedPlayer>>((ref) asy
   ];
 });
 
+/// Friends who joined with my invite link, newest first.
+final referralsProvider = FutureProvider.autoDispose<List<Referral>>((ref) async {
+  final data = await ref.watch(apiClientProvider).get<List<dynamic>>('/v1/me/referrals');
+  return [for (final r in data) Referral.fromJson((r as Map).cast())];
+});
+
 // ── Phase 5: customization, gifts, popularity ──
 
 /// Frames, themes or avatars (kind = FRAME | THEME | AVATAR).

@@ -599,6 +599,21 @@ class _BentoTile extends StatelessWidget {
             ),
             if (hero) ...[
               const Center(child: PlayBadge(size: 48)),
+              // Result Badge: the clip won its last finished battle (the design shows WIN only).
+              if (clip.battleResult == 'WON')
+                Positioned(
+                  left: 16,
+                  top: 16,
+                  child: Container(
+                    padding: const EdgeInsets.fromLTRB(6, 3, 8, 3),
+                    decoration: BoxDecoration(borderRadius: BorderRadius.circular(8), gradient: t.ctaGradientFor(const Size(54, 22))),
+                    child: Row(mainAxisSize: MainAxisSize.min, children: [
+                      VIcon('crown-bold', size: 12, color: t.onAccent),
+                      const SizedBox(width: 4),
+                      Text('WIN', style: ValorText.overline.copyWith(color: t.onAccent)),
+                    ]),
+                  ),
+                ),
               if (duration != null) Positioned(right: 12, bottom: 12, child: tag(duration)),
               Positioned(
                 left: 16,

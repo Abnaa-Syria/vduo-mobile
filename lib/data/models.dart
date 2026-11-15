@@ -137,9 +137,15 @@ class FeedClip {
     this.waitingForOpponent = false,
     this.liveBattleId,
     this.description,
+    this.battleId,
+    this.battleResult,
   });
 
   final String? description;
+
+  /// The clip's last finished battle (null if none): its id and WON | LOST | TIE.
+  final String? battleId;
+  final String? battleResult;
 
   /// Only meaningful in the player's own gallery: the clip is waiting or in a live battle.
   final bool waitingForOpponent;
@@ -170,6 +176,8 @@ class FeedClip {
         createdAt: createdAt,
         waitingForOpponent: waitingForOpponent,
         liveBattleId: liveBattleId,
+        battleId: battleId,
+        battleResult: battleResult,
         game: game,
         owner: owner,
         likedByMe: likedByMe ?? this.likedByMe,
@@ -190,6 +198,8 @@ class FeedClip {
         likedByMe: j['likedByMe'] == true,
         waitingForOpponent: (j['live'] as Map?)?['waitingForOpponent'] == true,
         liveBattleId: (j['live'] as Map?)?['battleId'] as String?,
+        battleId: (j['battle'] as Map?)?['id'] as String?,
+        battleResult: (j['battle'] as Map?)?['result'] as String?,
       );
 }
 

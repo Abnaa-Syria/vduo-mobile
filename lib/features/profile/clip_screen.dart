@@ -314,11 +314,13 @@ class _ClipScreenState extends ConsumerState<ClipScreen> {
                         const SizedBox(width: 10),
                         Expanded(
                           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                            Text('${c.user.username}  ·  ${timeAgo(c.createdAt)}', style: ValorText.caption.copyWith(color: t.textMuted)),
+                            Text(_commentMeta(c), style: ValorText.caption.copyWith(color: t.textMuted)),
                             const SizedBox(height: 2),
-                            Text(c.body, style: ValorText.secondary.copyWith(color: t.textPrimary)),
+                            Text(c.body, style: ValorText.secondary.copyWith(color: t.textPrimary, fontWeight: FontWeight.w500)),
                           ]),
                         ),
+                        const SizedBox(width: 8),
+                        CommentLikeButton(clipId: clip.id, comment: c),
                       ]),
                       const SizedBox(height: 14),
                     ],
@@ -586,24 +588,13 @@ class _CommentsSheetState extends ConsumerState<CommentsSheet> {
                                     const SizedBox(width: 12),
                                     Expanded(
                                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                                        Text(
-                                          c.isMine ? '${c.user.username} · You · ${timeAgo(c.createdAt).toLowerCase()}' : '${c.user.username}  ·  ${timeAgo(c.createdAt)}',
-                                          style: ValorText.caption.copyWith(color: t.textMuted),
-                                        ),
+                                        Text(_commentMeta(c), style: ValorText.caption.copyWith(color: t.textMuted)),
                                         const SizedBox(height: 2),
-                                        Text(c.body, style: ValorText.secondary.copyWith(color: t.textPrimary)),
+                                        Text(c.body, style: ValorText.secondary.copyWith(color: t.textPrimary, fontWeight: FontWeight.w500)),
                                       ]),
                                     ),
-                                    SizedBox(
-                                      width: 32,
-                                      height: 44,
-                                      child: IconButton(
-                                        padding: EdgeInsets.zero,
-                                        onPressed: () => _actions(c, canDelete),
-                                        icon: VIcon('more', size: 18, color: t.textMuted),
-                                        tooltip: 'Comment options',
-                                      ),
-                                    ),
+                                    const SizedBox(width: 8),
+                                    CommentLikeButton(clipId: widget.clip.id, comment: c),
                                   ],
                                 ),
                               );
@@ -664,6 +655,94 @@ class _CommentsSheetState extends ConsumerState<CommentsSheet> {
               ),
             ]),
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// "Name · 1d", or "Name · You · 1d" on my own comment.
+String _commentMeta(ClipComment c) => c.isMine ? '${c.user.username} · You · ${timeAgo(c.createdAt).toLowerCase()}' : '${c.user.username} · ${timeAgo(c.createdAt)}';
+
+/// Comment like column (32×44): heart over the count. Toggles optimistically, reverts on error.
+class CommentLikeButton extends ConsumerStatefulWidget {
+  const CommentLikeButton({super.key, required this.clipId, required this.comment});
+
+  final String clipId;
+  final ClipComment comment;
+
+  @override
+  ConsumerState<CommentLikeButton> createState() => _CommentLikeButtonState();
+}
+
+class _CommentLikeButtonState extends ConsumerState<CommentLikeButton> {
+  late bool _liked = widget.comment.likedByMe;
+  late int _count = widget.comment.likesCount;
+  bool _busy = false;
+
+  @override
+  void didUpdateWidget(CommentLikeButton old) {
+    super.didUpdateWidget(old);
+    if (!_busy && (old.comment.likedByMe != widget.comment.likedByMe || old.comment.likesCount != widget.comment.likesCount || old.comment.id != widget.comment.id)) {
+      _liked = widget.comment.likedByMe;
+      _count = widget.comment.likesCount;
+    }
+  }
+
+  Future<void> _toggle() async {
+    if (_busy) return;
+    final (beforeLiked, beforeCount) = (_liked, _count);
+    final like = !_liked;
+    setState(() {
+      _busy = true;
+      _liked = like;
+      _count = like ? _count + 1 : (_count > 0 ? _count - 1 : 0);
+    });
+    try {
+      final api = ref.read(apiClientProvider);
+      final path = '/v1/clips/${widget.clipId}/comments/${widget.comment.id}/like';
+      final res = like ? await api.post<Json>(path) : await api.delete<Json>(path);
+      if (mounted) {
+        setState(() {
+          _liked = res['likedByMe'] == true;
+          _count = (res['likesCount'] as num?)?.toInt() ?? _count;
+        });
+      }
+      // Keep the clip preview and the comments sheet in sync.
+      ref.invalidate(commentsProvider(widget.clipId));
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          _liked = beforeLiked;
+          _count = beforeCount;
+        });
+        _toast(context, ApiException.from(e).message);
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.tokens;
+    return Semantics(
+      button: true,
+      label: _liked ? 'Unlike comment' : 'Like comment',
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: _toggle,
+        child: SizedBox(
+          width: 32,
+          height: 44,
+          child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+            VIcon(_liked ? 'heart-bold' : 'heart', size: 16, color: _liked ? t.accentText : t.textMuted),
+            const SizedBox(height: 2),
+            SizedBox(
+              height: 16,
+              child: _count == 0 ? null : Text(formatCount(_count), maxLines: 1, style: ValorText.caption.copyWith(color: t.textMuted)),
+            ),
+          ]),
         ),
       ),
     );
