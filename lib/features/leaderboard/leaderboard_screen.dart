@@ -419,10 +419,8 @@ class _Plinth extends StatelessWidget {
         borderRadius: spot.radius,
         gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, stops: const [0, 0.45, 1], colors: [spot.top, _pick(context.tokens, const Color(0xFF151124), context.tokens.cardBottom), context.tokens.bg]),
       ),
-      foregroundDecoration: BoxDecoration(
-        borderRadius: spot.radius,
-        border: Border.all(color: spot.border),
-      ),
+      // Rim: fades out toward the floor, no bottom edge (Figma: the plinth melts into the podium glow).
+      foregroundDecoration: _FadingRim(color: spot.border, radius: spot.radius),
       child: Stack(
         clipBehavior: Clip.none,
         children: [
@@ -610,4 +608,42 @@ class _Box extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => child;
+}
+
+/// A 1px rounded-top rim whose colour fades to nothing at the bottom, with no bottom edge.
+class _FadingRim extends Decoration {
+  const _FadingRim({required this.color, required this.radius});
+  final Color color;
+  final BorderRadius radius;
+
+  @override
+  BoxPainter createBoxPainter([VoidCallback? onChanged]) => _FadingRimPainter(this);
+}
+
+class _FadingRimPainter extends BoxPainter {
+  _FadingRimPainter(this.d);
+  final _FadingRim d;
+
+  @override
+  void paint(Canvas canvas, Offset offset, ImageConfiguration configuration) {
+    final r = (offset & configuration.size!).deflate(0.5);
+    final tl = d.radius.topLeft.x, tr = d.radius.topRight.x;
+    final path = Path()
+      ..moveTo(r.left, r.bottom)
+      ..lineTo(r.left, r.top + tl)
+      ..arcToPoint(Offset(r.left + tl, r.top), radius: Radius.circular(tl))
+      ..lineTo(r.right - tr, r.top)
+      ..arcToPoint(Offset(r.right, r.top + tr), radius: Radius.circular(tr))
+      ..lineTo(r.right, r.bottom);
+    final paint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1
+      ..shader = LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        stops: const [0, 0.55, 1],
+        colors: [d.color, d.color.withValues(alpha: d.color.a * 0.45), d.color.withValues(alpha: 0)],
+      ).createShader(r);
+    canvas.drawPath(path, paint);
+  }
 }
