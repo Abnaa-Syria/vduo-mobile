@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'app/router.dart';
+import 'core/push/push_controller.dart';
 import 'core/theme/app_theme.dart';
 import 'core/theme/theme_controller.dart';
 import 'data/providers.dart';
@@ -11,12 +12,14 @@ import 'features/auth/auth_controller.dart';
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
   SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
-  SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
-    statusBarColor: Colors.transparent,
-    statusBarIconBrightness: Brightness.light,
-    systemNavigationBarColor: Colors.transparent,
-    systemNavigationBarIconBrightness: Brightness.light,
-  ));
+  SystemChrome.setSystemUIOverlayStyle(
+    const SystemUiOverlayStyle(
+      statusBarColor: Colors.transparent,
+      statusBarIconBrightness: Brightness.light,
+      systemNavigationBarColor: Colors.transparent,
+      systemNavigationBarIconBrightness: Brightness.light,
+    ),
+  );
   SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
   // Screens show their own "Try again"; no silent automatic retries.
   runApp(ProviderScope(retry: (_, _) => null, child: const ValorApp()));
@@ -28,8 +31,12 @@ class ValorApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     // A different player (or nobody) is signed in: drop everything loaded for the previous one.
+    // Push notifications: start once, then follow whoever is signed in.
+    ref.read(pushProvider).init();
     ref.listen(authProvider, (previous, next) {
+      if (previous?.welcome != null && next.welcome == null) ref.read(pushProvider).syncWithAuth();
       if (previous?.user?.id == next.user?.id && previous?.status == next.status) return;
+      ref.read(pushProvider).syncWithAuth();
       ref.invalidate(walletProvider);
       ref.invalidate(unreadCountProvider);
       ref.invalidate(featuredBattleProvider);

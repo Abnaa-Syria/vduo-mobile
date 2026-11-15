@@ -11,6 +11,7 @@ import '../../ui/valor_button.dart';
 import '../../ui/valor_sheets.dart';
 import '../../ui/valor_widgets.dart';
 import '../auth/auth_controller.dart';
+import 'notification_target.dart';
 
 /// Notification centre — the list under the bell (PRD FR-NOT-1, §21.4; not drawn in Figma,
 /// built from the VALOR components). Tapping an item opens what it is about.
@@ -48,30 +49,14 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
       setState(() => _readLocally.add(n.id));
       _markRead([n.id]);
     }
-    final d = n.data;
-    String? route;
-    // Gift notifications carry the gift: open "You received a gift" (design 28).
-    if (n.type == 'GIFT_RECEIVED' && d['gift'] is Map) {
-      context.push('/gifts/received', extra: d);
-      return;
-    }
-    if (d['rematchId'] != null) {
-      route = '/rematches/${d['rematchId']}';
-    } else if (n.type == 'BATTLE_RESULT' && d['battleId'] != null) {
-      route = '/battles/${d['battleId']}';
-    } else if (d['battleId'] != null) {
-      route = '/battles/${d['battleId']}';
-    } else if (d['ticketId'] != null) {
-      route = '/entries/${d['ticketId']}';
-    } else if (n.type == 'BADGE_EARNED' || n.type == 'FRIEND_JOINED' || n.type == 'GIFT_RECEIVED') {
-      ref.read(shellTabProvider.notifier).go(4);
-      context.go('/');
-      return;
-    }
-    if (route != null) {
-      context.push(route);
-    } else {
+    final target = notificationTarget(n.type, n.data);
+    if (target == null) {
       _showFull(n);
+    } else if (target.tab != null) {
+      ref.read(shellTabProvider.notifier).go(target.tab!);
+      context.go('/');
+    } else {
+      context.push(target.route!, extra: target.extra);
     }
   }
 
@@ -100,7 +85,13 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
       backgroundColor: t.bg,
       body: Stack(
         children: [
-          Positioned(left: -60, top: -100, width: 520, height: 380, child: SvgPicture.asset('assets/images/ambient-top-left.svg', fit: BoxFit.fill, colorFilter: context.tokens.ambientFilter('ambient-top-left'))),
+          Positioned(
+            left: -60,
+            top: -100,
+            width: 520,
+            height: 380,
+            child: SvgPicture.asset('assets/images/ambient-top-left.svg', fit: BoxFit.fill, colorFilter: context.tokens.ambientFilter('ambient-top-left')),
+          ),
           RefreshIndicator(
             color: t.accentSecondary,
             backgroundColor: t.surfaceRaised,
@@ -118,7 +109,11 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                   padding: EdgeInsets.only(top: padding.top + 4, left: 6, right: 8),
                   child: Row(
                     children: [
-                      IconButton(tooltip: 'Back', onPressed: () => context.pop(), icon: SvgPicture.asset('assets/icons/chevron-left.svg', width: 24, colorFilter: ColorFilter.mode(t.textPrimary, BlendMode.srcIn))),
+                      IconButton(
+                        tooltip: 'Back',
+                        onPressed: () => context.pop(),
+                        icon: SvgPicture.asset('assets/icons/chevron-left.svg', width: 24, colorFilter: ColorFilter.mode(t.textPrimary, BlendMode.srcIn)),
+                      ),
                       const Spacer(),
                       if (anyUnread)
                         TextButton(
@@ -128,7 +123,10 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                     ],
                   ),
                 ),
-                const Padding(padding: EdgeInsets.fromLTRB(16, 4, 16, 16), child: PageTitle(overline: 'Activity', title: 'Notifications', subtitle: 'Battles, rematches, gifts and news from VALOR.')),
+                const Padding(
+                  padding: EdgeInsets.fromLTRB(16, 4, 16, 16),
+                  child: PageTitle(overline: 'Activity', title: 'Notifications', subtitle: 'Battles, rematches, gifts and news from VALOR.'),
+                ),
                 ...async.when(
                   skipLoadingOnRefresh: true,
                   loading: () => [const PageLoading()],
@@ -207,19 +205,38 @@ class _NotificationTile extends StatelessWidget {
                     children: [
                       Row(
                         children: [
-                          Expanded(child: Text(n.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: ValorText.label.copyWith(color: t.textPrimary))),
+                          Expanded(
+                            child: Text(
+                              n.title,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: ValorText.label.copyWith(color: t.textPrimary),
+                            ),
+                          ),
                           const SizedBox(width: 8),
                           Text(timeAgo(n.createdAt), style: ValorText.caption.copyWith(color: t.textMuted)),
                         ],
                       ),
                       const SizedBox(height: 2),
-                      Text(n.body, maxLines: 3, overflow: TextOverflow.ellipsis, style: ValorText.secondary.copyWith(color: t.textSecondary)),
+                      Text(
+                        n.body,
+                        maxLines: 3,
+                        overflow: TextOverflow.ellipsis,
+                        style: ValorText.secondary.copyWith(color: t.textSecondary),
+                      ),
                     ],
                   ),
                 ),
                 if (unread) ...[
                   const SizedBox(width: 8),
-                  Padding(padding: const EdgeInsets.only(top: 6), child: Container(width: 8, height: 8, decoration: const BoxDecoration(color: Color(0xFFFF7A59), shape: BoxShape.circle))),
+                  Padding(
+                    padding: const EdgeInsets.only(top: 6),
+                    child: Container(
+                      width: 8,
+                      height: 8,
+                      decoration: const BoxDecoration(color: Color(0xFFFF7A59), shape: BoxShape.circle),
+                    ),
+                  ),
                 ],
               ],
             ),

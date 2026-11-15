@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/api/api_client.dart';
 import '../../core/storage/session_storage.dart';
+import '../../core/push/push_controller.dart';
 
 class AppUser {
   const AppUser({required this.id, required this.username, required this.email, this.avatarUrl, this.popularity = 0, this.referralCode});
@@ -124,6 +125,8 @@ class AuthController extends Notifier<AuthState> {
   Future<void> forgotPassword(String email) => _api.post<Map<String, dynamic>>('/v1/auth/forgot-password', body: {'email': email}, auth: false);
 
   Future<void> logout() async {
+    // While still signed in: stop pushes to this phone for the player who is leaving.
+    await ref.read(pushProvider).unregister();
     final refresh = await _storage.refreshToken();
     if (refresh != null) {
       try {

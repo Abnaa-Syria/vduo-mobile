@@ -139,7 +139,7 @@ class ApiClient {
   Future<T> get<T>(String path, {Map<String, dynamic>? query}) => request<T>('GET', path, query: query);
   Future<T> post<T>(String path, {Object? body, Map<String, String>? headers, bool auth = true}) =>
       request<T>('POST', path, body: body, headers: headers, auth: auth);
-  Future<T> delete<T>(String path) => request<T>('DELETE', path);
+  Future<T> delete<T>(String path, {Object? body}) => request<T>('DELETE', path, body: body);
 
   /// Multipart upload (video + fields) with progress 0..1. No receive timeout: big files take time.
   Future<T> upload<T>(

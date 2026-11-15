@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "888257511154",
+    "project_id": "valor-d81ea",
+    "storage_bucket": "valor-d81ea.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:888257511154:android:2b914486b45df34d4d1a6b",
+        "android_client_info": {
+          "package_name": "app.valor.valor"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBTCx_neVH8oTdjHaeTdYh7qDpsW-R60RE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
