@@ -44,51 +44,62 @@ class _Spot {
   final double numberSize;
 }
 
-const _first = _Spot(
-  top: Color(0xFF3A2A66),
-  border: Color(0xB3E8C27A),
-  number: [Color(0xFFF6DFA6), Color(0xFFC9973F)],
-  plinth: Rect.fromLTWH(132, 196, 126, 156),
-  radius: BorderRadius.vertical(top: Radius.circular(28)),
-  ringTop: 45,
-  ring: 98,
-  ringStroke: [Color(0xFFF6DFA6), Color(0xFFC9973F)],
-  ringWidth: 2,
-  ringGlow: Color(0x59E8C27A),
-  ringBlur: 11,
-  light: Color(0xFFE8C27A),
-  numberSize: 64,
-);
-const _second = _Spot(
-  top: Color(0xFF2C2350),
-  border: Color(0xB3B38BFF),
-  number: [Color(0xFFE4D8FF), Color(0xFF8E6CD8)],
-  plinth: Rect.fromLTWH(16, 248, 108, 104),
-  radius: BorderRadius.only(topLeft: Radius.circular(28), topRight: Radius.circular(10)),
-  ringTop: 123,
-  ring: 76,
-  ringStroke: [Color(0xFFB38BFF), Color(0xFFB38BFF)],
-  ringWidth: 1.5,
-  ringGlow: Color(0x737C3AED),
-  ringBlur: 9,
-  light: Color(0xFFB38BFF),
-  numberSize: 48,
-);
-const _third = _Spot(
-  top: Color(0xFF2A1F45),
-  border: Color(0xB3DD58B2),
-  number: [Color(0xFFF4C6E4), Color(0xFFB04A92)],
-  plinth: Rect.fromLTWH(266, 272, 108, 80),
-  radius: BorderRadius.only(topLeft: Radius.circular(10), topRight: Radius.circular(28)),
-  ringTop: 147,
-  ring: 76,
-  ringStroke: [Color(0xFFDD58B2), Color(0xFFDD58B2)],
-  ringWidth: 1.5,
-  ringGlow: Color(0x59DD58B2),
-  ringBlur: 9,
-  light: Color(0xFFDD58B2),
-  numberSize: 48,
-);
+/// Figma 13 values are VALOR Night. Other themes swap the violet / magenta / indigo for their own
+/// accent colours; #1 keeps its gold (the winner's colour in every theme).
+bool _isNight(ValorTokens t) => t.accent == ValorTokens.night.accent && t.accentSecondary == ValorTokens.night.accentSecondary;
+
+/// [night] in VALOR Night, otherwise [themed].
+Color _pick(ValorTokens t, Color night, Color themed) => _isNight(t) ? night : themed;
+
+Color _light(Color c, double amount) => Color.lerp(c, const Color(0xFFFFFFFF), amount)!;
+
+List<_Spot> _spots(ValorTokens t) => [
+      _Spot(
+        top: _pick(t, const Color(0xFF3A2A66), t.hero1),
+        border: const Color(0xB3E8C27A),
+        number: const [Color(0xFFF6DFA6), Color(0xFFC9973F)],
+        plinth: const Rect.fromLTWH(132, 196, 126, 156),
+        radius: const BorderRadius.vertical(top: Radius.circular(28)),
+        ringTop: 45,
+        ring: 98,
+        ringStroke: const [Color(0xFFF6DFA6), Color(0xFFC9973F)],
+        ringWidth: 2,
+        ringGlow: const Color(0x59E8C27A),
+        ringBlur: 11,
+        light: const Color(0xFFE8C27A),
+        numberSize: 64,
+      ),
+      _Spot(
+        top: _pick(t, const Color(0xFF2C2350), t.cardAccentTop2),
+        border: t.accentSecondary.withValues(alpha: 0.7),
+        number: [_pick(t, const Color(0xFFE4D8FF), _light(t.accentSecondary, 0.65)), _pick(t, const Color(0xFF8E6CD8), t.accentSecondary)],
+        plinth: const Rect.fromLTWH(16, 248, 108, 104),
+        radius: const BorderRadius.only(topLeft: Radius.circular(28), topRight: Radius.circular(10)),
+        ringTop: 123,
+        ring: 76,
+        ringStroke: [t.accentSecondary, t.accentSecondary],
+        ringWidth: 1.5,
+        ringGlow: t.accent.withValues(alpha: 0.45),
+        ringBlur: 9,
+        light: t.accentSecondary,
+        numberSize: 48,
+      ),
+      _Spot(
+        top: _pick(t, const Color(0xFF2A1F45), t.cardMagentaTop),
+        border: _pick(t, const Color(0xB3DD58B2), t.accent.withValues(alpha: 0.7)),
+        number: [_pick(t, const Color(0xFFF4C6E4), _light(t.accent, 0.6)), _pick(t, const Color(0xFFB04A92), t.accent)],
+        plinth: const Rect.fromLTWH(266, 272, 108, 80),
+        radius: const BorderRadius.only(topLeft: Radius.circular(10), topRight: Radius.circular(28)),
+        ringTop: 147,
+        ring: 76,
+        ringStroke: [_pick(t, const Color(0xFFDD58B2), t.accent), _pick(t, const Color(0xFFDD58B2), t.accent)],
+        ringWidth: 1.5,
+        ringGlow: _pick(t, const Color(0x59DD58B2), t.accent.withValues(alpha: 0.35)),
+        ringBlur: 9,
+        light: _pick(t, const Color(0xFFDD58B2), t.accent),
+        numberSize: 48,
+      ),
+    ];
 
 /// Figma 13 — Leaderboard tab: weekly / monthly, podium for the top three, rankings card, my row pinned.
 class LeaderboardScreen extends ConsumerStatefulWidget {
@@ -162,7 +173,7 @@ class _LeaderboardScreenState extends ConsumerState<LeaderboardScreen> {
                       child: Container(
                         decoration: BoxDecoration(
                           borderRadius: ContentCard.corners(Corner.bottomLeft),
-                          gradient: const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF1A1529), Color(0xFF110F1A)]),
+                          gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [_pick(t, const Color(0xFF1A1529), t.cardTop), t.cardBottom]),
                           border: Border.all(color: t.rimStart),
                         ),
                         child: Column(
@@ -224,12 +235,12 @@ class _ArenaLight extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Positioned(
+    return Positioned(
       left: -65,
       top: 60,
       width: 520,
       height: 420,
-      child: IgnorePointer(child: CustomPaint(painter: _BlurPainter.ellipse(Color(0x6B3548A2), 60))),
+      child: IgnorePointer(child: CustomPaint(painter: _BlurPainter.ellipse(_pick(context.tokens, const Color(0xFF3548A2), context.tokens.accent).withValues(alpha: 0.42), 60))),
     );
   }
 }
@@ -281,7 +292,8 @@ class _Podium extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.tokens;
     LeaderboardRow? at(int i) => rows.length > i ? rows[i] : null;
-    final spots = [(at(1), _second, 2), (at(0), _first, 1), (at(2), _third, 3)];
+    final sp = _spots(t);
+    final spots = [(at(1), sp[1], 2), (at(0), sp[0], 1), (at(2), sp[2], 3)];
     return Center(
       child: FittedBox(
         fit: BoxFit.scaleDown,
@@ -292,21 +304,21 @@ class _Podium extends StatelessWidget {
             clipBehavior: Clip.hardEdge,
             children: [
               // Spotlight on #1: 146×204 trapezoid, violet 0 → 20% → 0, blur 9.
-              const Positioned(
+              Positioned(
                 left: 122,
                 top: 0,
                 width: 146,
                 height: 204,
                 child: CustomPaint(
                   painter: _BlurPainter.spotlight(
-                    [50, 96, 146, 0],
-                    LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, stops: [0, 0.55, 1], colors: [Color(0x00B38BFF), Color(0x33B38BFF), Color(0x00B38BFF)]),
+                    const [50, 96, 146, 0],
+                    LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, stops: const [0, 0.55, 1], colors: [t.accentSecondary.withValues(alpha: 0), t.accentSecondary.withValues(alpha: 0.2), t.accentSecondary.withValues(alpha: 0)]),
                     9,
                   ),
                 ),
               ),
               // Podium glow: 360×160 ellipse, #7C3AED at 28%, blur 35.
-              const Positioned(left: 15, top: 214, width: 360, height: 160, child: CustomPaint(painter: _BlurPainter.ellipse(Color(0x477C3AED), 35))),
+              Positioned(left: 15, top: 214, width: 360, height: 160, child: CustomPaint(painter: _BlurPainter.ellipse(t.accent.withValues(alpha: 0.28), 35))),
               for (final (row, spot, rank) in spots) ...[
                 Positioned.fromRect(
                   rect: spot.plinth,
@@ -384,7 +396,7 @@ class _Ring extends StatelessWidget {
         boxShadow: [BoxShadow(color: spot.ringGlow, blurRadius: spot.ringBlur * 2)],
       ),
       child: Container(
-        decoration: const BoxDecoration(shape: BoxShape.circle, color: Color(0xFF090811)),
+        decoration: BoxDecoration(shape: BoxShape.circle, color: context.tokens.bg),
         alignment: Alignment.center,
         child: ValorAvatar(url: row.player.avatarUrl, name: row.player.username, size: spot.ring - 10, borderWidth: 0, borderColor: const Color(0x00000000)),
       ),
@@ -405,7 +417,7 @@ class _Plinth extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
         borderRadius: spot.radius,
-        gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, stops: const [0, 0.45, 1], colors: [spot.top, const Color(0xFF151124), const Color(0xFF090811)]),
+        gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, stops: const [0, 0.45, 1], colors: [spot.top, _pick(context.tokens, const Color(0xFF151124), context.tokens.cardBottom), context.tokens.bg]),
       ),
       foregroundDecoration: BoxDecoration(
         borderRadius: spot.radius,
@@ -535,8 +547,8 @@ class _PinnedMe extends StatelessWidget {
           height: 64,
           decoration: BoxDecoration(
             borderRadius: ContentCard.corners(Corner.topLeft),
-            gradient: const LinearGradient(colors: [Color(0xFF2B1D55), Color(0xFF1A1529)]),
-            border: Border.all(color: const Color(0xCCB38BFF)),
+            gradient: LinearGradient(colors: [_pick(t, const Color(0xFF2B1D55), t.cardAccentTop2), _pick(t, const Color(0xFF1A1529), t.cardTop)]),
+            border: Border.all(color: t.accentSecondary.withValues(alpha: 0.8)),
           ),
           child: Row(
             children: [

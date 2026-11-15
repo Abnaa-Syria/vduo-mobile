@@ -50,7 +50,7 @@ class ScreenHeader extends StatelessWidget {
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            SizedBox(height: top + (back ? 4 : 18)),
+            SizedBox(height: top + (back ? 4 : 7)), // tab page (Figma 13): title top 13 below the status bar
             if (back)
               Padding(
                 padding: const EdgeInsets.only(left: 6),

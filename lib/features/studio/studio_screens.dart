@@ -19,11 +19,20 @@ String _priceFrom(List<Cosmetic> items) {
 }
 
 /// Figma card fill: cardTop → cardBottom with the 0.14 rim (active: violet 1.5px).
-BoxDecoration _card(ValorTokens t, {required double radius, bool active = false, Color activeColor = const Color(0xB3B38BFF)}) => BoxDecoration(
+BoxDecoration _card(ValorTokens t, {required double radius, bool active = false, Color? activeColor, bool border = true}) => BoxDecoration(
   borderRadius: BorderRadius.circular(radius),
   gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [t.cardTop, t.cardBottom]),
-  border: Border.all(color: active ? activeColor : t.rimStart, width: active ? 1.5 : 1),
+  border: border ? _rimBorder(t, active: active, activeColor: activeColor) : null,
 );
+
+/// The card rim on its own, for cards whose content runs edge to edge (paint it as a
+/// foregroundDecoration so the content can't cover it at the rounded corners).
+BoxDecoration _cardRim(ValorTokens t, {required double radius, bool active = false}) =>
+    BoxDecoration(borderRadius: BorderRadius.circular(radius), border: _rimBorder(t, active: active));
+
+/// Active = the theme's accent (it used to be a fixed violet, wrong in other themes).
+Border _rimBorder(ValorTokens t, {bool active = false, Color? activeColor}) =>
+    Border.all(color: active ? (activeColor ?? t.accentSecondary.withValues(alpha: 0.7)) : t.rimStart, width: active ? 1.5 : 1);
 
 /// Section heading: title, subtitle 4px below; "See all N" + chevron-right 16 (44 tall).
 Widget _section(BuildContext context, String title, String sub, {String? seeAll, String? route}) {
@@ -297,7 +306,7 @@ class _ActiveThemeCard extends StatelessWidget {
         decoration: BoxDecoration(color: k.bg, borderRadius: BorderRadius.circular(28)),
         foregroundDecoration: BoxDecoration(
           borderRadius: BorderRadius.circular(28),
-          border: Border.all(color: const Color(0x4DB38BFF)),
+          border: Border.all(color: k.accentSecondary.withValues(alpha: 0.3)),
         ),
         child: LayoutBuilder(
           builder: (context, c) {
@@ -375,7 +384,7 @@ class _CompactFrameTile extends StatelessWidget {
         width: 112,
         height: 152,
         padding: const EdgeInsets.fromLTRB(10, 7, 10, 0),
-        decoration: _card(t, radius: 16, active: item.active, activeColor: const Color(0x99B38BFF)),
+        decoration: _card(t, radius: 16, active: item.active, activeColor: t.accentSecondary.withValues(alpha: 0.6)),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -774,7 +783,8 @@ class ThemesScreen extends ConsumerWidget {
                       return Container(
                         height: 272,
                         clipBehavior: Clip.antiAlias,
-                        decoration: _card(t, radius: 24, active: it.active),
+                        decoration: _card(t, radius: 24, border: false),
+                        foregroundDecoration: _cardRim(t, radius: 24, active: it.active),
                         child: Column(
                           children: [
                             Container(
