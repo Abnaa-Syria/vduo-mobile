@@ -25,11 +25,15 @@ class AccountCreatedScreen extends ConsumerWidget {
     return Scaffold(
       backgroundColor: t.bg,
       body: ListView(
-        padding: EdgeInsets.fromLTRB(16, top + 24, 16, 24),
+        padding: EdgeInsets.fromLTRB(16, top, 16, 24),
         children: [
-          const Center(child: SuccessMedallion()),
+          // Figma: ring top 75 below the status bar, title 32 under the ring.
+          const SizedBox(
+            height: 75 + 112 + 32,
+            child: Stack(clipBehavior: Clip.none, children: [Positioned(left: 0, right: 0, top: 15, child: Center(child: SuccessMedallion()))]),
+          ),
           Text('You’re in, $name', textAlign: TextAlign.center, style: ValorText.screenTitle.copyWith(color: t.textPrimary)),
-          const SizedBox(height: 8),
+          const SizedBox(height: 6),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 8),
             child: Text(
@@ -42,18 +46,19 @@ class AccountCreatedScreen extends ConsumerWidget {
               style: ValorText.body.copyWith(color: t.textSecondary),
             ),
           ),
-          const SizedBox(height: 28),
+          const SizedBox(height: 22),
           DetailsCard(rows: [
             if (applied) DetailRow('Invited by', w!.inviter!) else if (invalid) const DetailRow('Referral', 'Not applied'),
             const DetailRow('Account', 'Created'),
-            if (applied) DetailRow('${w!.inviter} receives', '+${w.points} popularity', valueColor: t.accentText),
+            if (applied) DetailRow('${w!.inviter} receives', '+${w.points} popularity'),
           ]),
         ],
       ),
       bottomNavigationBar: SafeArea(
         top: false,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+          // Figma: the button sits 72 above the home-indicator area.
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 72),
           child: ValorButton(label: 'Start exploring', onPressed: () => ref.read(authProvider.notifier).finishWelcome()),
         ),
       ),
