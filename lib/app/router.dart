@@ -39,21 +39,34 @@ class _AuthListenable extends ChangeNotifier {
   }
 }
 
+/// Referral code from an invite link that arrived before sign-in state was known.
+String? _pendingInvite;
+
 final routerProvider = Provider<GoRouter>((ref) {
   return GoRouter(
     initialLocation: '/splash',
     refreshListenable: _AuthListenable(ref),
     redirect: (context, state) {
       final status = ref.read(authProvider).status;
-      final path = state.matchedLocation;
+      // Invite link (https://<api host>/i/<code>): remember the code until we know who's here.
+      final invite = RegExp(r'^/i/([A-Za-z0-9]{1,20})/?$').firstMatch(state.uri.path);
+      if (invite != null) _pendingInvite = invite.group(1)!.toUpperCase();
+      final path = invite != null ? '/i' : state.matchedLocation;
       switch (status) {
         case AuthStatus.loading:
           return path == '/splash' ? null : '/splash';
         case AuthStatus.onboarding:
           return path == '/onboarding' ? null : '/onboarding';
         case AuthStatus.signedOut:
+          final code = _pendingInvite;
+          if (code != null) {
+            _pendingInvite = null;
+            return '/sign-up?ref=${Uri.encodeQueryComponent(code)}';
+          }
           return _publicRoutes.contains(path) ? null : '/welcome';
         case AuthStatus.signedIn:
+          _pendingInvite = null; // already has an account: an invite link just opens the app
+          if (path == '/i') return '/';
           if (ref.read(authProvider).welcome != null) return path == '/account-created' ? null : '/account-created';
           return path == '/splash' || path == '/onboarding' || path == '/account-created' || _publicRoutes.contains(path) ? '/' : null;
       }
@@ -64,6 +77,8 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/welcome', pageBuilder: (_, _) => _fade(const WelcomeScreen())),
       GoRoute(path: '/login', builder: (_, _) => const LoginScreen()),
       GoRoute(path: '/account-created', pageBuilder: (_, _) => _fade(const AccountCreatedScreen())),
+      // Invite links are resolved in the redirect above; this only keeps the path valid.
+      GoRoute(path: '/i/:code', redirect: (_, _) => '/welcome'),
       GoRoute(path: '/sign-up', builder: (_, state) => SignUpScreen(referralCode: state.uri.queryParameters['ref'])),
       GoRoute(path: '/forgot-password', builder: (_, state) => ForgotPasswordScreen(initialEmail: state.extra as String?)),
       GoRoute(path: '/', pageBuilder: (_, _) => _fade(const ShellScreen())),
