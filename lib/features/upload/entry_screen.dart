@@ -134,6 +134,10 @@ class _EntryScreenState extends ConsumerState<EntryScreen> {
                               if (entry.waiting) ...[
                                 const SizedBox(height: 24),
                                 _HowMatching(game: entry.game.name),
+                              ] else if (entry.status == 'MATCHED') ...[
+                                // Figma 06a "What happens next".
+                                const SizedBox(height: 24),
+                                _HowMatching(game: entry.game.name, matched: true),
                               ],
                             ],
                           ),
@@ -283,19 +287,29 @@ class _MatchCard extends StatelessWidget {
 
 /// Figma "How matching works" (06 / 06c): a 4-step vertical stepper on a content card.
 class _HowMatching extends StatelessWidget {
-  const _HowMatching({required this.game});
+  const _HowMatching({required this.game, this.matched = false});
 
   final String game;
+
+  /// 06a (opponent found): "What happens next" instead of "How matching works".
+  final bool matched;
 
   @override
   Widget build(BuildContext context) {
     final t = context.tokens;
-    final steps = [
-      ('Searching now', 'Looking for a $game clip that fits your criteria.'),
-      ('Range may widen', 'If it takes a while, the rank range can widen. Game requirements stay the same.'),
-      ('Battle starts automatically', 'When a match is found, an anonymous 24-hour vote begins.'),
-      ('Back to your profile', 'When voting ends, your clip returns to your profile with the result.'),
-    ];
+    final steps = matched
+        ? [
+            ('Match found', 'Your clip is paired with a $game clip of the same weapon class and rank tier.'),
+            ('Anonymous vote', 'Voters see Clip A and Clip B only — no names, photos or stats.'),
+            ('Watch, don’t vote', 'You can follow your battle, but you can’t vote in it.'),
+            ('Names revealed at the end', 'Both creators and the final split appear when voting closes.'),
+          ]
+        : [
+            ('Searching now', 'Looking for a $game clip that fits your criteria.'),
+            ('Range may widen', 'If it takes a while, the rank range can widen. Game requirements stay the same.'),
+            ('Battle starts automatically', 'When a match is found, an anonymous 24-hour vote begins.'),
+            ('Back to your profile', 'When voting ends, your clip returns to your profile with the result.'),
+          ];
     Widget node(int i) => Container(
           width: 26,
           height: 26,
@@ -311,7 +325,7 @@ class _HowMatching extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('How matching works', style: ValorText.cardTitle.copyWith(color: t.textPrimary)),
+          Text(matched ? 'What happens next' : 'How matching works', style: ValorText.cardTitle.copyWith(color: t.textPrimary)),
           const SizedBox(height: 18),
           for (var i = 0; i < steps.length; i++)
             IntrinsicHeight(
