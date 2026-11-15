@@ -75,7 +75,8 @@ class AuthController extends Notifier<AuthState> {
           next = const AuthState(AuthStatus.signedIn); // offline: keep the session, load the profile later
         } else {
           await _storage.clearTokens();
-          next = const AuthState(AuthStatus.signedOut);
+          // The saved session was rejected (expired or revoked): say so on the login screen.
+          next = const AuthState(AuthStatus.signedOut, expired: true);
         }
       }
     } else {
@@ -134,6 +135,9 @@ class AuthController extends Notifier<AuthState> {
   }
 
   Future<void> sessionExpired() async {
+    // A request that was still in flight when the player signed out comes back 401: that is not
+    // an expired session, so don't show "Session ended" after a normal sign-out.
+    if (state.status != AuthStatus.signedIn) return;
     await _storage.clearTokens();
     state = const AuthState(AuthStatus.signedOut, expired: true);
   }

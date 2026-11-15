@@ -47,8 +47,12 @@ class ValorApp extends ConsumerWidget {
     });
     // The player's applied theme comes with their profile.
     ref.listen(myProfileProvider, (_, next) {
+      // While reloading after a sign-out the provider still holds the previous player's
+      // profile; only a signed-in player's own theme may be applied.
       final p = next.value;
-      if (p != null) ref.read(appThemeProvider.notifier).apply(p.theme);
+      if (p != null && !next.isLoading && ref.read(authProvider).status == AuthStatus.signedIn) {
+        ref.read(appThemeProvider.notifier).apply(p.theme);
+      }
     });
     final tokens = ref.watch(appThemeProvider);
     final dark = tokens.brightness == Brightness.dark;
