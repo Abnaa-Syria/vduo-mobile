@@ -56,6 +56,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
       ref.read(shellTabProvider.notifier).go(target.tab!);
       context.go('/');
     } else {
+      if (target.route == '/gifts/received') ref.invalidate(myProfileProvider);
       context.push(target.route!, extra: target.extra);
     }
   }

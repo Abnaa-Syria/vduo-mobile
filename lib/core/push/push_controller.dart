@@ -106,8 +106,14 @@ class PushController {
       _pendingOpen = m;
       return;
     }
-    _ref.invalidate(unreadCountProvider);
-    _ref.invalidate(notificationsProvider);
+    // Opening the push counts as reading it (as tapping it in the notification centre does).
+    final id = m.data['notificationId'];
+    if (id is String) {
+      _ref.read(apiClientProvider).post<Map<String, dynamic>>('/v1/notifications/read', body: {'ids': [id]}).then((_) {
+        _ref.invalidate(unreadCountProvider);
+        _ref.invalidate(notificationsProvider);
+      }, onError: (_) {});
+    }
     final router = _ref.read(routerProvider);
     final target = notificationTarget('${m.data['type'] ?? ''}', Map<String, dynamic>.from(m.data));
     if (target == null) {
@@ -116,6 +122,7 @@ class PushController {
       _ref.read(shellTabProvider.notifier).go(target.tab!);
       router.go('/');
     } else {
+      if (target.route == '/gifts/received') _ref.invalidate(myProfileProvider);
       router.push(target.route!, extra: target.extra);
     }
   }

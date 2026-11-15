@@ -798,7 +798,9 @@ class GiftReceivedScreen extends ConsumerWidget {
       );
     }
     final g = i.gift;
-    final after = ref.watch(myProfileProvider).value?.popularity;
+    // Wait for a fresh profile: a cached one predates this gift and would show the wrong "before".
+    final profile = ref.watch(myProfileProvider);
+    final after = profile.isLoading ? null : profile.value?.popularity;
     final gained = i.popularity ?? (g.popularityValue == null ? null : g.popularityValue! * i.quantity);
     final what = '${i.quantity > 1 ? '${i.quantity}× ' : 'a '}${g.name}';
 
