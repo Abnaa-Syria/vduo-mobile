@@ -50,6 +50,11 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
     }
     final d = n.data;
     String? route;
+    // Gift notifications carry the gift: open "You received a gift" (design 28).
+    if (n.type == 'GIFT_RECEIVED' && d['gift'] is Map) {
+      context.push('/gifts/received', extra: d);
+      return;
+    }
     if (d['rematchId'] != null) {
       route = '/rematches/${d['rematchId']}';
     } else if (n.type == 'BATTLE_RESULT' && d['battleId'] != null) {
