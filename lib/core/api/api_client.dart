@@ -76,9 +76,11 @@ class ApiClient {
         // Another request already refreshed the session while this one was in flight: just retry.
         final sent = (request.headers['Authorization'] as String?)?.replaceFirst('Bearer ', '');
         final current = await _storage.accessToken();
-        final refreshed = (current != null && sent != null && current != sent) || await _refresh();
-        if (!refreshed) {
-          await onSessionExpired();
+        final result = (current != null && sent != null && current != sent) ? _Refresh.done : await _refresh();
+        if (result != _Refresh.done) {
+          // Only a refresh token the server rejected ends the session; offline or a server
+          // error (e.g. while the API restarts) just fails this request.
+          if (result == _Refresh.rejected) await onSessionExpired();
           return handler.next(error);
         }
         request.extra['retried'] = true;
@@ -96,16 +98,19 @@ class ApiClient {
   final Future<void> Function() onSessionExpired;
   late final Dio _dio;
 
-  Future<bool> _refresh() async {
+  Future<_Refresh> _refresh() async {
     final refreshToken = await _storage.refreshToken();
-    if (refreshToken == null) return false;
+    if (refreshToken == null) return _Refresh.rejected;
     try {
       final res = await Dio(BaseOptions(baseUrl: AppConfig.apiUrl)).post('/v1/auth/refresh', data: {'refreshToken': refreshToken});
       final data = res.data['data'] as Map;
       await _storage.saveTokens(access: data['accessToken'] as String, refresh: data['refreshToken'] as String);
-      return true;
+      return _Refresh.done;
+    } on DioException catch (e) {
+      final status = e.response?.statusCode;
+      return status == 400 || status == 401 || status == 403 ? _Refresh.rejected : _Refresh.unavailable;
     } catch (_) {
-      return false;
+      return _Refresh.unavailable;
     }
   }
 
@@ -160,3 +165,6 @@ class ApiClient {
     }
   }
 }
+
+/// Outcome of a token refresh: new tokens, token refused by the server, or server unreachable.
+enum _Refresh { done, rejected, unavailable }

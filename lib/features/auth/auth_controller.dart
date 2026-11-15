@@ -71,8 +71,10 @@ class AuthController extends Notifier<AuthState> {
         final me = await _api.get<Map<String, dynamic>>('/v1/me');
         next = AuthState(AuthStatus.signedIn, user: AppUser.fromJson(me));
       } on ApiException catch (e) {
-        if (e.isNetwork) {
-          next = const AuthState(AuthStatus.signedIn); // offline: keep the session, load the profile later
+        // Only an explicit rejection (401/403) ends the session. Offline, a timeout or a server
+        // error (e.g. 502 while the API restarts) keeps it; the profile loads later.
+        if (e.status != 401 && e.status != 403) {
+          next = const AuthState(AuthStatus.signedIn);
         } else {
           await _storage.clearTokens();
           // The saved session was rejected (expired or revoked): say so on the login screen.
