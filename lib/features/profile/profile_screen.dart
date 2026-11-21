@@ -23,10 +23,14 @@ import 'report_sheet.dart';
 
 /// Figma 12 — My Profile (Profile tab), 12j — new player, 16 — Player Profile (public, [playerId] set).
 class ProfileScreen extends ConsumerWidget {
-  const ProfileScreen({super.key, this.playerId});
+  const ProfileScreen({super.key, this.playerId, this.standalone = false});
 
   /// Null = my own profile.
   final String? playerId;
+
+  /// My own profile opened as its own page (e.g. tapping my row on the leaderboard),
+  /// not as the Profile tab: it needs its own Scaffold and a back button.
+  final bool standalone;
 
   bool get _mine => playerId == null;
 
@@ -51,7 +55,7 @@ class ProfileScreen extends ConsumerWidget {
     final t = context.tokens;
     final me = ref.watch(authProvider).user?.id;
     // Opening my own id from a feed shows my profile, not a "public" copy of it.
-    if (!_mine && playerId == me) return const ProfileScreen();
+    if (!_mine && playerId == me) return const ProfileScreen(standalone: true);
 
     final async = _mine ? ref.watch(myProfileProvider) : ref.watch(playerProfileProvider(playerId!));
     final clips = ((_mine ? ref.watch(myClipsProvider) : ref.watch(playerClipsProvider(playerId!))).value ?? const <FeedClip>[]).where((c) => !c.isLive).toList();
@@ -68,7 +72,7 @@ class ProfileScreen extends ConsumerWidget {
             child: ListView(
               padding: EdgeInsets.only(bottom: padding.bottom + (_mine ? 120 : 110)),
               children: [
-                _Header(profile: p, mine: _mine, isNew: isNew),
+                _Header(profile: p, mine: _mine, isNew: isNew, back: !_mine || standalone),
                 const SizedBox(height: 20),
                 if (!isNew) ...[
                   Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: _WinRateCard(stats: p.battles)),
@@ -127,11 +131,11 @@ class ProfileScreen extends ConsumerWidget {
             ),
           );
 
-    if (_mine) return body;
+    if (_mine && !standalone) return body;
     return Scaffold(
       backgroundColor: t.bg,
       body: body,
-      bottomNavigationBar: p == null ? null : ActionBar(children: [ValorButton(label: 'Send a gift', icon: 'gift', onPressed: () => context.push('/gifts?to=$playerId'))]),
+      bottomNavigationBar: p == null || _mine ? null : ActionBar(children: [ValorButton(label: 'Send a gift', icon: 'gift', onPressed: () => context.push('/gifts?to=$playerId'))]),
     );
   }
 
@@ -209,11 +213,14 @@ class _ProfileError extends StatelessWidget {
 
 /// Cover (192 incl. status bar, bottom-right corner 36, violet re-light + grade) + identity block.
 class _Header extends ConsumerWidget {
-  const _Header({required this.profile, required this.mine, required this.isNew});
+  const _Header({required this.profile, required this.mine, required this.isNew, required this.back});
 
   final Profile profile;
   final bool mine;
   final bool isNew;
+
+  /// Show the back button (another player's profile, or my own opened as a page).
+  final bool back;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -274,7 +281,7 @@ class _Header extends ConsumerWidget {
             right: 16,
             child: Row(
               children: [
-                if (!mine) ghost('chevron-left', 'Back', () => context.pop()),
+                if (back) ghost('chevron-left', 'Back', () => context.pop()),
                 const Spacer(),
                 if (mine && !isNew) ...[
                   iconButton('brush', 'Customize', () => context.push('/studio')),
