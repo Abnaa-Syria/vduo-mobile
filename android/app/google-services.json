@@ -1,21 +1,21 @@
 {
   "project_info": {
-    "project_number": "888257511154",
-    "project_id": "valor-d81ea",
-    "storage_bucket": "valor-d81ea.firebasestorage.app"
+    "project_number": "520882119316",
+    "project_id": "vduo-26e17",
+    "storage_bucket": "vduo-26e17.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:888257511154:android:2b914486b45df34d4d1a6b",
+        "mobilesdk_app_id": "1:520882119316:android:6403996a87755c3f764a81",
         "android_client_info": {
-          "package_name": "app.valor.valor"
+          "package_name": "app.vduo.app"
         }
       },
       "oauth_client": [],
       "api_key": [
         {
-          "current_key": "AIzaSyBTCx_neVH8oTdjHaeTdYh7qDpsW-R60RE"
+          "current_key": "AIzaSyCzbAsBnSN6iuZzn2fK2YbkpAytUL1hzwo"
         }
       ],
       "services": {
