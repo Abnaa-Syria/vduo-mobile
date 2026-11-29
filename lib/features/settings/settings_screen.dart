@@ -7,15 +7,15 @@ import 'package:image_picker/image_picker.dart';
 
 import '../../core/api/api_client.dart';
 import '../../core/theme/app_theme.dart';
-import '../../core/theme/valor_tokens.dart';
+import '../../core/theme/vduo_tokens.dart';
 import '../../data/models.dart';
 import '../../data/providers.dart';
 import '../../ui/framed_avatar.dart';
 import '../../ui/screen_header.dart';
-import '../../ui/valor_button.dart';
-import '../../ui/valor_sheets.dart';
-import '../../ui/valor_text_field.dart';
-import '../../ui/valor_widgets.dart';
+import '../../ui/vduo_button.dart';
+import '../../ui/vduo_sheets.dart';
+import '../../ui/vduo_text_field.dart';
+import '../../ui/vduo_widgets.dart';
 import '../auth/auth_controller.dart';
 
 void _toast(BuildContext context, String text) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
@@ -37,15 +37,15 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   }
 
   Future<void> _changePhoto() async {
-    final source = await showValorSheet<ImageSource>(
+    final source = await showVduoSheet<ImageSource>(
       context,
       builder: (sheet) {
         final t = context.tokens;
         return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           const SheetHeading(overline: 'Profile photo', title: 'Choose a new photo'),
           const SizedBox(height: 12),
-          ListTile(leading: Icon(Icons.photo_library_outlined, color: t.textPrimary), title: Text('Choose from gallery', style: ValorText.label.copyWith(color: t.textPrimary)), onTap: () => Navigator.of(sheet).pop(ImageSource.gallery)),
-          ListTile(leading: Icon(Icons.photo_camera_outlined, color: t.textPrimary), title: Text('Take a photo', style: ValorText.label.copyWith(color: t.textPrimary)), onTap: () => Navigator.of(sheet).pop(ImageSource.camera)),
+          ListTile(leading: Icon(Icons.photo_library_outlined, color: t.textPrimary), title: Text('Choose from gallery', style: VduoText.label.copyWith(color: t.textPrimary)), onTap: () => Navigator.of(sheet).pop(ImageSource.gallery)),
+          ListTile(leading: Icon(Icons.photo_camera_outlined, color: t.textPrimary), title: Text('Take a photo', style: VduoText.label.copyWith(color: t.textPrimary)), onTap: () => Navigator.of(sheet).pop(ImageSource.camera)),
         ]);
       },
     );
@@ -74,7 +74,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   }
 
   Future<void> _editUsername(Profile p) async {
-    final saved = await showValorSheet<bool>(context, builder: (_) => _UsernameSheet(current: p.username));
+    final saved = await showVduoSheet<bool>(context, builder: (_) => _UsernameSheet(current: p.username));
     if (saved == true) {
       _profileChanged();
       if (mounted) _toast(context, 'Username updated');
@@ -82,14 +82,14 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   }
 
   Future<void> _logout() async {
-    final ok = await showValorSheet<bool>(
+    final ok = await showVduoSheet<bool>(
       context,
       builder: (sheet) => Column(children: [
-        const SheetHeading(overline: 'Sign out', title: 'Sign out of VALOR?', message: 'Your clips, credits and battles stay safe on your account.'),
+        const SheetHeading(overline: 'Sign out', title: 'Sign out of Vduo?', message: 'Your clips, credits and battles stay safe on your account.'),
         const SizedBox(height: 20),
-        ValorButton(label: 'Sign out', onPressed: () => Navigator.of(sheet).pop(true)),
+        VduoButton(label: 'Sign out', onPressed: () => Navigator.of(sheet).pop(true)),
         const SizedBox(height: 6),
-        ValorButton(label: 'Cancel', variant: ValorButtonVariant.ghost, onPressed: () => Navigator.of(sheet).pop(false)),
+        VduoButton(label: 'Cancel', variant: VduoButtonVariant.ghost, onPressed: () => Navigator.of(sheet).pop(false)),
       ]),
     );
     if (ok == true) await ref.read(authProvider.notifier).logout();
@@ -105,7 +105,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     Widget group(String title, List<Widget> rows) => Padding(
           padding: const EdgeInsets.fromLTRB(16, 18, 16, 0),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Padding(padding: const EdgeInsets.only(left: 4, bottom: 8), child: Text(title.toUpperCase(), style: ValorText.overline.copyWith(color: t.textMuted))),
+            Padding(padding: const EdgeInsets.only(left: 4, bottom: 8), child: Text(title.toUpperCase(), style: VduoText.overline.copyWith(color: t.textMuted))),
             Container(
               decoration: BoxDecoration(color: t.surface, borderRadius: BorderRadius.circular(22), border: Border.all(color: t.glassStroke)),
               child: Column(children: [
@@ -127,8 +127,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             decoration: BoxDecoration(color: (color ?? t.accentSecondary).withValues(alpha: 0.14), borderRadius: BorderRadius.circular(11)),
             child: Center(child: icon is String ? VIcon(icon, size: 20, color: color ?? t.accentSecondary) : Icon(icon as IconData, size: 19, color: color ?? t.accentSecondary)),
           ),
-          title: Text(title, style: ValorText.label.copyWith(color: color ?? t.textPrimary)),
-          subtitle: value == null ? null : Text(value, maxLines: 1, overflow: TextOverflow.ellipsis, style: ValorText.caption.copyWith(color: t.textSecondary)),
+          title: Text(title, style: VduoText.label.copyWith(color: color ?? t.textPrimary)),
+          subtitle: value == null ? null : Text(value, maxLines: 1, overflow: TextOverflow.ellipsis, style: VduoText.caption.copyWith(color: t.textSecondary)),
           trailing: trailing ?? (onTap == null ? null : VIcon('chevron-right', size: 20, color: t.textMuted)),
         );
 
@@ -170,10 +170,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     const SizedBox(width: 8),
                     Expanded(
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        Text(p.username, maxLines: 1, overflow: TextOverflow.ellipsis, style: ValorText.sectionTitle.copyWith(color: t.textPrimary)),
-                        if (p.email != null) Text(p.email!, maxLines: 1, overflow: TextOverflow.ellipsis, style: ValorText.caption.copyWith(color: t.textSecondary)),
+                        Text(p.username, maxLines: 1, overflow: TextOverflow.ellipsis, style: VduoText.sectionTitle.copyWith(color: t.textPrimary)),
+                        if (p.email != null) Text(p.email!, maxLines: 1, overflow: TextOverflow.ellipsis, style: VduoText.caption.copyWith(color: t.textSecondary)),
                         const SizedBox(height: 4),
-                        Text('Joined ${_monthYear(p.createdAt)}', style: ValorText.caption.copyWith(color: t.textMuted)),
+                        Text('Joined ${_monthYear(p.createdAt)}', style: VduoText.caption.copyWith(color: t.textMuted)),
                       ]),
                     ),
                   ]),
@@ -200,10 +200,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             ]),
             group('Account', [
               row(Icons.logout_rounded, 'Sign out', onTap: _logout),
-              row(Icons.delete_forever_outlined, 'Delete account', color: ValorTokens.error, onTap: () => showValorSheet<void>(context, builder: (_) => const _DeleteAccountSheet())),
+              row(Icons.delete_forever_outlined, 'Delete account', color: VduoTokens.error, onTap: () => showVduoSheet<void>(context, builder: (_) => const _DeleteAccountSheet())),
             ]),
             const SizedBox(height: 24),
-            Center(child: Text('VALOR · v1.0', style: ValorText.caption.copyWith(color: t.textMuted))),
+            Center(child: Text('Vduo · v1.0', style: VduoText.caption.copyWith(color: t.textMuted))),
           ],
         ],
       ),
@@ -264,7 +264,7 @@ class _UsernameSheetState extends ConsumerState<_UsernameSheet> {
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         const SheetHeading(overline: 'Username', title: 'Change your username', message: 'This is how other players see you in battles and on the leaderboard.'),
         const SizedBox(height: 16),
-        ValorTextField(
+        VduoTextField(
           label: 'Username',
           controller: _c,
           error: _error,
@@ -274,7 +274,7 @@ class _UsernameSheetState extends ConsumerState<_UsernameSheet> {
           inputFormatters: [LengthLimitingTextInputFormatter(20)],
         ),
         const SizedBox(height: 16),
-        ValorButton(label: 'Save', loading: _saving, onPressed: _save),
+        VduoButton(label: 'Save', loading: _saving, onPressed: _save),
       ]),
     );
   }
@@ -326,17 +326,17 @@ class _DeleteAccountSheetState extends ConsumerState<_DeleteAccountSheet> {
       padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         const SheetHeading(
-          icon: Icon(Icons.warning_amber_rounded, size: 44, color: ValorTokens.error),
+          icon: Icon(Icons.warning_amber_rounded, size: 44, color: VduoTokens.error),
           overline: 'Delete account',
           title: 'This can’t be undone',
           message: 'Your profile, clips, comments and remaining credits are removed permanently. Finished battles stay anonymous.',
         ),
         const SizedBox(height: 16),
-        ValorTextField(label: 'Password', controller: _password, password: true, error: _error, textInputAction: TextInputAction.done, onSubmitted: (_) => _delete()),
+        VduoTextField(label: 'Password', controller: _password, password: true, error: _error, textInputAction: TextInputAction.done, onSubmitted: (_) => _delete()),
         const SizedBox(height: 16),
-        ValorButton(label: 'Delete my account', loading: _busy, onPressed: _delete),
+        VduoButton(label: 'Delete my account', loading: _busy, onPressed: _delete),
         const SizedBox(height: 6),
-        ValorButton(label: 'Keep my account', variant: ValorButtonVariant.ghost, onPressed: () => Navigator.of(context).pop()),
+        VduoButton(label: 'Keep my account', variant: VduoButtonVariant.ghost, onPressed: () => Navigator.of(context).pop()),
       ]),
     );
   }
@@ -370,12 +370,12 @@ class BlockedPlayersScreen extends ConsumerWidget {
                   padding: const EdgeInsets.fromLTRB(12, 10, 8, 10),
                   decoration: BoxDecoration(color: t.surface, borderRadius: BorderRadius.circular(20), border: Border.all(color: t.glassStroke)),
                   child: Row(children: [
-                    ValorAvatar(url: b.player.avatarUrl, name: b.player.username, size: 40),
+                    VduoAvatar(url: b.player.avatarUrl, name: b.player.username, size: 40),
                     const SizedBox(width: 12),
                     Expanded(
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        Text(b.player.username, style: ValorText.label.copyWith(color: t.textPrimary)),
-                        Text('Blocked ${timeAgo(b.blockedAt).toLowerCase()}', style: ValorText.caption.copyWith(color: t.textMuted)),
+                        Text(b.player.username, style: VduoText.label.copyWith(color: t.textPrimary)),
+                        Text('Blocked ${timeAgo(b.blockedAt).toLowerCase()}', style: VduoText.caption.copyWith(color: t.textMuted)),
                       ]),
                     ),
                     _UnblockButton(player: b.player),
@@ -415,5 +415,5 @@ class _UnblockButtonState extends ConsumerState<_UnblockButton> {
   }
 
   @override
-  Widget build(BuildContext context) => ValorButton(label: 'Unblock', variant: ValorButtonVariant.secondary, expand: false, loading: _busy, onPressed: _unblock);
+  Widget build(BuildContext context) => VduoButton(label: 'Unblock', variant: VduoButtonVariant.secondary, expand: false, loading: _busy, onPressed: _unblock);
 }

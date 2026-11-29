@@ -1,6 +1,6 @@
-# valor
+# vduo
 
-VALOR — blind 1v1 clip battles
+Vduo — blind 1v1 clip battles
 
 ## Getting Started
 

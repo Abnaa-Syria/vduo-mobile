@@ -5,13 +5,13 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/api/api_client.dart';
 import '../../core/theme/app_theme.dart';
-import '../../core/theme/valor_tokens.dart';
+import '../../core/theme/vduo_tokens.dart';
 import '../../data/models.dart';
 import '../../data/providers.dart';
-import '../../ui/valor_button.dart';
-import '../../ui/valor_chrome.dart';
-import '../../ui/valor_sheets.dart';
-import '../../ui/valor_widgets.dart';
+import '../../ui/vduo_button.dart';
+import '../../ui/vduo_chrome.dart';
+import '../../ui/vduo_sheets.dart';
+import '../../ui/vduo_widgets.dart';
 import '../auth/auth_controller.dart';
 import 'record_screen.dart';
 
@@ -96,13 +96,13 @@ class _RematchScreenState extends ConsumerState<RematchScreen> {
                             children: [
                               StatusChip(text: chip, color: color, pulse: r.pending),
                               const SizedBox(height: 14),
-                              Text(incoming ? '${r.challenger.username} wants a rematch' : 'Rematch vs ${r.opponent.username}', style: ValorText.screenTitle.copyWith(color: t.textPrimary)),
+                              Text(incoming ? '${r.challenger.username} wants a rematch' : 'Rematch vs ${r.opponent.username}', style: VduoText.screenTitle.copyWith(color: t.textPrimary)),
                               const SizedBox(height: 8),
                               Text(
                                 incoming
                                     ? 'They lost your last ${r.game.name} battle and want to run it back with a new clip. Pick one of yours to accept.'
                                     : 'Your request went to ${r.opponent.username}. If they accept, a new anonymous battle starts right away.',
-                                style: ValorText.body.copyWith(color: t.textSecondary),
+                                style: VduoText.body.copyWith(color: t.textSecondary),
                               ),
                               const SizedBox(height: 20),
                               SignatureSurface(
@@ -111,14 +111,14 @@ class _RematchScreenState extends ConsumerState<RematchScreen> {
                                   padding: const EdgeInsets.all(18),
                                   child: Row(
                                     children: [
-                                      ValorAvatar(url: other?.avatarUrl, name: other?.username ?? '?', size: 48, borderColor: t.accentSecondary, borderWidth: 1.5),
+                                      VduoAvatar(url: other?.avatarUrl, name: other?.username ?? '?', size: 48, borderColor: t.accentSecondary, borderWidth: 1.5),
                                       const SizedBox(width: 12),
                                       Expanded(
                                         child: Column(
                                           crossAxisAlignment: CrossAxisAlignment.start,
                                           children: [
-                                            Text(other?.username ?? '', style: ValorText.cardTitle.copyWith(color: t.textPrimary)),
-                                            Text('${r.game.name} · rematch', style: ValorText.caption.copyWith(color: t.textSecondary)),
+                                            Text(other?.username ?? '', style: VduoText.cardTitle.copyWith(color: t.textPrimary)),
+                                            Text('${r.game.name} · rematch', style: VduoText.caption.copyWith(color: t.textSecondary)),
                                           ],
                                         ),
                                       ),
@@ -136,19 +136,19 @@ class _RematchScreenState extends ConsumerState<RematchScreen> {
                                     Countdown(
                                       endsAt: r.expiresAt,
                                       onDone: _refresh,
-                                      builder: (_, left) => Text('${formatClock(left)} left to answer', style: ValorText.label.copyWith(color: t.textPrimary)),
+                                      builder: (_, left) => Text('${formatClock(left)} left to answer', style: VduoText.label.copyWith(color: t.textPrimary)),
                                     ),
                                   ],
                                 ),
                               if (incoming && r.pending) ...[
                                 const SizedBox(height: 20),
-                                Text('Your clip for the rematch', style: ValorText.label.copyWith(color: t.textPrimary)),
+                                Text('Your clip for the rematch', style: VduoText.label.copyWith(color: t.textPrimary)),
                                 const SizedBox(height: 8),
                                 ClipPicker(gameId: r.game.id, selected: _clipId, onSelected: (id) => setState(() => _clipId = id)),
                                 const SizedBox(height: 10),
-                                Text('Accepting uses 1 Challenge Credit. Both clips stay anonymous until voting closes.', style: ValorText.caption.copyWith(color: t.textMuted)),
+                                Text('Accepting uses 1 Challenge Credit. Both clips stay anonymous until voting closes.', style: VduoText.caption.copyWith(color: t.textMuted)),
                               ],
-                              if (_error != null) ...[const SizedBox(height: 16), ValorBanner(title: 'Couldn’t complete that', message: _error)],
+                              if (_error != null) ...[const SizedBox(height: 16), VduoBanner(title: 'Couldn’t complete that', message: _error)],
                             ],
                           ),
                         ),
@@ -160,23 +160,23 @@ class _RematchScreenState extends ConsumerState<RematchScreen> {
           if (r != null)
             ActionBar(children: [
               if (r.status == 'ACCEPTED' && r.battleId != null)
-                ValorButton(label: 'Open rematch battle', onPressed: () => context.pushReplacement('/battles/${r.battleId}'))
+                VduoButton(label: 'Open rematch battle', onPressed: () => context.pushReplacement('/battles/${r.battleId}'))
               else if (r.pending && incoming) ...[
-                ValorButton(
+                VduoButton(
                   label: 'Accept rematch',
                   loading: _busy == 'accept',
                   onPressed: _clipId == null || _busy != null ? null : () => _run('accept', () => api.post<Json>('/v1/rematches/${r.id}/accept', body: {'clipId': _clipId}, headers: {'Idempotency-Key': _key})),
                 ),
-                ValorButton(label: 'Decline', variant: ValorButtonVariant.ghost, loading: _busy == 'decline', onPressed: _busy != null ? null : () => _run('decline', () => api.post<Json>('/v1/rematches/${r.id}/decline'))),
+                VduoButton(label: 'Decline', variant: VduoButtonVariant.ghost, loading: _busy == 'decline', onPressed: _busy != null ? null : () => _run('decline', () => api.post<Json>('/v1/rematches/${r.id}/decline'))),
               ] else if (r.pending)
-                ValorButton(
+                VduoButton(
                   label: 'Cancel request',
-                  variant: ValorButtonVariant.secondary,
+                  variant: VduoButtonVariant.secondary,
                   loading: _busy == 'cancel',
                   onPressed: _busy != null ? null : () => _run('cancel', () => api.delete<Json>('/v1/rematches/${r.id}')),
                 )
               else
-                ValorButton(label: 'View the first battle', variant: ValorButtonVariant.secondary, onPressed: () => context.push('/battles/${r.originalBattleId}/record')),
+                VduoButton(label: 'View the first battle', variant: VduoButtonVariant.secondary, onPressed: () => context.push('/battles/${r.originalBattleId}/record')),
             ]),
         ],
       ),
@@ -208,14 +208,14 @@ class IncomingRematchBanner extends ConsumerWidget {
             decoration: BoxDecoration(color: t.accentTint, borderRadius: BorderRadius.circular(20), border: Border.all(color: t.accentStroke)),
             child: Row(
               children: [
-                ValorAvatar(url: r.challenger.avatarUrl, name: r.challenger.username, size: 40),
+                VduoAvatar(url: r.challenger.avatarUrl, name: r.challenger.username, size: 40),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('${r.challenger.username} wants a rematch', style: ValorText.label.copyWith(color: t.textPrimary)),
-                      Text(waiting.length > 1 ? '${r.game.name} · +${waiting.length - 1} more waiting' : '${r.game.name} · tap to answer', style: ValorText.caption.copyWith(color: t.textSecondary)),
+                      Text('${r.challenger.username} wants a rematch', style: VduoText.label.copyWith(color: t.textPrimary)),
+                      Text(waiting.length > 1 ? '${r.game.name} · +${waiting.length - 1} more waiting' : '${r.game.name} · tap to answer', style: VduoText.caption.copyWith(color: t.textSecondary)),
                     ],
                   ),
                 ),

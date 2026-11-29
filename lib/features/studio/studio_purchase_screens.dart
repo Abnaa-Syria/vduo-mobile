@@ -5,14 +5,14 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/api/api_client.dart';
 import '../../core/theme/app_theme.dart';
-import '../../core/theme/valor_tokens.dart';
+import '../../core/theme/vduo_tokens.dart';
 import '../../data/models.dart';
 import '../../data/providers.dart';
 import '../../ui/framed_avatar.dart';
-import '../../ui/valor_button.dart';
-import '../../ui/valor_chrome.dart';
-import '../../ui/valor_sheets.dart';
-import '../../ui/valor_widgets.dart';
+import '../../ui/vduo_button.dart';
+import '../../ui/vduo_chrome.dart';
+import '../../ui/vduo_sheets.dart';
+import '../../ui/vduo_widgets.dart';
 import '../auth/auth_controller.dart';
 import 'studio_widgets.dart';
 
@@ -110,7 +110,7 @@ class _CosmeticPurchaseReviewScreenState extends ConsumerState<CosmeticPurchaseR
         ListView(
           padding: EdgeInsets.fromLTRB(16, top + 56 + 16, 16, 24),
           children: [
-            if (_error != null) ...[ValorBanner(title: 'Purchase not completed', message: _error), const SizedBox(height: 20)],
+            if (_error != null) ...[VduoBanner(title: 'Purchase not completed', message: _error), const SizedBox(height: 20)],
             SummaryCard(
               light: theme ? themeTokensOf(item).accent : frameStyle?.glow,
               art: theme
@@ -140,7 +140,7 @@ class _CosmeticPurchaseReviewScreenState extends ConsumerState<CosmeticPurchaseR
         const Positioned(top: 0, left: 0, right: 0, child: FlowTopBar(filled: true, title: 'Review purchase')),
       ]),
       bottomNavigationBar: ActionBar(children: [
-        ValorButton(
+        VduoButton(
           label: _error != null ? 'Review and try again' : 'Confirm purchase · $price',
           loading: _busy,
           onPressed: item.productId == null || item.owned ? null : () => _pay(item),
@@ -193,14 +193,14 @@ class _CosmeticPurchaseDoneScreenState extends ConsumerState<CosmeticPurchaseDon
         children: [
           hero,
           const SizedBox(height: 24),
-          Text('${item.name} is yours', textAlign: TextAlign.center, style: ValorText.screenTitle.copyWith(color: t.textPrimary)),
+          Text('${item.name} is yours', textAlign: TextAlign.center, style: VduoText.screenTitle.copyWith(color: t.textPrimary)),
           const SizedBox(height: 8),
-          Text('Owned permanently. Use it now or later.', textAlign: TextAlign.center, style: ValorText.body.copyWith(color: t.textSecondary)),
+          Text('Owned permanently. Use it now or later.', textAlign: TextAlign.center, style: VduoText.body.copyWith(color: t.textSecondary)),
           const SizedBox(height: 24),
           DetailsCard(rows: [
             DetailRow('Item', '${item.name} · ${_kindLabel(item)}'),
             DetailRow('Paid', 'SAR ${item.priceSar ?? '—'}'),
-            DetailRow('Status', '', strong: true, trailing: Text('Owned · permanent', style: ValorText.label.copyWith(color: t.successText, fontWeight: FontWeight.w600))),
+            DetailRow('Status', '', strong: true, trailing: Text('Owned · permanent', style: VduoText.label.copyWith(color: t.successText, fontWeight: FontWeight.w600))),
           ]),
         ],
       ),
@@ -209,7 +209,7 @@ class _CosmeticPurchaseDoneScreenState extends ConsumerState<CosmeticPurchaseDon
         child: Padding(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
-            ValorButton(
+            VduoButton(
               label: item.active ? 'In use' : 'Use now',
               loading: _busy,
               onPressed: item.active
@@ -223,7 +223,7 @@ class _CosmeticPurchaseDoneScreenState extends ConsumerState<CosmeticPurchaseDon
                     },
             ),
             const SizedBox(height: 4),
-            ValorButton(label: 'Back to Customization', variant: ValorButtonVariant.ghost, onPressed: () => backToStudio(context)),
+            VduoButton(label: 'Back to Customization', variant: VduoButtonVariant.ghost, onPressed: () => backToStudio(context)),
           ]),
         ),
       ),
@@ -249,7 +249,7 @@ class OwnedItemsScreen extends ConsumerWidget {
           height: 40,
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Align(alignment: Alignment.centerLeft, child: Text(title, style: ValorText.sectionTitle.copyWith(color: t.textPrimary))),
+            child: Align(alignment: Alignment.centerLeft, child: Text(title, style: VduoText.sectionTitle.copyWith(color: t.textPrimary))),
           ),
         );
 
@@ -289,9 +289,9 @@ class OwnedItemsScreen extends ConsumerWidget {
                 const SizedBox(width: 14),
                 Expanded(
                   child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(c.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: ValorText.cardTitle.copyWith(color: t.textPrimary)),
+                    Text(c.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: VduoText.cardTitle.copyWith(color: t.textPrimary)),
                     const SizedBox(height: 6),
-                    Text(sub(c), maxLines: 1, overflow: TextOverflow.ellipsis, style: ValorText.caption.copyWith(color: t.textMuted)),
+                    Text(sub(c), maxLines: 1, overflow: TextOverflow.ellipsis, style: VduoText.caption.copyWith(color: t.textMuted)),
                   ]),
                 ),
                 const SizedBox(width: 8),

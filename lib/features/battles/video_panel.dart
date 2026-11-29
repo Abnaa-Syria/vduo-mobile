@@ -2,10 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:video_player/video_player.dart';
 
 import '../../core/theme/app_theme.dart';
-import '../../core/theme/valor_tokens.dart';
+import '../../core/theme/vduo_tokens.dart';
 import '../../data/models.dart';
-import '../../ui/valor_widgets.dart';
+import '../../ui/vduo_widgets.dart';
 import 'clip_player_screen.dart';
+import '../../core/config.dart';
 
 /// Figma "Clip Panel": one side of a battle, playable in place.
 /// [playing] holds the side that is playing, so starting one clip pauses the other.
@@ -58,7 +59,7 @@ class _BattleVideoPanelState extends State<BattleVideoPanel> {
         _loading = true;
         _failed = false;
       });
-      final c = VideoPlayerController.networkUrl(Uri.parse(url));
+      final c = VideoPlayerController.networkUrl(Uri.parse(url), httpHeaders: AppConfig.mediaHeaders(url));
       try {
         await c.initialize();
       } catch (_) {
@@ -184,7 +185,7 @@ class _BattleVideoPanelState extends State<BattleVideoPanel> {
                   children: [
                     Text(
                       _failed ? 'Couldn’t load · tap to retry' : '${formatMinSec(position)} / ${formatMinSec(total)}',
-                      style: ValorText.caption.copyWith(color: t.onMedia, fontFeatures: const [FontFeature.tabularFigures()]),
+                      style: VduoText.caption.copyWith(color: t.onMedia, fontFeatures: const [FontFeature.tabularFigures()]),
                     ),
                     const SizedBox(width: 12),
                     Expanded(

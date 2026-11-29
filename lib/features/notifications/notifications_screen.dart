@@ -4,17 +4,17 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/theme/app_theme.dart';
-import '../../core/theme/valor_tokens.dart';
+import '../../core/theme/vduo_tokens.dart';
 import '../../data/models.dart';
 import '../../data/providers.dart';
-import '../../ui/valor_button.dart';
-import '../../ui/valor_sheets.dart';
-import '../../ui/valor_widgets.dart';
+import '../../ui/vduo_button.dart';
+import '../../ui/vduo_sheets.dart';
+import '../../ui/vduo_widgets.dart';
 import '../auth/auth_controller.dart';
 import 'notification_target.dart';
 
 /// Notification centre — the list under the bell (PRD FR-NOT-1, §21.4; not drawn in Figma,
-/// built from the VALOR components). Tapping an item opens what it is about.
+/// built from the Vduo components). Tapping an item opens what it is about.
 class NotificationsScreen extends ConsumerStatefulWidget {
   const NotificationsScreen({super.key});
 
@@ -62,13 +62,13 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
   }
 
   void _showFull(AppNotification n) {
-    showValorSheet<void>(
+    showVduoSheet<void>(
       context,
       builder: (sheet) => Column(
         children: [
-          SheetHeading(overline: n.type == 'ANNOUNCEMENT' ? 'From VALOR' : 'Notification', title: n.title, message: n.body),
+          SheetHeading(overline: n.type == 'ANNOUNCEMENT' ? 'From Vduo' : 'Notification', title: n.title, message: n.body),
           const SizedBox(height: 20),
-          ValorButton(label: 'Got it', onPressed: () => Navigator.of(sheet).pop()),
+          VduoButton(label: 'Got it', onPressed: () => Navigator.of(sheet).pop()),
         ],
       ),
     );
@@ -119,14 +119,14 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                       if (anyUnread)
                         TextButton(
                           onPressed: _markingAll ? null : () => _markAll(items),
-                          child: Text('Mark all read', style: ValorText.label.copyWith(color: t.accentText)),
+                          child: Text('Mark all read', style: VduoText.label.copyWith(color: t.accentText)),
                         ),
                     ],
                   ),
                 ),
                 const Padding(
                   padding: EdgeInsets.fromLTRB(16, 4, 16, 16),
-                  child: PageTitle(overline: 'Activity', title: 'Notifications', subtitle: 'Battles, rematches, gifts and news from VALOR.'),
+                  child: PageTitle(overline: 'Activity', title: 'Notifications', subtitle: 'Battles, rematches, gifts and news from Vduo.'),
                 ),
                 ...async.when(
                   skipLoadingOnRefresh: true,
@@ -164,7 +164,7 @@ class _NotificationTile extends StatelessWidget {
     final (IconData icon, Color color) = switch (n.type) {
       'MATCH_FOUND' => (Icons.bolt_rounded, t.accentSecondary),
       'BATTLE_RESULT' => (Icons.emoji_events_rounded, const Color(0xFFE8CD92)),
-      'BATTLE_CANCELLED' => (Icons.block_rounded, ValorTokens.error),
+      'BATTLE_CANCELLED' => (Icons.block_rounded, VduoTokens.error),
       'ENTRY_EXPIRED' => (Icons.hourglass_bottom_rounded, t.goldText),
       'GIFT_RECEIVED' => (Icons.card_giftcard_rounded, const Color(0xFFE879C5)),
       'FRIEND_JOINED' => (Icons.group_add_rounded, t.successText),
@@ -211,11 +211,11 @@ class _NotificationTile extends StatelessWidget {
                               n.title,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: ValorText.label.copyWith(color: t.textPrimary),
+                              style: VduoText.label.copyWith(color: t.textPrimary),
                             ),
                           ),
                           const SizedBox(width: 8),
-                          Text(timeAgo(n.createdAt), style: ValorText.caption.copyWith(color: t.textMuted)),
+                          Text(timeAgo(n.createdAt), style: VduoText.caption.copyWith(color: t.textMuted)),
                         ],
                       ),
                       const SizedBox(height: 2),
@@ -223,7 +223,7 @@ class _NotificationTile extends StatelessWidget {
                         n.body,
                         maxLines: 3,
                         overflow: TextOverflow.ellipsis,
-                        style: ValorText.secondary.copyWith(color: t.textSecondary),
+                        style: VduoText.secondary.copyWith(color: t.textSecondary),
                       ),
                     ],
                   ),

@@ -117,7 +117,7 @@ class BadgeItem {
       final n = (c['min'] as num).toInt();
       rule = '${metrics[c['metric']]!.replaceAll('{n}', '$n')}${n == 1 ? '' : 's'}';
     } else if (j['isCriteriaPending'] == true) {
-      rule = 'Awarded by VALOR';
+      rule = 'Awarded by Vduo';
     }
     return BadgeItem(
       id: j['id'] as String,

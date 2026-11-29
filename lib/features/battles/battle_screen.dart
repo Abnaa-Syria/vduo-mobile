@@ -9,13 +9,13 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/api/api_client.dart';
 import '../../core/theme/app_theme.dart';
-import '../../core/theme/valor_tokens.dart';
+import '../../core/theme/vduo_tokens.dart';
 import '../../data/models.dart';
 import '../../data/providers.dart';
-import '../../ui/valor_button.dart';
-import '../../ui/valor_chrome.dart';
-import '../../ui/valor_sheets.dart';
-import '../../ui/valor_widgets.dart';
+import '../../ui/vduo_button.dart';
+import '../../ui/vduo_chrome.dart';
+import '../../ui/vduo_sheets.dart';
+import '../../ui/vduo_widgets.dart';
 import '../auth/auth_controller.dart';
 import 'battle_widgets.dart';
 import 'video_panel.dart';
@@ -213,7 +213,7 @@ class _ActiveBody extends StatelessWidget {
     if (cancelled) {
       banner = const _InfoCard(icon: 'info-circle', title: 'This battle was cancelled', message: 'Votes and battle entries were refunded.');
     } else if (voteFailed) {
-      banner = const ValorBanner(title: 'Your vote wasn’t sent', message: 'No Voting Credit used. Check your connection and vote again.');
+      banner = const VduoBanner(title: 'Your vote wasn’t sent', message: 'No Voting Credit used. Check your connection and vote again.');
     } else if (!open) {
       banner = battle.isParticipant
           ? const _InfoCard(tone: _Tone.participant, icon: 'user', title: 'Voting has closed', message: 'Results are ready. Both creators and the final split are revealed on the results screen.')
@@ -277,7 +277,7 @@ class _ActiveBody extends StatelessWidget {
                               children: [
                                 VIcon('timer', size: 16, color: t.accentSecondary),
                                 const SizedBox(width: 6),
-                                Text(open ? 'Voting closes in' : 'Voting closed', style: ValorText.secondary.copyWith(color: t.textSecondary)),
+                                Text(open ? 'Voting closes in' : 'Voting closed', style: VduoText.secondary.copyWith(color: t.textSecondary)),
                               ],
                             ),
                             const SizedBox(height: 4),
@@ -285,9 +285,9 @@ class _ActiveBody extends StatelessWidget {
                                 ? Countdown(
                                     endsAt: battle.votingEndsAt,
                                     onDone: onEnded,
-                                    builder: (_, left) => Text(formatClock(left), style: ValorText.timer.copyWith(color: t.textPrimary)),
+                                    builder: (_, left) => Text(formatClock(left), style: VduoText.timer.copyWith(color: t.textPrimary)),
                                   )
-                                : Text(cancelled ? 'Cancelled' : 'Ended', style: ValorText.timer.copyWith(color: t.textPrimary)),
+                                : Text(cancelled ? 'Cancelled' : 'Ended', style: VduoText.timer.copyWith(color: t.textPrimary)),
                           ],
                         ),
                       ),
@@ -302,7 +302,7 @@ class _ActiveBody extends StatelessWidget {
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             if (live) ...[const VIcon('live-dot', size: 12), const SizedBox(width: 8)],
-                            Text(chip, style: ValorText.label.copyWith(color: t.textPrimary)),
+                            Text(chip, style: VduoText.label.copyWith(color: t.textPrimary)),
                           ],
                         ),
                       ),
@@ -340,7 +340,7 @@ class _ActiveBody extends StatelessWidget {
         ),
         if (!open && !cancelled)
           ActionBar(
-            children: [ValorButton(label: 'View results', onPressed: onEnded)],
+            children: [VduoButton(label: 'View results', onPressed: onEnded)],
           )
         else
           ActionBar(
@@ -354,7 +354,7 @@ class _ActiveBody extends StatelessWidget {
                     VIcon(battle.myVote != null || battle.isParticipant ? 'lock' : 'info-circle', size: 16, color: t.textMuted),
                     const SizedBox(width: 6),
                     Flexible(
-                      child: Text(caption, style: ValorText.caption.copyWith(color: t.textSecondary)),
+                      child: Text(caption, style: VduoText.caption.copyWith(color: t.textSecondary)),
                     ),
                   ],
                 ),
@@ -431,14 +431,14 @@ class _ClipLabel extends StatelessWidget {
             children: [
               SideLetter(side),
               const SizedBox(width: 8),
-              Text('Clip $side', style: ValorText.label.copyWith(color: t.onMedia)),
+              Text('Clip $side', style: VduoText.label.copyWith(color: t.onMedia)),
               if (anonymous) ...[
                 const SizedBox(width: 8),
                 Container(width: 1, height: 16, color: t.glassStrokeStrong),
                 const SizedBox(width: 8),
                 const AnonymousMark(),
                 const SizedBox(width: 6),
-                Text('Anonymous', style: ValorText.caption.copyWith(color: t.onMediaSecondary)),
+                Text('Anonymous', style: VduoText.caption.copyWith(color: t.onMediaSecondary)),
               ],
             ],
           ),
@@ -464,7 +464,7 @@ class _Tag extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         if (icon != null) ...[VIcon(icon!, size: 16, color: success ? const Color(0xFF4CC49A) : (filled ? t.onAccent : t.accentSecondary)), const SizedBox(width: 6)],
-        Text(text, style: ValorText.label.copyWith(color: filled ? t.onAccent : (loss ? t.textPrimary : t.onMedia))),
+        Text(text, style: VduoText.label.copyWith(color: filled ? t.onAccent : (loss ? t.textPrimary : t.onMedia))),
       ],
     );
     const pad = EdgeInsets.fromLTRB(8, 5, 10, 5);
@@ -529,7 +529,7 @@ class _Rule extends StatelessWidget {
           VIcon(icon, size: 20, color: icon == 'info-circle' ? t.accentSecondary : t.textMuted),
           const SizedBox(width: 12),
           Expanded(
-            child: Text(text, style: ValorText.secondary.copyWith(color: t.textSecondary)),
+            child: Text(text, style: VduoText.secondary.copyWith(color: t.textSecondary)),
           ),
         ],
       ),
@@ -574,8 +574,8 @@ class _InfoCard extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(title, style: ValorText.label.copyWith(color: t.textPrimary)),
-                  Text(message, style: ValorText.caption.copyWith(color: t.textSecondary)),
+                  Text(title, style: VduoText.label.copyWith(color: t.textPrimary)),
+                  Text(message, style: VduoText.caption.copyWith(color: t.textSecondary)),
                 ],
               ),
             ),
@@ -638,18 +638,18 @@ class _ResultsBody extends ConsumerWidget {
                   child: Center(child: VIcon(winner == null ? 'people-bold' : 'crown-bold', size: 32, color: t.onAccent)),
                 ),
                 const SizedBox(height: 18),
-                Text('VOTING CLOSED · ${battle.game.name.toUpperCase()}', style: ValorText.overline.copyWith(color: t.accentText)),
+                Text('VOTING CLOSED · ${battle.game.name.toUpperCase()}', style: VduoText.overline.copyWith(color: t.accentText)),
                 const SizedBox(height: 10),
                 Text(
                   title,
                   textAlign: TextAlign.center,
-                  style: ValorText.hero.copyWith(color: t.onMedia),
+                  style: VduoText.hero.copyWith(color: t.onMedia),
                 ),
                 const SizedBox(height: 10),
                 Text(
                   line,
                   textAlign: TextAlign.center,
-                  style: ValorText.body.copyWith(color: t.onMediaSecondary),
+                  style: VduoText.body.copyWith(color: t.onMediaSecondary),
                 ),
                 const SizedBox(height: 18),
                 // Final vote split
@@ -669,14 +669,14 @@ class _ResultsBody extends ConsumerWidget {
                           Row(
                             children: [
                               Expanded(
-                                child: Text('Clip A · ${outcome('A')}', style: ValorText.label.copyWith(color: winner == 'B' ? t.textSecondary : t.textPrimary)),
+                                child: Text('Clip A · ${outcome('A')}', style: VduoText.label.copyWith(color: winner == 'B' ? t.textSecondary : t.textPrimary)),
                               ),
-                              Text('FINAL VOTE', style: ValorText.overline.copyWith(color: t.textMuted)),
+                              Text('FINAL VOTE', style: VduoText.overline.copyWith(color: t.textMuted)),
                               Expanded(
                                 child: Text(
                                   'Clip B · ${outcome('B')}',
                                   textAlign: TextAlign.right,
-                                  style: ValorText.label.copyWith(color: winner == 'A' ? t.textSecondary : t.textPrimary),
+                                  style: VduoText.label.copyWith(color: winner == 'A' ? t.textSecondary : t.textPrimary),
                                 ),
                               ),
                             ],
@@ -687,13 +687,13 @@ class _ResultsBody extends ConsumerWidget {
                           Row(
                             children: [
                               Expanded(
-                                child: Text('${r.percentA}%', style: ValorText.sectionTitle.copyWith(color: winner == 'B' ? t.textSecondary : t.textPrimary)),
+                                child: Text('${r.percentA}%', style: VduoText.sectionTitle.copyWith(color: winner == 'B' ? t.textSecondary : t.textPrimary)),
                               ),
                               Expanded(
                                 child: Text(
                                   '${r.percentB}%',
                                   textAlign: TextAlign.right,
-                                  style: ValorText.sectionTitle.copyWith(color: winner == 'A' ? t.textSecondary : t.textPrimary),
+                                  style: VduoText.sectionTitle.copyWith(color: winner == 'A' ? t.textSecondary : t.textPrimary),
                                 ),
                               ),
                             ],
@@ -718,7 +718,7 @@ class _ResultsBody extends ConsumerWidget {
                       VIcon('profile-circle', size: 20, color: t.accentSecondary),
                       const SizedBox(width: 12),
                       Expanded(
-                        child: Text('Both clips are back on their creators’ profiles, showing this result.', style: ValorText.secondary.copyWith(color: t.textSecondary)),
+                        child: Text('Both clips are back on their creators’ profiles, showing this result.', style: VduoText.secondary.copyWith(color: t.textSecondary)),
                       ),
                     ],
                   ),
@@ -730,9 +730,9 @@ class _ResultsBody extends ConsumerWidget {
         ActionBar(
           children: [
             if (battle.isParticipant)
-              ValorButton(label: 'View battle record', onPressed: () => context.push('/battles/${battle.id}/record'))
+              VduoButton(label: 'View battle record', onPressed: () => context.push('/battles/${battle.id}/record'))
             else
-              ValorButton(
+              VduoButton(
                 label: 'Back to Battle Arena',
                 onPressed: () {
                   ref.read(shellTabProvider.notifier).go(1);
@@ -760,7 +760,7 @@ class _ResultsBody extends ConsumerWidget {
       bottomInfo: Row(
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
-          ValorAvatar(url: clip.player?.avatarUrl, name: clip.player?.username ?? '?', size: 32),
+          VduoAvatar(url: clip.player?.avatarUrl, name: clip.player?.username ?? '?', size: 32),
           const SizedBox(width: 10),
           Expanded(
             child: Column(
@@ -771,13 +771,13 @@ class _ResultsBody extends ConsumerWidget {
                   clip.player?.username ?? 'Player',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: ValorText.label.copyWith(color: t.onMedia),
+                  style: VduoText.label.copyWith(color: t.onMedia),
                 ),
-                Text(clip.isMine ? 'Creator · You' : 'Creator', style: ValorText.caption.copyWith(color: t.onMediaSecondary)),
+                Text(clip.isMine ? 'Creator · You' : 'Creator', style: VduoText.caption.copyWith(color: t.onMediaSecondary)),
               ],
             ),
           ),
-          Text('$percent%', style: ValorText.timer.copyWith(color: lost ? t.onMediaSecondary : t.onMedia)),
+          Text('$percent%', style: VduoText.timer.copyWith(color: lost ? t.onMediaSecondary : t.onMedia)),
         ],
       ),
     );

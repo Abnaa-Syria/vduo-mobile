@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 
-/// The VALOR theme tokens (Figma "VALOR Theme" collection, 58 tokens).
-/// The default values are "VALOR Night". Purchased themes from the server
-/// replace them at runtime with [ValorTokens.fromJson].
+/// The Vduo theme tokens (Figma "Vduo Theme" collection, 58 tokens).
+/// The default values are "Vduo Night". Purchased themes from the server
+/// replace them at runtime with [VduoTokens.fromJson].
 @immutable
-class ValorTokens extends ThemeExtension<ValorTokens> {
-  const ValorTokens({
+class VduoTokens extends ThemeExtension<VduoTokens> {
+  const VduoTokens({
     required this.brightness,
     required this.bg,
     required this.bgDeep,
@@ -119,7 +119,7 @@ class ValorTokens extends ThemeExtension<ValorTokens> {
   final Color cardAccentTop2;
   final Color inset;
 
-  /// State colors are fixed across themes (VALOR State collection).
+  /// State colors are fixed across themes (Vduo State collection).
   static const error = Color(0xFFF07A93);
 
   /// "Gradient/CTA" for a box of [size]: Figma's corner-to-corner gradient in object space, so on a
@@ -139,7 +139,7 @@ class ValorTokens extends ThemeExtension<ValorTokens> {
         colors: [ctaStart, ctaMid, ctaEnd],
       );
 
-  static const night = ValorTokens(
+  static const night = VduoTokens(
     brightness: Brightness.dark,
     bg: Color(0xFF090811),
     bgDeep: Color(0xFF070611),
@@ -180,8 +180,8 @@ class ValorTokens extends ThemeExtension<ValorTokens> {
   );
 
   /// Builds tokens from a server theme (`metadata.tokens`, colors as `#RRGGBB[AA]`).
-  /// Missing or invalid values fall back to VALOR Night.
-  factory ValorTokens.fromJson(Map<String, dynamic> tokens, {String appearance = 'dark'}) {
+  /// Missing or invalid values fall back to Vduo Night.
+  factory VduoTokens.fromJson(Map<String, dynamic> tokens, {String appearance = 'dark'}) {
     const d = night;
     Color c(String key, Color fallback) {
       final value = tokens[key];
@@ -194,7 +194,7 @@ class ValorTokens extends ThemeExtension<ValorTokens> {
 
     double n(String key, double fallback) => (tokens[key] is num) ? (tokens[key] as num).toDouble() : fallback;
 
-    return ValorTokens(
+    return VduoTokens(
       brightness: appearance == 'light' ? Brightness.light : Brightness.dark,
       bg: c('bg', d.bg),
       bgDeep: c('bg-deep', d.bgDeep),
@@ -252,7 +252,7 @@ class ValorTokens extends ThemeExtension<ValorTokens> {
     );
   }
 
-  /// The ambient light SVGs are drawn in VALOR Night's violet/magenta; other themes tint them.
+  /// The ambient light SVGs are drawn in Vduo Night's violet/magenta; other themes tint them.
   ColorFilter? ambientFilter(String name) {
     if (accent == night.accent && accentSecondary == night.accentSecondary) return null;
     final c = name.contains('magenta') || name.contains('right') ? accentSecondary : accent;
@@ -260,12 +260,12 @@ class ValorTokens extends ThemeExtension<ValorTokens> {
   }
 
   @override
-  ValorTokens copyWith() => this;
+  VduoTokens copyWith() => this;
 
   @override
-  ValorTokens lerp(ValorTokens? other, double t) => t < 0.5 ? this : (other ?? this);
+  VduoTokens lerp(VduoTokens? other, double t) => t < 0.5 ? this : (other ?? this);
 }
 
-extension ValorTokensContext on BuildContext {
-  ValorTokens get tokens => Theme.of(this).extension<ValorTokens>() ?? ValorTokens.night;
+extension VduoTokensContext on BuildContext {
+  VduoTokens get tokens => Theme.of(this).extension<VduoTokens>() ?? VduoTokens.night;
 }

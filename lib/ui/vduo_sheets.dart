@@ -3,13 +3,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../core/theme/app_theme.dart';
-import '../core/theme/valor_tokens.dart';
+import '../core/theme/vduo_tokens.dart';
 import '../data/providers.dart';
-import 'valor_button.dart';
-import 'valor_widgets.dart';
+import 'vduo_button.dart';
+import 'vduo_widgets.dart';
 
 /// Bottom sheet on the Signature surface (Figma 05b / 05c / 08d / 11a).
-Future<T?> showValorSheet<T>(BuildContext context, {required WidgetBuilder builder, bool dismissible = true}) {
+Future<T?> showVduoSheet<T>(BuildContext context, {required WidgetBuilder builder, bool dismissible = true}) {
   return showModalBottomSheet<T>(
     context: context,
     useRootNavigator: true,
@@ -64,7 +64,7 @@ class _SheetFrame extends StatelessWidget {
 
 class _SheetPainter extends CustomPainter {
   _SheetPainter(this.t);
-  final ValorTokens t;
+  final VduoTokens t;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -112,13 +112,13 @@ class SheetHeading extends StatelessWidget {
     return Column(
       children: [
         if (icon != null) ...[icon!, const SizedBox(height: 14)],
-        if (overline != null) ...[Text(overline!.toUpperCase(), style: ValorText.overline.copyWith(color: t.accentText)), const SizedBox(height: 6)],
-        Text(title, textAlign: TextAlign.center, style: ValorText.sectionTitle.copyWith(color: t.textPrimary)),
+        if (overline != null) ...[Text(overline!.toUpperCase(), style: VduoText.overline.copyWith(color: t.accentText)), const SizedBox(height: 6)],
+        Text(title, textAlign: TextAlign.center, style: VduoText.sectionTitle.copyWith(color: t.textPrimary)),
         if (message != null) ...[
           const SizedBox(height: 6),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 12),
-            child: Text(message!, textAlign: TextAlign.center, style: ValorText.body.copyWith(color: t.textSecondary)),
+            child: Text(message!, textAlign: TextAlign.center, style: VduoText.body.copyWith(color: t.textSecondary)),
           ),
         ],
       ],
@@ -182,7 +182,7 @@ class NoCreditsSheet extends ConsumerWidget {
   final String returnLabel;
 
   static Future<void> show(BuildContext context, {required String type, required String message, required String note, required String returnLabel}) {
-    return showValorSheet<void>(context, builder: (_) => NoCreditsSheet(type: type, message: message, note: note, returnLabel: returnLabel));
+    return showVduoSheet<void>(context, builder: (_) => NoCreditsSheet(type: type, message: message, note: note, returnLabel: returnLabel));
   }
 
   @override
@@ -205,20 +205,20 @@ class NoCreditsSheet extends ConsumerWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Available $name Credits', style: ValorText.label.copyWith(color: t.textPrimary)),
+                    Text('Available $name Credits', style: VduoText.label.copyWith(color: t.textPrimary)),
                     const SizedBox(height: 2),
-                    Text(w == null ? '—' : '${w.free} of ${w.dailyAllowance} free left today · ${w.purchased} purchased', style: ValorText.caption.copyWith(color: t.textSecondary)),
+                    Text(w == null ? '—' : '${w.free} of ${w.dailyAllowance} free left today · ${w.purchased} purchased', style: VduoText.caption.copyWith(color: t.textSecondary)),
                   ],
                 ),
               ),
-              Text('${w?.total ?? 0}', style: ValorText.timer.copyWith(color: t.textPrimary)),
+              Text('${w?.total ?? 0}', style: VduoText.timer.copyWith(color: t.textPrimary)),
             ],
           ),
         ),
         const SizedBox(height: 14),
-        Text(note, textAlign: TextAlign.center, style: ValorText.caption.copyWith(color: t.textMuted)),
+        Text(note, textAlign: TextAlign.center, style: VduoText.caption.copyWith(color: t.textMuted)),
         const SizedBox(height: 14),
-        ValorButton(
+        VduoButton(
           label: 'Get $name Credits',
           onPressed: () {
             Navigator.of(context).pop();
@@ -226,7 +226,7 @@ class NoCreditsSheet extends ConsumerWidget {
           },
         ),
         const SizedBox(height: 4),
-        ValorButton(label: returnLabel, variant: ValorButtonVariant.ghost, onPressed: () => Navigator.of(context).pop()),
+        VduoButton(label: returnLabel, variant: VduoButtonVariant.ghost, onPressed: () => Navigator.of(context).pop()),
       ],
     );
   }
@@ -245,14 +245,14 @@ class SelectField extends StatelessWidget {
   final String? error;
 
   Future<void> _open(BuildContext context) async {
-    final picked = await showValorSheet<String>(
+    final picked = await showVduoSheet<String>(
       context,
       builder: (context) {
         final t = context.tokens;
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(label, textAlign: TextAlign.center, style: ValorText.sectionTitle.copyWith(color: t.textPrimary)),
+            Text(label, textAlign: TextAlign.center, style: VduoText.sectionTitle.copyWith(color: t.textPrimary)),
             const SizedBox(height: 12),
             for (final o in options)
               InkWell(
@@ -269,7 +269,7 @@ class SelectField extends StatelessWidget {
                   ),
                   child: Row(
                     children: [
-                      Expanded(child: Text(o, style: ValorText.body.copyWith(color: t.textPrimary))),
+                      Expanded(child: Text(o, style: VduoText.body.copyWith(color: t.textPrimary))),
                       if (o == value) Icon(Icons.check_rounded, color: t.accentSecondary),
                     ],
                   ),
@@ -289,7 +289,7 @@ class SelectField extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label, style: ValorText.label.copyWith(color: t.textSecondary)),
+        Text(label, style: VduoText.label.copyWith(color: t.textSecondary)),
         const SizedBox(height: 8),
         Semantics(
           button: true,
@@ -304,11 +304,11 @@ class SelectField extends StatelessWidget {
               decoration: BoxDecoration(
                 color: t.surface,
                 borderRadius: BorderRadius.circular(t.radiusControl),
-                border: Border.all(color: hasError ? ValorTokens.error : t.borderControl, width: hasError ? 1.5 : 1),
+                border: Border.all(color: hasError ? VduoTokens.error : t.borderControl, width: hasError ? 1.5 : 1),
               ),
               child: Row(
                 children: [
-                  Expanded(child: Text(value ?? hint, style: ValorText.body.copyWith(color: value == null ? t.textMuted : t.textPrimary))),
+                  Expanded(child: Text(value ?? hint, style: VduoText.body.copyWith(color: value == null ? t.textMuted : t.textPrimary))),
                   Icon(Icons.keyboard_arrow_down_rounded, color: t.textSecondary),
                 ],
               ),
@@ -320,13 +320,13 @@ class SelectField extends StatelessWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Padding(padding: EdgeInsets.only(top: 1, right: 6), child: Icon(Icons.warning_amber_rounded, size: 15, color: ValorTokens.error)),
-              Expanded(child: Text(error!, style: ValorText.caption.copyWith(color: ValorTokens.error))),
+              const Padding(padding: EdgeInsets.only(top: 1, right: 6), child: Icon(Icons.warning_amber_rounded, size: 15, color: VduoTokens.error)),
+              Expanded(child: Text(error!, style: VduoText.caption.copyWith(color: VduoTokens.error))),
             ],
           ),
         ] else if (helper != null) ...[
           const SizedBox(height: 8),
-          Text(helper!, style: ValorText.caption.copyWith(color: t.textMuted)),
+          Text(helper!, style: VduoText.caption.copyWith(color: t.textMuted)),
         ],
       ],
     );
@@ -345,7 +345,7 @@ class InfoPill extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
       decoration: BoxDecoration(color: t.surfaceRaised, borderRadius: BorderRadius.circular(10), border: Border.all(color: t.borderSubtle)),
-      child: Text(text, style: ValorText.secondary.copyWith(color: t.textSecondary)),
+      child: Text(text, style: VduoText.secondary.copyWith(color: t.textSecondary)),
     );
   }
 }
@@ -374,7 +374,7 @@ class StatusChip extends StatelessWidget {
         children: [
           pulse ? _PulseDot(color: c) : Container(width: 8, height: 8, decoration: BoxDecoration(color: c, shape: BoxShape.circle)),
           const SizedBox(width: 8),
-          Text(text, style: ValorText.label.copyWith(color: t.textPrimary)),
+          Text(text, style: VduoText.label.copyWith(color: t.textPrimary)),
         ],
       ),
     );
@@ -443,9 +443,9 @@ class PageTitle extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              if (overline != null) ...[Text(overline!.toUpperCase(), style: ValorText.overline.copyWith(color: t.accentText)), const SizedBox(height: 6)],
-              Text(title, style: (titleStyle ?? ValorText.hero).copyWith(color: t.textPrimary)),
-              if (subtitle != null) ...[const SizedBox(height: 8), Text(subtitle!, style: ValorText.secondary.copyWith(color: t.textSecondary))],
+              if (overline != null) ...[Text(overline!.toUpperCase(), style: VduoText.overline.copyWith(color: t.accentText)), const SizedBox(height: 6)],
+              Text(title, style: (titleStyle ?? VduoText.hero).copyWith(color: t.textPrimary)),
+              if (subtitle != null) ...[const SizedBox(height: 8), Text(subtitle!, style: VduoText.secondary.copyWith(color: t.textSecondary))],
             ],
           ),
         ),
@@ -486,7 +486,7 @@ class TextTabs extends StatelessWidget {
                     children: [
                       Padding(
                         padding: const EdgeInsets.fromLTRB(16, 0, 16, 9),
-                        child: Text(tabs[i], style: ValorText.label.copyWith(color: i == index ? t.textPrimary : t.textMuted)),
+                        child: Text(tabs[i], style: VduoText.label.copyWith(color: i == index ? t.textPrimary : t.textMuted)),
                       ),
                       Container(
                         height: 3,

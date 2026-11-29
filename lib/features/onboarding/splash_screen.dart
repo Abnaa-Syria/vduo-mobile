@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
-import '../../core/theme/valor_tokens.dart';
-import '../../ui/valor_chrome.dart';
+import '../../core/theme/vduo_tokens.dart';
+import '../../ui/vduo_chrome.dart';
 
 /// Figma 00 — Splash. Lights are placed relative to the logo, which sits in the middle.
 class SplashScreen extends StatelessWidget {
@@ -41,7 +41,7 @@ class SplashScreen extends StatelessWidget {
                 ),
               ),
             ),
-            Positioned(left: 35 * s, top: y(352), child: ValorLogo(width: 320 * s, height: 128 * s)),
+            Positioned(left: 35 * s, top: y(352), child: VduoLogo(width: 320 * s, height: 128 * s)),
           ],
         );
       }),

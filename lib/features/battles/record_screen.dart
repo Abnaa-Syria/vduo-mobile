@@ -5,13 +5,13 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/api/api_client.dart';
 import '../../core/theme/app_theme.dart';
-import '../../core/theme/valor_tokens.dart';
+import '../../core/theme/vduo_tokens.dart';
 import '../../data/models.dart';
 import '../../data/providers.dart';
-import '../../ui/valor_button.dart';
-import '../../ui/valor_chrome.dart';
-import '../../ui/valor_sheets.dart';
-import '../../ui/valor_widgets.dart';
+import '../../ui/vduo_button.dart';
+import '../../ui/vduo_chrome.dart';
+import '../../ui/vduo_sheets.dart';
+import '../../ui/vduo_widgets.dart';
 import '../auth/auth_controller.dart';
 import 'clip_player_screen.dart';
 import 'history_screen.dart';
@@ -90,11 +90,11 @@ class _RecordBody extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('${battle.game.name.toUpperCase()} · COMPLETED', style: ValorText.overline.copyWith(color: t.accentText)),
+          Text('${battle.game.name.toUpperCase()} · COMPLETED', style: VduoText.overline.copyWith(color: t.accentText)),
           const SizedBox(height: 6),
-          Text('${nameOrYou(a)} vs ${nameOrYou(bClip)}', style: ValorText.screenTitle.copyWith(color: t.textPrimary)),
+          Text('${nameOrYou(a)} vs ${nameOrYou(bClip)}', style: VduoText.screenTitle.copyWith(color: t.textPrimary)),
           const SizedBox(height: 6),
-          Text('Voting closed ${dateTime(battle.votingEndsAt)} · 24-hour vote', style: ValorText.secondary.copyWith(color: t.textSecondary)),
+          Text('Voting closed ${dateTime(battle.votingEndsAt)} · 24-hour vote', style: VduoText.secondary.copyWith(color: t.textSecondary)),
           const SizedBox(height: 18),
           // Confrontation
           Stack(
@@ -124,7 +124,7 @@ class _RecordBody extends ConsumerWidget {
                               height: 40,
                               decoration: BoxDecoration(shape: BoxShape.circle, color: t.bg, border: Border.all(color: t.accentStroke, width: 1.2)),
                               alignment: Alignment.center,
-                              child: Text('VS', style: ValorText.label.copyWith(color: t.textSecondary)),
+                              child: Text('VS', style: VduoText.label.copyWith(color: t.textSecondary)),
                             ),
                           ],
                         ),
@@ -157,7 +157,7 @@ class _RecordBody extends ConsumerWidget {
                   child: Row(mainAxisSize: MainAxisSize.min, children: [
                     VIcon('crown-bold', size: 16, color: t.accentSecondary),
                     const SizedBox(width: 8),
-                    Text(noVotes ? 'No votes' : '${r.percentA} – ${r.percentB}', style: ValorText.label.copyWith(color: t.textPrimary)),
+                    Text(noVotes ? 'No votes' : '${r.percentA} – ${r.percentB}', style: VduoText.label.copyWith(color: t.textPrimary)),
                   ]),
                 ),
               ),
@@ -166,9 +166,9 @@ class _RecordBody extends ConsumerWidget {
           const SizedBox(height: 18),
           Row(
             children: [
-              Expanded(child: Text(noVotes ? nameOrYou(a) : '${nameOrYou(a)} · ${r.percentA}%', maxLines: 1, overflow: TextOverflow.ellipsis, style: ValorText.label.copyWith(color: winner == 'B' ? t.textSecondary : t.textPrimary))),
-              Text('FINAL VOTE', style: ValorText.overline.copyWith(color: t.textMuted)),
-              Expanded(child: Text(noVotes ? nameOrYou(bClip) : '${r.percentB}% · ${nameOrYou(bClip)}', maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.right, style: ValorText.label.copyWith(color: winner == 'A' ? t.textSecondary : t.textPrimary))),
+              Expanded(child: Text(noVotes ? nameOrYou(a) : '${nameOrYou(a)} · ${r.percentA}%', maxLines: 1, overflow: TextOverflow.ellipsis, style: VduoText.label.copyWith(color: winner == 'B' ? t.textSecondary : t.textPrimary))),
+              Text('FINAL VOTE', style: VduoText.overline.copyWith(color: t.textMuted)),
+              Expanded(child: Text(noVotes ? nameOrYou(bClip) : '${r.percentB}% · ${nameOrYou(bClip)}', maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.right, style: VduoText.label.copyWith(color: winner == 'A' ? t.textSecondary : t.textPrimary))),
             ],
           ),
           const SizedBox(height: 8),
@@ -241,11 +241,11 @@ class _RecordClip extends StatelessWidget {
                   child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                     decoration: BoxDecoration(color: const Color(0x99090811), borderRadius: BorderRadius.circular(8)),
-                    child: Text('You', style: ValorText.caption.copyWith(color: t.onMedia)),
+                    child: Text('You', style: VduoText.caption.copyWith(color: t.onMedia)),
                   ),
                 ),
               if (percent != null)
-                Positioned(left: 12, bottom: 14, child: Text('$percent%', style: ValorText.timer.copyWith(color: lost ? t.onMediaSecondary : t.onMedia))),
+                Positioned(left: 12, bottom: 14, child: Text('$percent%', style: VduoText.timer.copyWith(color: lost ? t.onMediaSecondary : t.onMedia))),
             ],
           ),
         ),
@@ -268,14 +268,14 @@ class _Creator extends StatelessWidget {
     final id = clip.player?.id;
     return Row(
       children: [
-        ValorAvatar(url: clip.player?.avatarUrl, name: clip.player?.username ?? '?', borderColor: won ? t.accentSecondary : null, borderWidth: won ? 1.5 : 1),
+        VduoAvatar(url: clip.player?.avatarUrl, name: clip.player?.username ?? '?', borderColor: won ? t.accentSecondary : null, borderWidth: won ? 1.5 : 1),
         const SizedBox(width: 8),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(clip.player?.username ?? 'Player', maxLines: 1, overflow: TextOverflow.ellipsis, style: ValorText.label.copyWith(color: t.textPrimary)),
-              Text(role, maxLines: 1, overflow: TextOverflow.ellipsis, style: ValorText.caption.copyWith(color: won ? t.accentText : t.textMuted)),
+              Text(clip.player?.username ?? 'Player', maxLines: 1, overflow: TextOverflow.ellipsis, style: VduoText.label.copyWith(color: t.textPrimary)),
+              Text(role, maxLines: 1, overflow: TextOverflow.ellipsis, style: VduoText.caption.copyWith(color: won ? t.accentText : t.textMuted)),
             ],
           ),
         ),
@@ -310,9 +310,9 @@ class _Detail extends StatelessWidget {
       decoration: BoxDecoration(border: Border(bottom: BorderSide(color: t.borderSubtle))),
       child: Row(
         children: [
-          SizedBox(width: 92, child: Text(label, style: ValorText.secondary.copyWith(color: t.textSecondary))),
+          SizedBox(width: 92, child: Text(label, style: VduoText.secondary.copyWith(color: t.textSecondary))),
           const SizedBox(width: 12),
-          Expanded(child: Text(value, textAlign: TextAlign.right, style: ValorText.label.copyWith(color: t.textPrimary))),
+          Expanded(child: Text(value, textAlign: TextAlign.right, style: VduoText.label.copyWith(color: t.textPrimary))),
         ],
       ),
     );
@@ -330,10 +330,10 @@ class _RematchBar extends ConsumerWidget {
     final t = context.tokens;
     final rm = battle.rematch;
     final me = ref.watch(authProvider).user?.id;
-    Widget caption(String text) => Text(text, textAlign: TextAlign.center, style: ValorText.caption.copyWith(color: t.textSecondary));
+    Widget caption(String text) => Text(text, textAlign: TextAlign.center, style: VduoText.caption.copyWith(color: t.textSecondary));
 
     if (rm == null) {
-      return ActionBar(children: [ValorButton(label: 'Back to Battle History', variant: ValorButtonVariant.secondary, onPressed: () => context.pop())]);
+      return ActionBar(children: [VduoButton(label: 'Back to Battle History', variant: VduoButtonVariant.secondary, onPressed: () => context.pop())]);
     }
     if (rm.requestId != null) {
       final mine = rm.challengerId == me;
@@ -346,9 +346,9 @@ class _RematchBar extends ConsumerWidget {
       };
       return ActionBar(children: [
         if (cta != null)
-          ValorButton(
+          VduoButton(
             label: cta,
-            variant: rm.requestStatus == 'ACCEPTED' || !mine ? ValorButtonVariant.primary : ValorButtonVariant.secondary,
+            variant: rm.requestStatus == 'ACCEPTED' || !mine ? VduoButtonVariant.primary : VduoButtonVariant.secondary,
             onPressed: () => rm.requestStatus == 'ACCEPTED' && rm.newBattleId != null ? context.push('/battles/${rm.newBattleId}') : context.push('/rematches/${rm.requestId}'),
           ),
         caption(text),
@@ -392,7 +392,7 @@ class _RematchButton extends StatelessWidget {
           child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
             VIcon('flash-bold', size: 20, color: enabled ? t.textPrimary : t.disabledText),
             const SizedBox(width: 8),
-            Text('Rematch', style: ValorText.label.copyWith(color: enabled ? t.textPrimary : t.disabledText)),
+            Text('Rematch', style: VduoText.label.copyWith(color: enabled ? t.textPrimary : t.disabledText)),
           ]),
         ),
       ),
@@ -407,7 +407,7 @@ class RematchSheet extends ConsumerStatefulWidget {
 
   final Battle battle;
 
-  static Future<void> show(BuildContext context, {required Battle battle}) => showValorSheet<void>(context, builder: (_) => RematchSheet(battle: battle));
+  static Future<void> show(BuildContext context, {required Battle battle}) => showVduoSheet<void>(context, builder: (_) => RematchSheet(battle: battle));
 
   @override
   ConsumerState<RematchSheet> createState() => _RematchSheetState();
@@ -470,35 +470,35 @@ class _RematchSheetState extends ConsumerState<RematchSheet> {
           decoration: BoxDecoration(color: const Color(0x73090811), borderRadius: BorderRadius.circular(24), border: Border.all(color: t.glassStroke)),
           child: Row(
             children: [
-              ValorAvatar(url: them.player?.avatarUrl, name: them.player?.username ?? '?'),
+              VduoAvatar(url: them.player?.avatarUrl, name: them.player?.username ?? '?'),
               const SizedBox(width: 8),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(them.player?.username ?? 'Opponent', maxLines: 1, overflow: TextOverflow.ellipsis, style: ValorText.label.copyWith(color: t.textPrimary)),
-                  Text(line(theirPct, false), style: ValorText.caption.copyWith(color: t.textSecondary)),
+                  Text(them.player?.username ?? 'Opponent', maxLines: 1, overflow: TextOverflow.ellipsis, style: VduoText.label.copyWith(color: t.textPrimary)),
+                  Text(line(theirPct, false), style: VduoText.caption.copyWith(color: t.textSecondary)),
                 ]),
               ),
-              Column(children: [Text('VS', style: ValorText.label.copyWith(color: t.textPrimary)), Text(b.game.name, style: ValorText.caption.copyWith(color: t.textMuted))]),
+              Column(children: [Text('VS', style: VduoText.label.copyWith(color: t.textPrimary)), Text(b.game.name, style: VduoText.caption.copyWith(color: t.textMuted))]),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                  Text('You', style: ValorText.label.copyWith(color: t.textPrimary)),
-                  Text(line(myPct, true), style: ValorText.caption.copyWith(color: t.textSecondary)),
+                  Text('You', style: VduoText.label.copyWith(color: t.textPrimary)),
+                  Text(line(myPct, true), style: VduoText.caption.copyWith(color: t.textSecondary)),
                 ]),
               ),
               const SizedBox(width: 8),
-              ValorAvatar(url: me.player?.avatarUrl, name: me.player?.username ?? '?'),
+              VduoAvatar(url: me.player?.avatarUrl, name: me.player?.username ?? '?'),
             ],
           ),
         ),
         const SizedBox(height: 18),
-        Text('Pick your clip', style: ValorText.label.copyWith(color: t.textPrimary)),
+        Text('Pick your clip', style: VduoText.label.copyWith(color: t.textPrimary)),
         const SizedBox(height: 8),
         ClipPicker(gameId: b.game.id, exclude: {me.clipId, them.clipId}.whereType<String>().toSet(), selected: _clipId, onSelected: (id) => setState(() => _clipId = id)),
-        if (_error != null) ...[const SizedBox(height: 12), ValorBanner(title: 'Couldn’t send the rematch', message: _error)],
+        if (_error != null) ...[const SizedBox(height: 12), VduoBanner(title: 'Couldn’t send the rematch', message: _error)],
         const SizedBox(height: 16),
-        ValorButton(label: 'Send rematch · 1 Challenge Credit', loading: _sending, onPressed: _clipId == null ? null : _send),
+        VduoButton(label: 'Send rematch · 1 Challenge Credit', loading: _sending, onPressed: _clipId == null ? null : _send),
         const SizedBox(height: 4),
-        ValorButton(label: 'Not now', variant: ValorButtonVariant.ghost, onPressed: () => Navigator.of(context).pop()),
+        VduoButton(label: 'Not now', variant: VduoButtonVariant.ghost, onPressed: () => Navigator.of(context).pop()),
       ],
     );
   }
@@ -529,9 +529,9 @@ class ClipPicker extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text('You have no other clips from this game yet. Publish one as a post first — it only takes a minute.', style: ValorText.secondary.copyWith(color: t.textSecondary)),
+                Text('You have no other clips from this game yet. Publish one as a post first — it only takes a minute.', style: VduoText.secondary.copyWith(color: t.textSecondary)),
                 const SizedBox(height: 12),
-                ValorButton(label: 'Upload a clip', variant: ValorButtonVariant.secondary, onPressed: () => GoRouter.of(context).push('/upload')),
+                VduoButton(label: 'Upload a clip', variant: VduoButtonVariant.secondary, onPressed: () => GoRouter.of(context).push('/upload')),
               ],
             ),
           );
@@ -560,7 +560,7 @@ class ClipPicker extends ConsumerWidget {
                       child: Stack(fit: StackFit.expand, children: [
                         NetImage(c.thumbnailUrl),
                         const DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, stops: [0.35, 1], colors: [Color(0x00070611), Color(0xE6070611)]))),
-                        Positioned(left: 8, right: 8, bottom: 8, child: Text(c.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: ValorText.caption.copyWith(color: t.onMedia, fontWeight: FontWeight.w600))),
+                        Positioned(left: 8, right: 8, bottom: 8, child: Text(c.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: VduoText.caption.copyWith(color: t.onMedia, fontWeight: FontWeight.w600))),
                         if (on) Positioned(right: 8, top: 8, child: Icon(Icons.check_circle_rounded, color: t.accentSecondary)),
                       ]),
                     ),

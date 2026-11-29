@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/theme/app_theme.dart';
-import '../../core/theme/valor_tokens.dart';
-import '../../ui/valor_button.dart';
-import '../../ui/valor_sheets.dart';
-import '../../ui/valor_widgets.dart';
+import '../../core/theme/vduo_tokens.dart';
+import '../../ui/vduo_button.dart';
+import '../../ui/vduo_sheets.dart';
+import '../../ui/vduo_widgets.dart';
 import 'auth_controller.dart';
 
 /// Figma 00i — Referral recognized / 00i1 — Account created (no referral): shown once after sign-up.
@@ -32,7 +32,7 @@ class AccountCreatedScreen extends ConsumerWidget {
             height: 75 + 112 + 32,
             child: Stack(clipBehavior: Clip.none, children: [Positioned(left: 0, right: 0, top: 15, child: Center(child: SuccessMedallion()))]),
           ),
-          Text('You’re in, $name', textAlign: TextAlign.center, style: ValorText.screenTitle.copyWith(color: t.textPrimary)),
+          Text('You’re in, $name', textAlign: TextAlign.center, style: VduoText.screenTitle.copyWith(color: t.textPrimary)),
           const SizedBox(height: 6),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 8),
@@ -43,7 +43,7 @@ class AccountCreatedScreen extends ConsumerWidget {
                       ? 'Your account is ready. The invite link wasn’t valid, so no referral was applied.'
                       : 'Your account is ready. Share your best plays and enter your first battle.',
               textAlign: TextAlign.center,
-              style: ValorText.body.copyWith(color: t.textSecondary),
+              style: VduoText.body.copyWith(color: t.textSecondary),
             ),
           ),
           const SizedBox(height: 22),
@@ -59,7 +59,7 @@ class AccountCreatedScreen extends ConsumerWidget {
         child: Padding(
           // Figma: the button sits 72 above the home-indicator area.
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 72),
-          child: ValorButton(label: 'Start exploring', onPressed: () => ref.read(authProvider.notifier).finishWelcome()),
+          child: VduoButton(label: 'Start exploring', onPressed: () => ref.read(authProvider.notifier).finishWelcome()),
         ),
       ),
     );

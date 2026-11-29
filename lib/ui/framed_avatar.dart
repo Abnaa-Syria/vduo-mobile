@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../core/theme/valor_tokens.dart';
-import 'valor_widgets.dart';
+import '../core/theme/vduo_tokens.dart';
+import 'vduo_widgets.dart';
 
 /// A cosmetic frame as the API returns it: ring artwork + where the avatar and ring sit
 /// (fractions of a square canvas). Same maths as the dashboard's FramePreview.

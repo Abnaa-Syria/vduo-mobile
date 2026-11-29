@@ -3,12 +3,12 @@ import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 import '../core/theme/app_theme.dart';
-import '../core/theme/valor_tokens.dart';
+import '../core/theme/vduo_tokens.dart';
 
 /// Figma "Text Field": label, 48-high field, helper line. States Default / Focused / Error
 /// (error adds an icon and text, not color alone). Password adds a 44×44 visibility toggle.
-class ValorTextField extends StatefulWidget {
-  const ValorTextField({
+class VduoTextField extends StatefulWidget {
+  const VduoTextField({
     super.key,
     required this.label,
     required this.controller,
@@ -42,10 +42,10 @@ class ValorTextField extends StatefulWidget {
   final FocusNode? focusNode;
 
   @override
-  State<ValorTextField> createState() => _ValorTextFieldState();
+  State<VduoTextField> createState() => _VduoTextFieldState();
 }
 
-class _ValorTextFieldState extends State<ValorTextField> {
+class _VduoTextFieldState extends State<VduoTextField> {
   late final FocusNode _focus = widget.focusNode ?? FocusNode();
   bool _obscured = true;
 
@@ -69,7 +69,7 @@ class _ValorTextFieldState extends State<ValorTextField> {
     final t = context.tokens;
     final hasError = widget.error != null;
     final borderColor = hasError
-        ? ValorTokens.error
+        ? VduoTokens.error
         : _focus.hasFocus
             ? t.accentSecondary
             : t.borderControl;
@@ -78,7 +78,7 @@ class _ValorTextFieldState extends State<ValorTextField> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(widget.label, style: ValorText.label.copyWith(color: t.textSecondary)),
+        Text(widget.label, style: VduoText.label.copyWith(color: t.textSecondary)),
         const SizedBox(height: 8),
         AnimatedContainer(
           duration: const Duration(milliseconds: 150),
@@ -106,13 +106,13 @@ class _ValorTextFieldState extends State<ValorTextField> {
                   inputFormatters: widget.inputFormatters,
                   onSubmitted: widget.onSubmitted,
                   onChanged: widget.onChanged,
-                  style: ValorText.body.copyWith(color: t.textPrimary),
+                  style: VduoText.body.copyWith(color: t.textPrimary),
                   cursorColor: t.accentSecondary,
                   decoration: InputDecoration(
                     isCollapsed: true,
                     border: InputBorder.none,
                     hintText: widget.hint,
-                    hintStyle: ValorText.body.copyWith(color: t.textMuted),
+                    hintStyle: VduoText.body.copyWith(color: t.textMuted),
                   ),
                 ),
               ),
@@ -139,13 +139,13 @@ class _ValorTextFieldState extends State<ValorTextField> {
             children: [
               Padding(
                 padding: const EdgeInsets.only(top: 1, right: 6),
-                child: SvgPicture.asset('assets/icons/danger.svg', width: 14, height: 14, colorFilter: const ColorFilter.mode(ValorTokens.error, BlendMode.srcIn)),
+                child: SvgPicture.asset('assets/icons/danger.svg', width: 14, height: 14, colorFilter: const ColorFilter.mode(VduoTokens.error, BlendMode.srcIn)),
               ),
-              Expanded(child: Text(widget.error!, style: ValorText.caption.copyWith(color: ValorTokens.error))),
+              Expanded(child: Text(widget.error!, style: VduoText.caption.copyWith(color: VduoTokens.error))),
             ],
           )
         else if (widget.helper != null)
-          Text(widget.helper!, style: ValorText.caption.copyWith(color: t.textMuted)),
+          Text(widget.helper!, style: VduoText.caption.copyWith(color: t.textMuted)),
       ],
     );
   }

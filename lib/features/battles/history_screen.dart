@@ -4,11 +4,11 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/theme/app_theme.dart';
-import '../../core/theme/valor_tokens.dart';
+import '../../core/theme/vduo_tokens.dart';
 import '../../data/models.dart';
 import '../../data/providers.dart';
-import '../../ui/valor_sheets.dart';
-import '../../ui/valor_widgets.dart';
+import '../../ui/vduo_sheets.dart';
+import '../../ui/vduo_widgets.dart';
 
 const _months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 String shortDate(DateTime d) => '${_months[d.month - 1]} ${d.day}';
@@ -125,7 +125,7 @@ class _RecordSummary extends StatelessWidget {
     final s = stats;
     Widget stat(String value, String label, {Color? color}) => Column(
           crossAxisAlignment: CrossAxisAlignment.start,
-          children: [Text(value, style: ValorText.timer.copyWith(color: color ?? t.textPrimary)), Text(label, style: ValorText.caption.copyWith(color: t.textMuted))],
+          children: [Text(value, style: VduoText.timer.copyWith(color: color ?? t.textPrimary)), Text(label, style: VduoText.caption.copyWith(color: t.textMuted))],
         );
     final decided = (s?.won ?? 0) + (s?.lost ?? 0);
     return SignatureSurface(
@@ -161,7 +161,7 @@ class _RecordSummary extends StatelessWidget {
             const SizedBox(height: 12),
             Text(
               s == null ? ' ' : '${formatCount(s.votesReceived)} audience ${s.votesReceived == 1 ? 'vote' : 'votes'} received across completed battles${s.draws > 0 ? ' · ${s.draws} ${s.draws == 1 ? 'draw' : 'draws'}' : ''}',
-              style: ValorText.caption.copyWith(color: t.textSecondary),
+              style: VduoText.caption.copyWith(color: t.textSecondary),
             ),
           ],
         ),
@@ -221,7 +221,7 @@ class HistoryTile extends StatelessWidget {
                               NetImage(item.myThumbnailUrl),
                               const DecoratedBox(decoration: BoxDecoration(gradient: _thumbScrim)),
                               if (!won && !draw) const ColoredBox(color: Color(0x73090811)),
-                              Positioned(left: 6.5, bottom: 8, child: Text('You', style: ValorText.caption.copyWith(color: t.onMedia))),
+                              Positioned(left: 6.5, bottom: 8, child: Text('You', style: VduoText.caption.copyWith(color: t.onMedia))),
                             ]),
                           ),
                         ),
@@ -243,7 +243,7 @@ class HistoryTile extends StatelessWidget {
                       height: 24,
                       decoration: BoxDecoration(shape: BoxShape.circle, color: t.bg, border: Border.all(color: t.accentStroke)),
                       alignment: Alignment.center,
-                      child: Text('VS', style: ValorText.caption.copyWith(color: t.onMediaSecondary, fontSize: 10)),
+                      child: Text('VS', style: VduoText.caption.copyWith(color: t.onMediaSecondary, fontSize: 10)),
                     ),
                   ],
                 ),
@@ -257,16 +257,16 @@ class HistoryTile extends StatelessWidget {
                       children: [
                         ResultBadge(result: item.result),
                         const SizedBox(width: 8),
-                        if (item.closedAt != null) Text('Ended ${shortDate(item.closedAt!)}', style: ValorText.caption.copyWith(color: t.textMuted)),
+                        if (item.closedAt != null) Text('Ended ${shortDate(item.closedAt!)}', style: VduoText.caption.copyWith(color: t.textMuted)),
                       ],
                     ),
                     const SizedBox(height: 4),
-                    Text(item.game.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: ValorText.cardTitle.copyWith(color: t.textPrimary)),
+                    Text(item.game.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: VduoText.cardTitle.copyWith(color: t.textPrimary)),
                     Text(
                       'vs ${item.opponent?.username ?? 'Player'} · ${item.totalVotes == 0 ? 'no votes' : '${item.myPercent}% of votes'}',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: ValorText.caption.copyWith(color: t.textSecondary),
+                      style: VduoText.caption.copyWith(color: t.textSecondary),
                     ),
                   ],
                 ),
@@ -302,7 +302,7 @@ class ResultBadge extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           if (won) ...[VIcon('crown-bold', size: 12, color: t.onAccent), const SizedBox(width: 4)],
-          Text(won ? 'WIN' : (result == 'DRAW' ? 'DRAW' : 'LOSS'), style: ValorText.overline.copyWith(color: won ? t.onAccent : t.textSecondary, height: 16 / 11)),
+          Text(won ? 'WIN' : (result == 'DRAW' ? 'DRAW' : 'LOSS'), style: VduoText.overline.copyWith(color: won ? t.onAccent : t.textSecondary, height: 16 / 11)),
         ],
       ),
     );

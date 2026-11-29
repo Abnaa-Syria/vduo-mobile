@@ -3,9 +3,9 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/theme/app_theme.dart';
-import '../../core/theme/valor_tokens.dart';
-import '../../ui/valor_button.dart';
-import '../../ui/valor_chrome.dart';
+import '../../core/theme/vduo_tokens.dart';
+import '../../ui/vduo_button.dart';
+import '../../ui/vduo_chrome.dart';
 
 /// Figma 00d — Welcome.
 class WelcomeScreen extends StatelessWidget {
@@ -59,21 +59,21 @@ class WelcomeScreen extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Transform.translate(offset: const Offset(-4, 0), child: const ValorLogo(width: 200, height: 80)),
+                  Transform.translate(offset: const Offset(-4, 0), child: const VduoLogo(width: 200, height: 80)),
                   const SizedBox(height: 8),
-                  Text('Where the best plays win.', style: ValorText.hero.copyWith(color: t.onMedia)),
+                  Text('Where the best plays win.', style: VduoText.hero.copyWith(color: t.onMedia)),
                   const SizedBox(height: 10),
                   SizedBox(
                     width: 340,
                     child: Text(
                       'Share your clips, battle anonymously, and let the community decide.',
-                      style: ValorText.body.copyWith(color: t.textSecondary),
+                      style: VduoText.body.copyWith(color: t.textSecondary),
                     ),
                   ),
                   const SizedBox(height: 18),
-                  ValorButton(label: 'Create Account', onPressed: () => context.push('/sign-up')),
+                  VduoButton(label: 'Create Account', onPressed: () => context.push('/sign-up')),
                   const SizedBox(height: 10),
-                  ValorButton(label: 'Log In', variant: ValorButtonVariant.secondary, onPressed: () => context.push('/login')),
+                  VduoButton(label: 'Log In', variant: VduoButtonVariant.secondary, onPressed: () => context.push('/login')),
                 ],
               ),
             ),

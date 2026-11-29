@@ -2,21 +2,21 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 import '../core/theme/app_theme.dart';
-import '../core/theme/valor_tokens.dart';
+import '../core/theme/vduo_tokens.dart';
 
-enum ValorButtonVariant { primary, secondary, ghost, tint }
+enum VduoButtonVariant { primary, secondary, ghost, tint }
 
 /// Figma "Button": height 48, radius 12. Primary = the single focal CTA (Gradient/CTA),
 /// Secondary = supporting actions, Ghost = low emphasis.
-class ValorButton extends StatelessWidget {
-  const ValorButton({super.key, required this.label, required this.onPressed, this.variant = ValorButtonVariant.primary, this.loading = false, this.expand = true, this.foreground, this.icon});
+class VduoButton extends StatelessWidget {
+  const VduoButton({super.key, required this.label, required this.onPressed, this.variant = VduoButtonVariant.primary, this.loading = false, this.expand = true, this.foreground, this.icon});
 
   /// Optional Vuesax icon (`assets/icons/NAME.svg`) before the label, 20px, gap 8.
   final String? icon;
 
   final String label;
   final VoidCallback? onPressed;
-  final ValorButtonVariant variant;
+  final VduoButtonVariant variant;
   final bool loading;
   final bool expand;
 
@@ -31,8 +31,8 @@ class ValorButton extends StatelessWidget {
 
     final (BoxDecoration decoration, Color textColor) = switch (variant) {
       // Figma: a disabled primary keeps its gradient at 38% opacity.
-      ValorButtonVariant.primary => (BoxDecoration(gradient: t.ctaGradient, borderRadius: radius), t.onAccent),
-      ValorButtonVariant.secondary => (
+      VduoButtonVariant.primary => (BoxDecoration(gradient: t.ctaGradient, borderRadius: radius), t.onAccent),
+      VduoButtonVariant.secondary => (
         enabled || loading
             ? BoxDecoration(
                 color: t.surfaceRaised,
@@ -46,7 +46,7 @@ class ValorButton extends StatelessWidget {
               ),
         enabled || loading ? t.textPrimary : t.textMuted,
       ),
-      ValorButtonVariant.tint => (
+      VduoButtonVariant.tint => (
         BoxDecoration(
           color: t.accentTint,
           borderRadius: radius,
@@ -54,7 +54,7 @@ class ValorButton extends StatelessWidget {
         ),
         enabled || loading ? t.textPrimary : t.textMuted,
       ),
-      ValorButtonVariant.ghost => (BoxDecoration(borderRadius: radius), foreground ?? t.accentText),
+      VduoButtonVariant.ghost => (BoxDecoration(borderRadius: radius), foreground ?? t.accentText),
     };
 
     Widget box(BoxDecoration d) => Container(
@@ -72,7 +72,7 @@ class ValorButton extends StatelessWidget {
                 Flexible(
                   child: Text(
                     label,
-                    style: ValorText.label.copyWith(color: textColor),
+                    style: VduoText.label.copyWith(color: textColor),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -85,7 +85,7 @@ class ValorButton extends StatelessWidget {
         ? box(decoration)
         : LayoutBuilder(builder: (_, c) => box(decoration.copyWith(gradient: t.ctaGradientFor(Size(c.maxWidth.isFinite ? c.maxWidth : 358, 48)))));
 
-    final dimmed = variant == ValorButtonVariant.primary && !enabled && !loading;
+    final dimmed = variant == VduoButtonVariant.primary && !enabled && !loading;
     return Opacity(
       opacity: dimmed ? 0.38 : 1,
       child: Semantics(

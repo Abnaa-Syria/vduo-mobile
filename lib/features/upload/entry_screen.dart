@@ -7,13 +7,13 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/api/api_client.dart';
 import '../../core/theme/app_theme.dart';
-import '../../core/theme/valor_tokens.dart';
+import '../../core/theme/vduo_tokens.dart';
 import '../../data/models.dart';
 import '../../data/providers.dart';
-import '../../ui/valor_button.dart';
-import '../../ui/valor_chrome.dart';
-import '../../ui/valor_sheets.dart';
-import '../../ui/valor_widgets.dart';
+import '../../ui/vduo_button.dart';
+import '../../ui/vduo_chrome.dart';
+import '../../ui/vduo_sheets.dart';
+import '../../ui/vduo_widgets.dart';
 import '../auth/auth_controller.dart';
 import '../battles/battle_widgets.dart';
 
@@ -48,15 +48,15 @@ class _EntryScreenState extends ConsumerState<EntryScreen> {
   }
 
   Future<void> _cancelEntry() async {
-    final ok = await showValorSheet<bool>(
+    final ok = await showVduoSheet<bool>(
       context,
       builder: (sheet) => Column(
         children: [
           const SheetHeading(overline: 'Battle entry', title: 'Stop looking for an opponent?', message: 'Your clip goes back to your gallery and your Challenge Credit is refunded.'),
           const SizedBox(height: 20),
-          ValorButton(label: 'Cancel entry', onPressed: () => Navigator.of(sheet).pop(true)),
+          VduoButton(label: 'Cancel entry', onPressed: () => Navigator.of(sheet).pop(true)),
           const SizedBox(height: 4),
-          ValorButton(label: 'Keep searching', variant: ValorButtonVariant.ghost, onPressed: () => Navigator.of(sheet).pop(false)),
+          VduoButton(label: 'Keep searching', variant: VduoButtonVariant.ghost, onPressed: () => Navigator.of(sheet).pop(false)),
         ],
       ),
     );
@@ -122,13 +122,13 @@ class _EntryScreenState extends ConsumerState<EntryScreen> {
                             children: [
                               _StatusChip(text: chip, color: chipColor, pulse: pulse),
                               const SizedBox(height: 12),
-                              Text(title, style: ValorText.screenTitle.copyWith(color: t.textPrimary)),
+                              Text(title, style: VduoText.screenTitle.copyWith(color: t.textPrimary)),
                               const SizedBox(height: 12),
-                              Text(body, style: ValorText.body.copyWith(color: t.textSecondary)),
+                              Text(body, style: VduoText.body.copyWith(color: t.textSecondary)),
                               const SizedBox(height: 24),
                               _MatchCard(entry: entry, clip: clip),
                               const SizedBox(height: 24),
-                              Text(entry.status == 'MATCHED' ? 'MATCHED ON' : 'YOUR CRITERIA', style: ValorText.overline.copyWith(color: t.textMuted)),
+                              Text(entry.status == 'MATCHED' ? 'MATCHED ON' : 'YOUR CRITERIA', style: VduoText.overline.copyWith(color: t.textMuted)),
                               const SizedBox(height: 10),
                               Wrap(spacing: 8, runSpacing: 8, children: [InfoPill(entry.game.name), InfoPill('Weapon class · ${entry.weaponClass}'), InfoPill('Rank · ${entry.rank}')]),
                               if (entry.waiting) ...[
@@ -155,12 +155,12 @@ class _EntryScreenState extends ConsumerState<EntryScreen> {
           if (entry != null)
             ActionBar(children: [
               if (entry.status == 'MATCHED' && entry.battleId != null)
-                ValorButton(label: 'View Battle', onPressed: () => context.pushReplacement('/battles/${entry.battleId}'))
+                VduoButton(label: 'View Battle', onPressed: () => context.pushReplacement('/battles/${entry.battleId}'))
               else if (entry.waiting) ...[
-                ValorButton(label: fromGallery ? 'View my gallery' : 'Back to Home', variant: ValorButtonVariant.secondary, onPressed: fromGallery ? _gallery : _home),
-                ValorButton(label: 'Cancel entry', variant: ValorButtonVariant.ghost, loading: _cancelling, foreground: ValorTokens.error, onPressed: _cancelEntry),
+                VduoButton(label: fromGallery ? 'View my gallery' : 'Back to Home', variant: VduoButtonVariant.secondary, onPressed: fromGallery ? _gallery : _home),
+                VduoButton(label: 'Cancel entry', variant: VduoButtonVariant.ghost, loading: _cancelling, foreground: VduoTokens.error, onPressed: _cancelEntry),
               ] else
-                ValorButton(label: 'Back to Home', onPressed: _home),
+                VduoButton(label: 'Back to Home', onPressed: _home),
             ]),
         ],
       ),
@@ -197,9 +197,9 @@ class _MatchCard extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('BLIND 1V1', style: ValorText.overline.copyWith(color: t.textPrimary)),
+                      Text('BLIND 1V1', style: VduoText.overline.copyWith(color: t.textPrimary)),
                       const SizedBox(height: 2),
-                      Text(matched ? 'Match ready' : (entry.waiting ? 'Waiting for a match' : 'Not matched'), style: ValorText.cardTitle.copyWith(color: t.textPrimary)),
+                      Text(matched ? 'Match ready' : (entry.waiting ? 'Waiting for a match' : 'Not matched'), style: VduoText.cardTitle.copyWith(color: t.textPrimary)),
                     ],
                   ),
                 ),
@@ -219,7 +219,7 @@ class _MatchCard extends StatelessWidget {
                                 children: [
                                   NetImage(clip?.thumbnailUrl),
                                   const DecoratedBox(decoration: BoxDecoration(gradient: _scrim)),
-                                  Positioned(left: 12, bottom: 12, child: Text('Your clip', style: ValorText.cardTitle.copyWith(color: t.onMedia))),
+                                  Positioned(left: 12, bottom: 12, child: Text('Your clip', style: VduoText.cardTitle.copyWith(color: t.onMedia))),
                                 ],
                               ),
                             ),
@@ -244,9 +244,9 @@ class _MatchCard extends StatelessWidget {
                                     else
                                       VIcon('timer', size: 32, color: t.textMuted),
                                     const SizedBox(height: 8),
-                                    Text(matched ? 'Opponent clip' : (entry.waiting ? 'Searching…' : 'No opponent'), style: ValorText.label.copyWith(color: t.textPrimary)),
+                                    Text(matched ? 'Opponent clip' : (entry.waiting ? 'Searching…' : 'No opponent'), style: VduoText.label.copyWith(color: t.textPrimary)),
                                     const SizedBox(height: 8),
-                                    Text('Opponent stays anonymous', textAlign: TextAlign.center, style: ValorText.caption.copyWith(color: t.textSecondary)),
+                                    Text('Opponent stays anonymous', textAlign: TextAlign.center, style: VduoText.caption.copyWith(color: t.textSecondary)),
                                   ],
                                 ),
                               ),
@@ -277,7 +277,7 @@ class _MatchCard extends StatelessWidget {
               borderRadius: BorderRadius.circular(14),
               gradient: const LinearGradient(begin: Alignment.topCenter, end: Alignment(0, -0.6), colors: [Color(0x24FFFFFF), Color(0x00FFFFFF)]),
             ),
-            child: Row(mainAxisSize: MainAxisSize.min, children: [VIcon('game', size: 16, color: t.textPrimary), const SizedBox(width: 6), Text(entry.game.name, style: ValorText.label.copyWith(color: t.textPrimary))]),
+            child: Row(mainAxisSize: MainAxisSize.min, children: [VIcon('game', size: 16, color: t.textPrimary), const SizedBox(width: 6), Text(entry.game.name, style: VduoText.label.copyWith(color: t.textPrimary))]),
           ),
         ),
       ],
@@ -317,7 +317,7 @@ class _HowMatching extends StatelessWidget {
           decoration: i == 0
               ? BoxDecoration(shape: BoxShape.circle, gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [t.ctaStart, t.ctaMid, t.ctaEnd]))
               : BoxDecoration(shape: BoxShape.circle, color: t.bg, border: Border.all(color: t.borderControl, width: 1.2)),
-          child: Text('${i + 1}', style: ValorText.caption.copyWith(color: i == 0 ? t.onAccent : t.textSecondary)),
+          child: Text('${i + 1}', style: VduoText.caption.copyWith(color: i == 0 ? t.onAccent : t.textSecondary)),
         );
     return ContentCard(
       anchor: Corner.bottomLeft,
@@ -325,7 +325,7 @@ class _HowMatching extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(matched ? 'What happens next' : 'How matching works', style: ValorText.cardTitle.copyWith(color: t.textPrimary)),
+          Text(matched ? 'What happens next' : 'How matching works', style: VduoText.cardTitle.copyWith(color: t.textPrimary)),
           const SizedBox(height: 18),
           for (var i = 0; i < steps.length; i++)
             IntrinsicHeight(
@@ -349,9 +349,9 @@ class _HowMatching extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(steps[i].$1, style: ValorText.label.copyWith(color: i == 0 ? t.textPrimary : t.textSecondary)),
+                          Text(steps[i].$1, style: VduoText.label.copyWith(color: i == 0 ? t.textPrimary : t.textSecondary)),
                           const SizedBox(height: 2),
-                          Text(steps[i].$2, style: ValorText.caption.copyWith(color: t.textMuted)),
+                          Text(steps[i].$2, style: VduoText.caption.copyWith(color: t.textMuted)),
                         ],
                       ),
                     ),
@@ -400,7 +400,7 @@ class _StatusChip extends StatelessWidget {
           else
             dot,
           const SizedBox(width: 8),
-          Text(text, style: ValorText.label.copyWith(color: t.textPrimary)),
+          Text(text, style: VduoText.label.copyWith(color: t.textPrimary)),
         ],
       ),
     );

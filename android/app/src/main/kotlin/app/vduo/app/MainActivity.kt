@@ -1,4 +1,4 @@
-package app.valor.valor
+package app.vduo.app
 
 import io.flutter.embedding.android.FlutterActivity
 

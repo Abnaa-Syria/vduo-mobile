@@ -3,9 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/api/api_client.dart';
-import '../../ui/valor_button.dart';
-import '../../ui/valor_chrome.dart';
-import '../../ui/valor_text_field.dart';
+import '../../ui/vduo_button.dart';
+import '../../ui/vduo_chrome.dart';
+import '../../ui/vduo_text_field.dart';
 import 'auth_controller.dart';
 import 'auth_scaffold.dart';
 import 'validators.dart';
@@ -57,8 +57,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       await ref.read(authProvider.notifier).login(_email.text.trim(), _password.text);
     } on ApiException catch (e) {
       setState(() => _banner = switch (e.code) {
-            'ACCOUNT_SUSPENDED' => (title: 'Account suspended', message: 'Your account is suspended. Contact VALOR support if you think this is a mistake.'),
-            'ACCOUNT_BANNED' => (title: 'Account banned', message: 'This account was banned for breaking the VALOR rules.'),
+            'ACCOUNT_SUSPENDED' => (title: 'Account suspended', message: 'Your account is suspended. Contact Vduo support if you think this is a mistake.'),
+            'ACCOUNT_BANNED' => (title: 'Account banned', message: 'This account was banned for breaking the Vduo rules.'),
             'ACCOUNT_DELETED' => (title: 'Account deleted', message: 'This account was deleted. Create a new account to play again.'),
             'TOO_MANY_REQUESTS' => (title: 'Too many attempts', message: 'Wait a few minutes, then try again.'),
             _ => (title: 'Couldn’t log you in', message: 'Check your email and password and your connection, then try again.'),
@@ -74,14 +74,14 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       title: 'Welcome back',
       subtitle: 'Log in to keep sharing and battling.',
       onBack: () => context.go('/welcome'),
-      action: ValorButton(label: _banner != null ? 'Try again' : 'Log In', loading: _loading, onPressed: _submit),
+      action: VduoButton(label: _banner != null ? 'Try again' : 'Log In', loading: _loading, onPressed: _submit),
       children: [
         if (_banner != null) ...[
-          ValorBanner(title: _banner!.title, message: _banner!.message),
+          VduoBanner(title: _banner!.title, message: _banner!.message),
           const SizedBox(height: 16),
         ],
         const SizedBox(height: 4),
-        ValorTextField(
+        VduoTextField(
           label: 'Email',
           hint: 'you@example.com',
           helper: 'The email on your account',
@@ -93,7 +93,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           onChanged: (_) => _emailError == null ? null : setState(() => _emailError = null),
         ),
         const SizedBox(height: 12),
-        ValorTextField(
+        VduoTextField(
           label: 'Password',
           helper: 'Keep it private',
           controller: _password,
@@ -109,7 +109,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           child: TextLink(padding: const EdgeInsets.only(left: 12), label: 'Forgot password?', onTap: () => context.push('/forgot-password', extra: _email.text.trim())),
         ),
         const SizedBox(height: 4),
-        SwitchRow(text: 'New to VALOR?', link: 'Create Account', onTap: () => context.go('/sign-up')),
+        SwitchRow(text: 'New to Vduo?', link: 'Create Account', onTap: () => context.go('/sign-up')),
       ],
     );
   }

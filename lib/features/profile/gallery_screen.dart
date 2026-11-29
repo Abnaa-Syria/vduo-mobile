@@ -3,12 +3,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/theme/app_theme.dart';
-import '../../core/theme/valor_tokens.dart';
+import '../../core/theme/vduo_tokens.dart';
 import '../../data/models.dart';
 import '../../data/providers.dart';
-import '../../ui/valor_chrome.dart';
-import '../../ui/valor_sheets.dart';
-import '../../ui/valor_widgets.dart';
+import '../../ui/vduo_chrome.dart';
+import '../../ui/vduo_sheets.dart';
+import '../../ui/vduo_widgets.dart';
 import '../home/home_screen.dart';
 
 /// Figma 14 / 14b — My gallery: published clips as clip cards, game filter, battle note.
@@ -59,11 +59,11 @@ class _GalleryScreenState extends ConsumerState<GalleryScreen> {
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                         Text(
                           live.isEmpty ? '${public!.length} published ${public.length == 1 ? 'clip' : 'clips'}' : '${public!.length} public ${public.length == 1 ? 'clip' : 'clips'}',
-                          style: ValorText.sectionTitle.copyWith(color: t.textPrimary),
+                          style: VduoText.sectionTitle.copyWith(color: t.textPrimary),
                         ),
                         Text(
                           live.isEmpty ? 'Posted to your public profile' : '${live.length} ${live.length == 1 ? 'clip is' : 'clips are'} in a live battle',
-                          style: ValorText.caption.copyWith(color: t.textMuted),
+                          style: VduoText.caption.copyWith(color: t.textMuted),
                         ),
                       ]),
                     ),
@@ -99,10 +99,10 @@ class _GalleryScreenState extends ConsumerState<GalleryScreen> {
                               live.isEmpty ? 'Battle clips live in Battle history' : '“${live.first.title}” is hidden while voting is live',
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: ValorText.secondary.copyWith(color: t.textSecondary),
+                              style: VduoText.secondary.copyWith(color: t.textSecondary),
                             ),
                           ),
-                          Text('Open', style: ValorText.label.copyWith(color: t.accentText)),
+                          Text('Open', style: VduoText.label.copyWith(color: t.accentText)),
                           VIcon('chevron-right', size: 16, color: t.accentText),
                         ]),
                       ),

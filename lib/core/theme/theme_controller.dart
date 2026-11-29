@@ -3,22 +3,22 @@ import 'dart:convert';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../features/auth/auth_controller.dart';
-import 'valor_tokens.dart';
+import 'vduo_tokens.dart';
 
-/// The app-wide theme. Starts on VALOR Night, then switches to the player's applied theme
+/// The app-wide theme. Starts on Vduo Night, then switches to the player's applied theme
 /// (remembered on the device so the next launch opens in it straight away).
-final appThemeProvider = NotifierProvider<AppThemeController, ValorTokens>(AppThemeController.new);
+final appThemeProvider = NotifierProvider<AppThemeController, VduoTokens>(AppThemeController.new);
 
-class AppThemeController extends Notifier<ValorTokens> {
+class AppThemeController extends Notifier<VduoTokens> {
   String? _slug;
 
-  /// The applied theme's slug (null = VALOR Night default).
+  /// The applied theme's slug (null = Vduo Night default).
   String? get slug => _slug;
 
   @override
-  ValorTokens build() {
+  VduoTokens build() {
     _restore();
-    return ValorTokens.night;
+    return VduoTokens.night;
   }
 
   Future<void> _restore() async {
@@ -40,7 +40,7 @@ class AppThemeController extends Notifier<ValorTokens> {
     final slug = theme?['slug'] as String?;
     if (slug == _slug && tokens != null) return;
     _slug = tokens == null ? null : slug;
-    state = tokens == null ? ValorTokens.night : ValorTokens.fromJson(tokens, appearance: (meta?['appearance'] as String?) ?? 'dark');
+    state = tokens == null ? VduoTokens.night : VduoTokens.fromJson(tokens, appearance: (meta?['appearance'] as String?) ?? 'dark');
     if (persist) {
       ref.read(sessionStorageProvider).saveTheme(tokens == null ? null : jsonEncode({'slug': slug, 'metadata': meta}));
     }

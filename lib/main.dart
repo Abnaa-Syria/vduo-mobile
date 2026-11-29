@@ -22,11 +22,11 @@ void main() {
   );
   SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
   // Screens show their own "Try again"; no silent automatic retries.
-  runApp(ProviderScope(retry: (_, _) => null, child: const ValorApp()));
+  runApp(ProviderScope(retry: (_, _) => null, child: const VduoApp()));
 }
 
-class ValorApp extends ConsumerWidget {
-  const ValorApp({super.key});
+class VduoApp extends ConsumerWidget {
+  const VduoApp({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -64,9 +64,9 @@ class ValorApp extends ConsumerWidget {
     final tokens = ref.watch(appThemeProvider);
     final dark = tokens.brightness == Brightness.dark;
     return MaterialApp.router(
-      title: 'VALOR',
+      title: 'Vduo',
       debugShowCheckedModeBanner: false,
-      theme: buildValorTheme(tokens),
+      theme: buildVduoTheme(tokens),
       builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
         value: SystemUiOverlayStyle(
           statusBarColor: Colors.transparent,

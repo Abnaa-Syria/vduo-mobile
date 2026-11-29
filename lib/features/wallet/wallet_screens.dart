@@ -7,13 +7,13 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/api/api_client.dart';
 import '../../core/theme/app_theme.dart';
-import '../../core/theme/valor_tokens.dart';
+import '../../core/theme/vduo_tokens.dart';
 import '../../data/models.dart';
 import '../../data/providers.dart';
-import '../../ui/valor_button.dart';
-import '../../ui/valor_chrome.dart';
-import '../../ui/valor_sheets.dart';
-import '../../ui/valor_widgets.dart';
+import '../../ui/vduo_button.dart';
+import '../../ui/vduo_chrome.dart';
+import '../../ui/vduo_sheets.dart';
+import '../../ui/vduo_widgets.dart';
 import '../auth/auth_controller.dart';
 import '../battles/history_screen.dart';
 
@@ -115,7 +115,7 @@ class WalletScreen extends ConsumerWidget {
                           child: Row(mainAxisSize: MainAxisSize.min, children: [
                             VIcon('receipt-text', size: 18, color: t.accentSecondary),
                             const SizedBox(width: 6),
-                            Text('History', style: ValorText.label.copyWith(color: t.textPrimary)),
+                            Text('History', style: VduoText.label.copyWith(color: t.textPrimary)),
                           ]),
                         ),
                       ),
@@ -205,8 +205,8 @@ class _CreditCard extends StatelessWidget {
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(voting ? 'Voting Credits' : 'Challenge Credits', style: ValorText.label.copyWith(color: t.textPrimary)),
-                        Text(voting ? '1 credit = 1 battle vote' : '1 credit = 1 battle entry', style: ValorText.caption.copyWith(color: t.textMuted)),
+                        Text(voting ? 'Voting Credits' : 'Challenge Credits', style: VduoText.label.copyWith(color: t.textPrimary)),
+                        Text(voting ? '1 credit = 1 battle vote' : '1 credit = 1 battle entry', style: VduoText.caption.copyWith(color: t.textMuted)),
                       ],
                     ),
                   ],
@@ -215,9 +215,9 @@ class _CreditCard extends StatelessWidget {
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
-                    Text('${wallet.total}', style: ValorText.hero.copyWith(color: t.textPrimary, fontSize: 56, height: 60 / 56, letterSpacing: -1.68)),
+                    Text('${wallet.total}', style: VduoText.hero.copyWith(color: t.textPrimary, fontSize: 56, height: 60 / 56, letterSpacing: -1.68)),
                     const SizedBox(width: 8),
-                    Padding(padding: const EdgeInsets.only(bottom: 8), child: Text('available', style: ValorText.secondary.copyWith(color: t.textSecondary))),
+                    Padding(padding: const EdgeInsets.only(bottom: 8), child: Text('available', style: VduoText.secondary.copyWith(color: t.textSecondary))),
                   ],
                 ),
                 const SizedBox(height: 12),
@@ -231,8 +231,8 @@ class _CreditCard extends StatelessWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text('Free today', style: ValorText.caption.copyWith(color: t.textMuted)),
-                            Text('${wallet.free} of ${wallet.dailyAllowance}', style: ValorText.label.copyWith(color: t.textPrimary)),
+                            Text('Free today', style: VduoText.caption.copyWith(color: t.textMuted)),
+                            Text('${wallet.free} of ${wallet.dailyAllowance}', style: VduoText.label.copyWith(color: t.textPrimary)),
                             const SizedBox(height: 6),
                             Row(children: [
                               for (var i = 0; i < wallet.dailyAllowance.clamp(0, 10); i++) ...[
@@ -248,19 +248,19 @@ class _CreditCard extends StatelessWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text('Purchased', style: ValorText.caption.copyWith(color: t.textMuted)),
+                            Text('Purchased', style: VduoText.caption.copyWith(color: t.textMuted)),
                             Row(children: [
-                              Text('${wallet.purchased}', style: ValorText.label.copyWith(color: t.textPrimary)),
+                              Text('${wallet.purchased}', style: VduoText.label.copyWith(color: t.textPrimary)),
                               if ((justAdded ?? 0) > 0) ...[
                                 const SizedBox(width: 6),
                                 Container(
                                   padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
                                   decoration: BoxDecoration(color: t.accent.withValues(alpha: 0.3), borderRadius: BorderRadius.circular(6)),
-                                  child: Text('+$justAdded just added', style: ValorText.caption.copyWith(color: t.accentText)),
+                                  child: Text('+$justAdded just added', style: VduoText.caption.copyWith(color: t.accentText)),
                                 ),
                               ],
                             ]),
-                            Text('Bought in Store', style: ValorText.caption.copyWith(color: t.textMuted)),
+                            Text('Bought in Store', style: VduoText.caption.copyWith(color: t.textMuted)),
                           ],
                         ),
                       ),
@@ -269,9 +269,9 @@ class _CreditCard extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 10),
-                ValorButton(
+                VduoButton(
                   label: voting ? 'Buy voting credits' : 'Buy challenge credits',
-                  variant: ValorButtonVariant.tint,
+                  variant: VduoButtonVariant.tint,
                   onPressed: () => context.push('/store?tab=${voting ? 'voting' : 'challenge'}'),
                 ),
               ],
@@ -302,12 +302,12 @@ class _DailyRules extends StatelessWidget {
           const SizedBox(width: 12),
           Expanded(child: text),
         ]);
-    final style = ValorText.secondary.copyWith(color: t.textSecondary);
+    final style = VduoText.secondary.copyWith(color: t.textSecondary);
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(color: t.surface, borderRadius: BorderRadius.circular(28), border: Border.all(color: t.borderSubtle)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text('How daily credits work', style: ValorText.sectionTitle.copyWith(color: t.textPrimary)),
+        Text('How daily credits work', style: VduoText.sectionTitle.copyWith(color: t.textPrimary)),
         const SizedBox(height: 14),
         rule('calendar-tick-bold', Text('You get $allowance free votes and $allowance free battle entries every day.', style: style)),
         const SizedBox(height: 14),
@@ -337,7 +337,7 @@ const _reasonLabels = {
   'VOTE': 'Battle vote',
   'BATTLE_ENTRY': 'Battle entry',
   'MATCHMAKING_REFUND': 'Matchmaking refund',
-  'ADMIN_ADJUSTMENT': 'Adjustment by VALOR',
+  'ADMIN_ADJUSTMENT': 'Adjustment by Vduo',
 };
 
 class TransactionsScreen extends ConsumerStatefulWidget {
@@ -405,7 +405,7 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
     var group = <LedgerEntry>[];
     void flush() {
       if (group.isEmpty) return;
-      out.add(Padding(padding: const EdgeInsets.fromLTRB(16, 16, 16, 8), child: Text(current!, style: ValorText.overline.copyWith(color: t.textMuted))));
+      out.add(Padding(padding: const EdgeInsets.fromLTRB(16, 16, 16, 8), child: Text(current!, style: VduoText.overline.copyWith(color: t.textMuted))));
       out.add(Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16),
         child: Container(
@@ -498,8 +498,8 @@ class _LedgerRow extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(title, style: ValorText.label.copyWith(color: t.textPrimary)),
-                Text(sub, style: ValorText.caption.copyWith(color: t.textMuted)),
+                Text(title, style: VduoText.label.copyWith(color: t.textPrimary)),
+                Text(sub, style: VduoText.caption.copyWith(color: t.textMuted)),
               ],
             ),
           ),
@@ -511,7 +511,7 @@ class _LedgerRow extends StatelessWidget {
                 '${plus ? '+' : '−'}${e.amount.abs()}',
                 style: GoogleFonts.spaceGrotesk(fontSize: 17, fontWeight: FontWeight.w700, height: 22 / 17, color: plus ? t.accentText : t.textSecondary),
               ),
-              Text(amountNote, style: ValorText.caption.copyWith(color: t.textMuted)),
+              Text(amountNote, style: VduoText.caption.copyWith(color: t.textMuted)),
             ],
           ),
         ],
@@ -574,8 +574,8 @@ class _StoreScreenState extends ConsumerState<StoreScreen> {
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Text('You have ${w.total} ${voting ? 'Voting' : 'Challenge'} Credits', style: ValorText.label.copyWith(color: t.textPrimary)),
-                                  Text('${w.free} of ${w.dailyAllowance} free left today · ${w.purchased} purchased', style: ValorText.caption.copyWith(color: t.textMuted)),
+                                  Text('You have ${w.total} ${voting ? 'Voting' : 'Challenge'} Credits', style: VduoText.label.copyWith(color: t.textPrimary)),
+                                  Text('${w.free} of ${w.dailyAllowance} free left today · ${w.purchased} purchased', style: VduoText.caption.copyWith(color: t.textMuted)),
                                 ],
                               ),
                             ),
@@ -603,7 +603,7 @@ class _StoreScreenState extends ConsumerState<StoreScreen> {
                       child: Row(children: [
                         VIcon('info-circle', size: 18, color: t.textMuted),
                         const SizedBox(width: 10),
-                        Expanded(child: Text('Credits you buy are added to your wallet.', style: ValorText.caption.copyWith(color: t.textMuted))),
+                        Expanded(child: Text('Credits you buy are added to your wallet.', style: VduoText.caption.copyWith(color: t.textMuted))),
                       ]),
                     ),
                   ];
@@ -663,14 +663,14 @@ class _PackCard extends StatelessWidget {
                       child: Center(child: VIcon(voting ? 'tick-square-bold' : 'flash-bold', size: 20, color: t.accentSecondary)),
                     ),
                     const SizedBox(height: 10),
-                    Text('${pack.credits}', style: ValorText.hero.copyWith(color: t.textPrimary, fontSize: 40, height: 44 / 40, letterSpacing: -0.8)),
-                    Text(voting ? 'Voting Credits' : 'Challenge Credits', style: ValorText.caption.copyWith(color: t.textMuted)),
+                    Text('${pack.credits}', style: VduoText.hero.copyWith(color: t.textPrimary, fontSize: 40, height: 44 / 40, letterSpacing: -0.8)),
+                    Text(voting ? 'Voting Credits' : 'Challenge Credits', style: VduoText.caption.copyWith(color: t.textMuted)),
                     const Spacer(),
                     Divider(color: t.borderSubtle, height: 1),
                     const SizedBox(height: 9),
                     Row(
                       children: [
-                        Expanded(child: Text('SAR ${pack.priceSar}', style: ValorText.label.copyWith(color: t.textPrimary))),
+                        Expanded(child: Text('SAR ${pack.priceSar}', style: VduoText.label.copyWith(color: t.textPrimary))),
                         VIcon('chevron-right', size: 20, color: t.accentSecondary),
                       ],
                     ),
@@ -745,7 +745,7 @@ class _PurchaseReviewScreenState extends ConsumerState<PurchaseReviewScreen> {
                 ListView(
                   padding: EdgeInsets.fromLTRB(16, padding.top + 56 + 16, 16, 24),
                   children: [
-                    if (_error != null) ...[ValorBanner(title: 'Purchase not completed', message: _error), const SizedBox(height: 20)],
+                    if (_error != null) ...[VduoBanner(title: 'Purchase not completed', message: _error), const SizedBox(height: 20)],
                     _PackHero(pack: p),
                     const SizedBox(height: 20),
                     DetailsCard(
@@ -760,14 +760,14 @@ class _PurchaseReviewScreenState extends ConsumerState<PurchaseReviewScreen> {
                     Row(children: [
                       VIcon('info-circle', size: 18, color: t.textMuted),
                       const SizedBox(width: 10),
-                      Expanded(child: Text('You still get ${w?.dailyAllowance ?? 5} free ${voting ? 'votes' : 'battle entries'} every day.', style: ValorText.caption.copyWith(color: t.textMuted))),
+                      Expanded(child: Text('You still get ${w?.dailyAllowance ?? 5} free ${voting ? 'votes' : 'battle entries'} every day.', style: VduoText.caption.copyWith(color: t.textMuted))),
                     ]),
                     if (kDebugMode) ...[
                       const SizedBox(height: 10),
                       Row(children: [
                         VIcon('info-circle', size: 18, color: t.goldText),
                         const SizedBox(width: 10),
-                        Expanded(child: Text('Test mode: no real payment is taken in this build.', style: ValorText.caption.copyWith(color: t.goldText))),
+                        Expanded(child: Text('Test mode: no real payment is taken in this build.', style: VduoText.caption.copyWith(color: t.goldText))),
                       ]),
                     ],
                   ],
@@ -777,7 +777,7 @@ class _PurchaseReviewScreenState extends ConsumerState<PurchaseReviewScreen> {
             ),
           ),
           ActionBar(children: [
-            ValorButton(label: _error != null ? 'Review and try again' : 'Confirm purchase · SAR ${p.priceSar}', loading: _buying, onPressed: wallet == null ? null : () => _buy(wallet)),
+            VduoButton(label: _error != null ? 'Review and try again' : 'Confirm purchase · SAR ${p.priceSar}', loading: _buying, onPressed: wallet == null ? null : () => _buy(wallet)),
           ]),
         ],
       ),
@@ -811,9 +811,9 @@ class PurchaseSuccessScreen extends ConsumerWidget {
         padding: EdgeInsets.fromLTRB(16, top + 40, 16, 24),
         children: [
           const Center(child: SuccessMedallion()),
-          Text('Purchase complete', textAlign: TextAlign.center, style: ValorText.screenTitle.copyWith(color: t.textPrimary)),
+          Text('Purchase complete', textAlign: TextAlign.center, style: VduoText.screenTitle.copyWith(color: t.textPrimary)),
           const SizedBox(height: 6),
-          Text('${p.credits} $name Credits were added to your wallet.', textAlign: TextAlign.center, style: ValorText.body.copyWith(color: t.textSecondary)),
+          Text('${p.credits} $name Credits were added to your wallet.', textAlign: TextAlign.center, style: VduoText.body.copyWith(color: t.textSecondary)),
           const SizedBox(height: 26),
           DetailsCard(rows: [
             DetailRow('Package', '$name Pack · ${p.credits} credits'),
@@ -829,13 +829,13 @@ class PurchaseSuccessScreen extends ConsumerWidget {
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
             if (fromBattle)
-              ValorButton(label: 'Back to Battle', onPressed: () {
+              VduoButton(label: 'Back to Battle', onPressed: () {
                 final router = GoRouter.of(context);
                 router.pop();
                 if (router.state.matchedLocation == '/store') router.pop();
               })
             else ...[
-              ValorButton(
+              VduoButton(
                 label: 'View Wallet',
                 onPressed: () {
                   final router = GoRouter.of(context);
@@ -846,7 +846,7 @@ class PurchaseSuccessScreen extends ConsumerWidget {
                 },
               ),
               const SizedBox(height: 4),
-              ValorButton(label: 'Back to Store', variant: ValorButtonVariant.ghost, onPressed: () => context.pop()),
+              VduoButton(label: 'Back to Store', variant: VduoButtonVariant.ghost, onPressed: () => context.pop()),
             ],
           ]),
         ),
@@ -894,14 +894,14 @@ class _PackHero extends StatelessWidget {
                   child: Center(child: VIcon(voting ? 'tick-square-bold' : 'flash-bold', size: 20, color: tint)),
                 ),
                 const SizedBox(width: 12),
-                Text('${voting ? 'VOTING' : 'CHALLENGE'} PACK', style: ValorText.overline.copyWith(color: t.accentText)),
+                Text('${voting ? 'VOTING' : 'CHALLENGE'} PACK', style: VduoText.overline.copyWith(color: t.accentText)),
               ]),
               const SizedBox(height: 16),
               Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                Text('${pack.credits}', style: ValorText.hero.copyWith(color: t.textPrimary, fontSize: 56, height: 60 / 56, letterSpacing: -1.68)),
+                Text('${pack.credits}', style: VduoText.hero.copyWith(color: t.textPrimary, fontSize: 56, height: 60 / 56, letterSpacing: -1.68)),
                 const SizedBox(width: 8),
-                Expanded(child: Padding(padding: const EdgeInsets.only(bottom: 8), child: Text('${voting ? 'Voting' : 'Challenge'} Credits', style: ValorText.secondary.copyWith(color: t.textSecondary)))),
-                Padding(padding: const EdgeInsets.only(bottom: 8), child: Text('SAR ${pack.priceSar}', style: ValorText.sectionTitle.copyWith(color: t.textPrimary))),
+                Expanded(child: Padding(padding: const EdgeInsets.only(bottom: 8), child: Text('${voting ? 'Voting' : 'Challenge'} Credits', style: VduoText.secondary.copyWith(color: t.textSecondary)))),
+                Padding(padding: const EdgeInsets.only(bottom: 8), child: Text('SAR ${pack.priceSar}', style: VduoText.sectionTitle.copyWith(color: t.textPrimary))),
               ]),
             ]),
           ),

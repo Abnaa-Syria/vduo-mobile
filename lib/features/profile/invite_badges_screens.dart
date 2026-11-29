@@ -5,16 +5,16 @@ import 'package:share_plus/share_plus.dart';
 
 import '../../core/api/api_client.dart';
 import '../../core/theme/app_theme.dart';
-import '../../core/theme/valor_tokens.dart';
+import '../../core/theme/vduo_tokens.dart';
 import '../../data/models.dart';
 import '../../data/providers.dart';
 
 import 'package:flutter_svg/flutter_svg.dart';
 
-import '../../ui/valor_chrome.dart';
-import '../../ui/valor_button.dart';
-import '../../ui/valor_sheets.dart';
-import '../../ui/valor_widgets.dart';
+import '../../ui/vduo_chrome.dart';
+import '../../ui/vduo_button.dart';
+import '../../ui/vduo_sheets.dart';
+import '../../ui/vduo_widgets.dart';
 import '../auth/auth_controller.dart';
 
 /// Figma 18 — Invite friends: points per friend, invite link, stats, how it works.
@@ -30,11 +30,11 @@ class _InviteScreenState extends ConsumerState<InviteScreen> {
 
   Future<void> _copy(String url) async {
     await Clipboard.setData(ClipboardData(text: url));
-    if (mounted) showValorToast(context, 'Invite link copied');
+    if (mounted) showVduoToast(context, 'Invite link copied');
   }
 
   Future<void> _share(Profile p) async {
-    await SharePlus.instance.share(ShareParams(text: 'Battle me on VALOR — blind 1v1 clip battles, the community votes. Join with my link: ${p.inviteUrl}', subject: 'Join me on VALOR'));
+    await SharePlus.instance.share(ShareParams(text: 'Battle me on Vduo — blind 1v1 clip battles, the community votes. Join with my link: ${p.inviteUrl}', subject: 'Join me on Vduo'));
   }
 
   Future<void> _toggleHide(bool hide) async {
@@ -69,9 +69,9 @@ class _InviteScreenState extends ConsumerState<InviteScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(value, style: ValorText.screenTitle.copyWith(color: t.textPrimary)),
+            Text(value, style: VduoText.screenTitle.copyWith(color: t.textPrimary)),
             const SizedBox(height: 2),
-            Text(label, style: ValorText.caption.copyWith(color: t.textMuted)),
+            Text(label, style: VduoText.caption.copyWith(color: t.textMuted)),
           ],
         ),
       ),
@@ -116,16 +116,16 @@ class _InviteScreenState extends ConsumerState<InviteScreen> {
                                     shaderCallback: (r) => LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [t.textPrimary, t.accentSecondary]).createShader(r),
                                     child: Text(
                                       '+$per',
-                                      style: ValorText.hero.copyWith(color: Colors.white, fontSize: 56, height: 60 / 56, letterSpacing: -1.68),
+                                      style: VduoText.hero.copyWith(color: Colors.white, fontSize: 56, height: 60 / 56, letterSpacing: -1.68),
                                     ),
                                   ),
                                   const SizedBox(height: 6),
                                   SizedBox(
                                     width: 230,
-                                    child: Text('popularity points for every friend who joins', style: ValorText.label.copyWith(color: t.textPrimary)),
+                                    child: Text('popularity points for every friend who joins', style: VduoText.label.copyWith(color: t.textPrimary)),
                                   ),
                                   const SizedBox(height: 6),
-                                  Text('Added when a new account is created through your link.', style: ValorText.caption.copyWith(color: t.textMuted)),
+                                  Text('Added when a new account is created through your link.', style: VduoText.caption.copyWith(color: t.textMuted)),
                                 ],
                               ),
                             ),
@@ -147,7 +147,7 @@ class _InviteScreenState extends ConsumerState<InviteScreen> {
                   ),
                   Padding(
                     padding: const EdgeInsets.fromLTRB(16, 20, 16, 8),
-                    child: Text('Your invite link', style: ValorText.label.copyWith(color: t.textSecondary)),
+                    child: Text('Your invite link', style: VduoText.label.copyWith(color: t.textSecondary)),
                   ),
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -171,7 +171,7 @@ class _InviteScreenState extends ConsumerState<InviteScreen> {
                                   (p.inviteUrl ?? '').replaceFirst(RegExp(r'^https?://'), ''),
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
-                                  style: ValorText.body.copyWith(color: t.textPrimary),
+                                  style: VduoText.body.copyWith(color: t.textPrimary),
                                 ),
                               ),
                               SizedBox(
@@ -190,7 +190,7 @@ class _InviteScreenState extends ConsumerState<InviteScreen> {
                   if (p.referralCode != null)
                     Padding(
                       padding: const EdgeInsets.fromLTRB(20, 8, 16, 0),
-                      child: Text('Or share your code: ${p.referralCode}', style: ValorText.caption.copyWith(color: t.textMuted)),
+                      child: Text('Or share your code: ${p.referralCode}', style: VduoText.caption.copyWith(color: t.textMuted)),
                     ),
                   const SizedBox(height: 20),
                   Padding(
@@ -214,12 +214,12 @@ class _InviteScreenState extends ConsumerState<InviteScreen> {
                           Expanded(
                             child: Text(
                               hidden ? 'Your referral count is hidden from other players' : 'Other players can see your referral count',
-                              style: ValorText.caption.copyWith(color: t.textMuted),
+                              style: VduoText.caption.copyWith(color: t.textMuted),
                             ),
                           ),
                           TextButton(
                             onPressed: () => _toggleHide(!hidden),
-                            child: Text('Change', style: ValorText.label.copyWith(color: t.accentText)),
+                            child: Text('Change', style: VduoText.label.copyWith(color: t.accentText)),
                           ),
                         ],
                       ),
@@ -228,7 +228,7 @@ class _InviteScreenState extends ConsumerState<InviteScreen> {
                   if (joined.isNotEmpty) ...[
                     Padding(
                       padding: const EdgeInsets.fromLTRB(16, 20, 16, 14),
-                      child: Text('Recently joined', style: ValorText.sectionTitle.copyWith(color: t.textPrimary)),
+                      child: Text('Recently joined', style: VduoText.sectionTitle.copyWith(color: t.textPrimary)),
                     ),
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -247,7 +247,7 @@ class _InviteScreenState extends ConsumerState<InviteScreen> {
                                 padding: const EdgeInsets.symmetric(vertical: 12),
                                 child: Row(
                                   children: [
-                                    ValorAvatar(url: r.player.avatarUrl, name: r.player.username, size: 40),
+                                    VduoAvatar(url: r.player.avatarUrl, name: r.player.username, size: 40),
                                     const SizedBox(width: 12),
                                     Expanded(
                                       child: Column(
@@ -257,14 +257,14 @@ class _InviteScreenState extends ConsumerState<InviteScreen> {
                                             r.player.username,
                                             maxLines: 1,
                                             overflow: TextOverflow.ellipsis,
-                                            style: ValorText.label.copyWith(color: t.textPrimary),
+                                            style: VduoText.label.copyWith(color: t.textPrimary),
                                           ),
-                                          Text('Joined ${_joinedDate(r.joinedAt)}', style: ValorText.caption.copyWith(color: t.textMuted)),
+                                          Text('Joined ${_joinedDate(r.joinedAt)}', style: VduoText.caption.copyWith(color: t.textMuted)),
                                         ],
                                       ),
                                     ),
                                     const SizedBox(width: 12),
-                                    Text('+${formatCount(r.points)}', style: ValorText.label.copyWith(color: t.accentText)),
+                                    Text('+${formatCount(r.points)}', style: VduoText.label.copyWith(color: t.accentText)),
                                   ],
                                 ),
                               ),
@@ -276,9 +276,9 @@ class _InviteScreenState extends ConsumerState<InviteScreen> {
                   ],
                   Padding(
                     padding: const EdgeInsets.fromLTRB(16, 20, 16, 14),
-                    child: Text('How it works', style: ValorText.sectionTitle.copyWith(color: t.textPrimary)),
+                    child: Text('How it works', style: VduoText.sectionTitle.copyWith(color: t.textPrimary)),
                   ),
-                  for (final (i, step) in ['Share your link with a friend.', 'They create a new VALOR account through it.', 'You receive $per popularity points.'].indexed)
+                  for (final (i, step) in ['Share your link with a friend.', 'They create a new Vduo account through it.', 'You receive $per popularity points.'].indexed)
                     Padding(
                       padding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
                       child: Row(
@@ -288,11 +288,11 @@ class _InviteScreenState extends ConsumerState<InviteScreen> {
                             height: 28,
                             alignment: Alignment.center,
                             decoration: BoxDecoration(color: t.surfaceAccent, borderRadius: BorderRadius.circular(9)),
-                            child: Text('${i + 1}', style: ValorText.label.copyWith(color: t.accentText)),
+                            child: Text('${i + 1}', style: VduoText.label.copyWith(color: t.accentText)),
                           ),
                           const SizedBox(width: 12),
                           Expanded(
-                            child: Text(step, style: ValorText.secondary.copyWith(color: t.textSecondary)),
+                            child: Text(step, style: VduoText.secondary.copyWith(color: t.textSecondary)),
                           ),
                         ],
                       ),
@@ -307,7 +307,7 @@ class _InviteScreenState extends ConsumerState<InviteScreen> {
       bottomNavigationBar: p?.inviteUrl == null
           ? null
           : ActionBar(
-              children: [ValorButton(label: 'Share invite link', onPressed: () => _share(p!))],
+              children: [VduoButton(label: 'Share invite link', onPressed: () => _share(p!))],
             ),
     );
   }
@@ -364,7 +364,7 @@ class BadgeMedal extends StatelessWidget {
 
 /// Figma 12g/12h — badge details sheet.
 Future<void> showBadgeSheet(BuildContext context, BadgeItem badge) {
-  return showValorSheet<void>(
+  return showVduoSheet<void>(
     context,
     builder: (sheet) {
       final t = sheet.tokens;
@@ -397,7 +397,7 @@ Future<void> showBadgeSheet(BuildContext context, BadgeItem badge) {
                 Flexible(
                   child: Text(
                     on ? 'Earned ${timeAgo(badge.earnedAt!).toLowerCase()}' : (badge.pending ? 'Criteria pending' : (badge.rule ?? 'Locked')),
-                    style: ValorText.caption.copyWith(color: t.textSecondary),
+                    style: VduoText.caption.copyWith(color: t.textSecondary),
                   ),
                 ),
               ],
@@ -407,10 +407,10 @@ Future<void> showBadgeSheet(BuildContext context, BadgeItem badge) {
           Text(
             'Badges don’t add popularity points.',
             textAlign: TextAlign.center,
-            style: ValorText.caption.copyWith(color: t.textMuted),
+            style: VduoText.caption.copyWith(color: t.textMuted),
           ),
           const SizedBox(height: 16),
-          ValorButton(label: 'Got it', onPressed: () => Navigator.of(sheet).pop()),
+          VduoButton(label: 'Got it', onPressed: () => Navigator.of(sheet).pop()),
         ],
       );
     },
@@ -444,7 +444,7 @@ class BadgesScreen extends ConsumerWidget {
               maxLines: 2,
               textAlign: TextAlign.center,
               overflow: TextOverflow.ellipsis,
-              style: ValorText.caption.copyWith(color: t.textSecondary),
+              style: VduoText.caption.copyWith(color: t.textSecondary),
             ),
           ],
         ),
@@ -465,9 +465,9 @@ class BadgesScreen extends ConsumerWidget {
       child: Row(
         children: [
           Expanded(
-            child: Text(a, style: ValorText.sectionTitle.copyWith(color: t.textPrimary)),
+            child: Text(a, style: VduoText.sectionTitle.copyWith(color: t.textPrimary)),
           ),
-          Text(b, style: ValorText.caption.copyWith(color: t.textMuted)),
+          Text(b, style: VduoText.caption.copyWith(color: t.textMuted)),
         ],
       ),
     );
@@ -498,7 +498,7 @@ class BadgesScreen extends ConsumerWidget {
                     if (earned.isEmpty)
                       Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 16),
-                        child: Text('No badges yet — win, battle and post clips to earn them.', style: ValorText.secondary.copyWith(color: t.textMuted)),
+                        child: Text('No badges yet — win, battle and post clips to earn them.', style: VduoText.secondary.copyWith(color: t.textMuted)),
                       )
                     else
                       grid(earned),
@@ -509,7 +509,7 @@ class BadgesScreen extends ConsumerWidget {
                         locked.any((b) => b.pending)
                             ? 'How these badges are earned will be shared soon. Badges don’t add popularity points.'
                             : 'Tap a badge to see how it’s earned. Badges don’t add popularity points.',
-                        style: ValorText.caption.copyWith(color: t.textMuted),
+                        style: VduoText.caption.copyWith(color: t.textMuted),
                       ),
                     ),
                   ];

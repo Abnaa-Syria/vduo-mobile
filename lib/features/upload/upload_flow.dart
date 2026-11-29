@@ -14,14 +14,14 @@ import 'package:fc_native_video_thumbnail/fc_native_video_thumbnail.dart';
 
 import '../../core/api/api_client.dart';
 import '../../core/theme/app_theme.dart';
-import '../../core/theme/valor_tokens.dart';
+import '../../core/theme/vduo_tokens.dart';
 import '../../data/models.dart';
 import '../../data/providers.dart';
-import '../../ui/valor_button.dart';
-import '../../ui/valor_chrome.dart';
-import '../../ui/valor_sheets.dart';
-import '../../ui/valor_text_field.dart';
-import '../../ui/valor_widgets.dart';
+import '../../ui/vduo_button.dart';
+import '../../ui/vduo_chrome.dart';
+import '../../ui/vduo_sheets.dart';
+import '../../ui/vduo_text_field.dart';
+import '../../ui/vduo_widgets.dart';
 import '../auth/auth_controller.dart';
 import '../battles/clip_player_screen.dart';
 
@@ -132,7 +132,7 @@ class _UploadFlowScreenState extends ConsumerState<UploadFlowScreen> {
       File? thumb;
       try {
         final dir = await getTemporaryDirectory();
-        final dest = '${dir.path}/valor_thumb_${DateTime.now().millisecondsSinceEpoch}.jpg';
+        final dest = '${dir.path}/vduo_thumb_${DateTime.now().millisecondsSinceEpoch}.jpg';
         final ok = await FcNativeVideoThumbnail().saveThumbnailToFile(srcFile: x.path, destFile: dest, width: 720, height: 720, format: 'jpeg', quality: 82);
         if (ok) thumb = File(dest);
       } catch (_) {
@@ -264,7 +264,7 @@ class _UploadFlowScreenState extends ConsumerState<UploadFlowScreen> {
   }
 
   Future<void> _showPublished(FeedClip? clip) async {
-    await showValorSheet<void>(
+    await showVduoSheet<void>(
       context,
       dismissible: false,
       builder: (sheet) => Column(
@@ -273,7 +273,7 @@ class _UploadFlowScreenState extends ConsumerState<UploadFlowScreen> {
           const SizedBox(height: 14),
           const SheetHeading(title: 'Post published', message: 'Your clip is live in My Gallery.'),
           const SizedBox(height: 14),
-          ValorButton(
+          VduoButton(
             label: 'View Post',
             onPressed: clip?.videoUrl == null
                 ? null
@@ -283,7 +283,7 @@ class _UploadFlowScreenState extends ConsumerState<UploadFlowScreen> {
                   },
           ),
           const SizedBox(height: 14),
-          ValorButton(label: 'Back to My Gallery', variant: ValorButtonVariant.ghost, onPressed: () => Navigator.of(sheet).pop()),
+          VduoButton(label: 'Back to My Gallery', variant: VduoButtonVariant.ghost, onPressed: () => Navigator.of(sheet).pop()),
         ],
       ),
     );
@@ -365,14 +365,14 @@ class _UploadFlowScreenState extends ConsumerState<UploadFlowScreen> {
     Widget caption(String text, {Color? color}) => Text(
       text,
       textAlign: TextAlign.center,
-      style: ValorText.caption.copyWith(color: color ?? t.textMuted),
+      style: VduoText.caption.copyWith(color: color ?? t.textMuted),
     );
 
     final Widget action = switch (_step) {
       0 when _clip == null => Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const ValorButton(label: 'Continue', onPressed: null),
+          const VduoButton(label: 'Continue', onPressed: null),
           const SizedBox(height: 8),
           caption('Choose a clip to continue'),
         ],
@@ -385,13 +385,13 @@ class _UploadFlowScreenState extends ConsumerState<UploadFlowScreen> {
           _battle
               ? caption(
                   challenge == null ? 'Uses 1 Challenge Credit.' : 'Uses 1 Challenge Credit · you have ${challenge.total}',
-                  color: challenge != null && challenge.total == 0 ? ValorTokens.error : null,
+                  color: challenge != null && challenge.total == 0 ? VduoTokens.error : null,
                 )
               : caption('Free and unlimited · goes straight to My Gallery'),
         ],
       ),
-      2 when !_battle => ValorButton(label: 'Review post', onPressed: _next),
-      _ => ValorButton(label: 'Continue', onPressed: _next),
+      2 when !_battle => VduoButton(label: 'Review post', onPressed: _next),
+      _ => VduoButton(label: 'Continue', onPressed: _next),
     };
 
     // Figma ambient light moves with the step (02/02a · 03 · 04/04a/04c · 05/05f).
@@ -427,9 +427,9 @@ class _UploadFlowScreenState extends ConsumerState<UploadFlowScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           if (!_moveToBattle) ...[_StepProgress(step: _step), const SizedBox(height: 24)],
-                          Text(title, style: ValorText.screenTitle.copyWith(color: t.textPrimary)),
+                          Text(title, style: VduoText.screenTitle.copyWith(color: t.textPrimary)),
                           const SizedBox(height: 8),
-                          Text(subtitle, style: ValorText.body.copyWith(color: t.textSecondary)),
+                          Text(subtitle, style: VduoText.body.copyWith(color: t.textSecondary)),
                           const SizedBox(height: 24),
                           AnimatedSwitcher(
                             duration: const Duration(milliseconds: 220),
@@ -489,7 +489,7 @@ class _StepProgress extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 8),
-                  Text(_steps[i], style: ValorText.caption.copyWith(color: i < step ? t.textSecondary : (i == step ? t.textPrimary : t.textMuted))),
+                  Text(_steps[i], style: VduoText.caption.copyWith(color: i < step ? t.textSecondary : (i == step ? t.textPrimary : t.textMuted))),
                 ],
               ),
             ),
@@ -546,7 +546,7 @@ class _SocketClipper extends CustomClipper<Path> {
 class _SocketPainter extends CustomPainter {
   _SocketPainter(this.t, this.shape, {required this.signature, this.shadow = true, this.fill = true, this.stroke = true});
 
-  final ValorTokens t;
+  final VduoTokens t;
   final _Shape shape;
   final bool signature;
   final bool shadow;
@@ -655,7 +655,7 @@ class _GlassTag extends StatelessWidget {
           children: [
             icon,
             const SizedBox(width: 6),
-            Text(text, style: ValorText.caption.copyWith(color: context.tokens.onMedia)),
+            Text(text, style: VduoText.caption.copyWith(color: context.tokens.onMedia)),
           ],
         ),
       ),
@@ -701,16 +701,16 @@ class _StepClip extends StatelessWidget {
                         child: Center(child: VIcon('video-add', size: 32, color: t.accentSecondary)),
                       ),
                       const SizedBox(height: 12),
-                      Text('Choose a gameplay clip', style: ValorText.cardTitle.copyWith(color: t.textPrimary)),
+                      Text('Choose a gameplay clip', style: VduoText.cardTitle.copyWith(color: t.textPrimary)),
                       const SizedBox(height: 12),
                       Text(
                         'Pick a recorded clip from your device’s gallery.',
                         textAlign: TextAlign.center,
-                        style: ValorText.secondary.copyWith(color: t.textSecondary),
+                        style: VduoText.secondary.copyWith(color: t.textSecondary),
                       ),
                       const SizedBox(height: 12),
                       Center(
-                        child: ValorButton(label: picking ? 'Opening…' : 'Open Gallery', icon: 'gallery', expand: false, loading: picking, onPressed: () => onPick(ImageSource.gallery)),
+                        child: VduoButton(label: picking ? 'Opening…' : 'Open Gallery', icon: 'gallery', expand: false, loading: picking, onPressed: () => onPick(ImageSource.gallery)),
                       ),
                     ],
                   ),
@@ -766,9 +766,9 @@ class _StepClip extends StatelessWidget {
                             c.name,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: ValorText.label.copyWith(color: t.onMedia),
+                            style: VduoText.label.copyWith(color: t.onMedia),
                           ),
-                          Text('${formatMinSec(c.duration).padLeft(5, '0')} · From your gallery', style: ValorText.caption.copyWith(color: t.onMediaSecondary)),
+                          Text('${formatMinSec(c.duration).padLeft(5, '0')} · From your gallery', style: VduoText.caption.copyWith(color: t.onMediaSecondary)),
                         ],
                       ),
                     ),
@@ -867,10 +867,10 @@ class _FileCard extends StatelessWidget {
                   name,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: ValorText.label.copyWith(color: t.textPrimary),
+                  style: VduoText.label.copyWith(color: t.textPrimary),
                 ),
                 const SizedBox(height: 2),
-                Text(formatMinSec(dur).padLeft(5, '0'), style: ValorText.caption.copyWith(color: t.textMuted)),
+                Text(formatMinSec(dur).padLeft(5, '0'), style: VduoText.caption.copyWith(color: t.textMuted)),
               ],
             ),
           ),
@@ -893,7 +893,7 @@ class _SelectField extends StatelessWidget {
   final String? error;
 
   Future<void> _open(BuildContext context) async {
-    final picked = await showValorSheet<String>(
+    final picked = await showVduoSheet<String>(
       context,
       builder: (context) {
         final t = context.tokens;
@@ -903,7 +903,7 @@ class _SelectField extends StatelessWidget {
             Text(
               label,
               textAlign: TextAlign.center,
-              style: ValorText.sectionTitle.copyWith(color: t.textPrimary),
+              style: VduoText.sectionTitle.copyWith(color: t.textPrimary),
             ),
             const SizedBox(height: 12),
             for (final o in options)
@@ -922,7 +922,7 @@ class _SelectField extends StatelessWidget {
                   child: Row(
                     children: [
                       Expanded(
-                        child: Text(o, style: ValorText.body.copyWith(color: t.textPrimary)),
+                        child: Text(o, style: VduoText.body.copyWith(color: t.textPrimary)),
                       ),
                       if (o == value) VIcon('tick-circle-bold', size: 20, color: t.accentSecondary),
                     ],
@@ -943,7 +943,7 @@ class _SelectField extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label, style: ValorText.label.copyWith(color: t.textSecondary)),
+        Text(label, style: VduoText.label.copyWith(color: t.textSecondary)),
         const SizedBox(height: 8),
         Semantics(
           button: true,
@@ -958,7 +958,7 @@ class _SelectField extends StatelessWidget {
               decoration: BoxDecoration(
                 color: t.surface,
                 borderRadius: BorderRadius.circular(t.radiusControl),
-                border: Border.all(color: hasError ? ValorTokens.error : t.borderControl, width: hasError ? 1.5 : 1),
+                border: Border.all(color: hasError ? VduoTokens.error : t.borderControl, width: hasError ? 1.5 : 1),
               ),
               child: Row(
                 children: [
@@ -967,7 +967,7 @@ class _SelectField extends StatelessWidget {
                       value ?? hint,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: ValorText.body.copyWith(color: value == null ? t.textMuted : t.textPrimary),
+                      style: VduoText.body.copyWith(color: value == null ? t.textMuted : t.textPrimary),
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -984,16 +984,16 @@ class _SelectField extends StatelessWidget {
             children: [
               const Padding(
                 padding: EdgeInsets.only(top: 1, right: 6),
-                child: VIcon('danger', size: 15, color: ValorTokens.error),
+                child: VIcon('danger', size: 15, color: VduoTokens.error),
               ),
               Expanded(
-                child: Text(error!, style: ValorText.caption.copyWith(color: ValorTokens.error)),
+                child: Text(error!, style: VduoText.caption.copyWith(color: VduoTokens.error)),
               ),
             ],
           ),
         ] else if (helper != null) ...[
           const SizedBox(height: 8),
-          Text(helper!, style: ValorText.caption.copyWith(color: t.textMuted)),
+          Text(helper!, style: VduoText.caption.copyWith(color: t.textMuted)),
         ],
       ],
     );
@@ -1042,7 +1042,7 @@ class _StepDetails extends StatelessWidget {
           onChanged: (name) => onGame(names[name]!),
         ),
         const SizedBox(height: 24),
-        ValorTextField(
+        VduoTextField(
           label: 'Clip title',
           hint: 'Held the gate alone for the final push',
           helper: 'Shown with your clip',
@@ -1052,7 +1052,7 @@ class _StepDetails extends StatelessWidget {
           onChanged: (_) => onClearError('title'),
         ),
         const SizedBox(height: 24),
-        ValorTextField(label: 'Description (optional)', hint: 'Add context for viewers', helper: 'Optional', controller: description, textInputAction: TextInputAction.done),
+        VduoTextField(label: 'Description (optional)', hint: 'Add context for viewers', helper: 'Optional', controller: description, textInputAction: TextInputAction.done),
         const SizedBox(height: 24),
         const NoteRow('Battle matching details come next — only if you choose a 1v1 battle.'),
       ],
@@ -1145,8 +1145,8 @@ class _StepPublish extends StatelessWidget {
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    Text('Battle criteria', style: ValorText.cardTitle.copyWith(color: t.textPrimary)),
-                                    Text('${game?.name ?? 'Game'} · fields set by VALOR for this game', style: ValorText.caption.copyWith(color: t.textMuted)),
+                                    Text('Battle criteria', style: VduoText.cardTitle.copyWith(color: t.textPrimary)),
+                                    Text('${game?.name ?? 'Game'} · fields set by Vduo for this game', style: VduoText.caption.copyWith(color: t.textMuted)),
                                   ],
                                 ),
                               ),
@@ -1182,7 +1182,7 @@ class _HowBattlesWork extends StatelessWidget {
         VIcon(icon, size: 20, color: color),
         const SizedBox(width: 12),
         Expanded(
-          child: Text(text, style: ValorText.secondary.copyWith(color: t.textSecondary)),
+          child: Text(text, style: VduoText.secondary.copyWith(color: t.textSecondary)),
         ),
       ],
     );
@@ -1242,9 +1242,9 @@ class _OptionCard extends StatelessWidget {
                       child: Center(child: VIcon(icon, size: 24, color: t.textPrimary)),
                     ),
                     const SizedBox(height: 8),
-                    Text(title, style: ValorText.cardTitle.copyWith(color: t.textPrimary)),
+                    Text(title, style: VduoText.cardTitle.copyWith(color: t.textPrimary)),
                     const SizedBox(height: 8),
-                    Text(body, style: ValorText.caption.copyWith(color: t.textSecondary)),
+                    Text(body, style: VduoText.caption.copyWith(color: t.textSecondary)),
                   ],
                 ),
               ),
@@ -1318,7 +1318,7 @@ class _StepReview extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        if (failure != null) ...[ValorBanner(title: battle ? 'Couldn’t enter the battle' : 'Couldn’t publish your clip', message: failure), const SizedBox(height: 24)],
+        if (failure != null) ...[VduoBanner(title: battle ? 'Couldn’t enter the battle' : 'Couldn’t publish your clip', message: failure), const SizedBox(height: 24)],
         ContentCard(
           anchor: Corner.bottomLeft,
           child: ClipRRect(
@@ -1359,7 +1359,7 @@ class _StepReview extends StatelessWidget {
                       title,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: ValorText.cardTitle.copyWith(color: t.onMedia),
+                      style: VduoText.cardTitle.copyWith(color: t.onMedia),
                     ),
                   ),
                 ],
@@ -1408,7 +1408,7 @@ class _TintNote extends StatelessWidget {
           VIcon('info-circle', size: 18, color: t.accentText),
           const SizedBox(width: 10),
           Expanded(
-            child: Text(text, style: ValorText.caption.copyWith(color: t.textSecondary)),
+            child: Text(text, style: VduoText.caption.copyWith(color: t.textSecondary)),
           ),
         ],
       ),
@@ -1439,9 +1439,9 @@ class _ReviewRow extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(label, style: ValorText.caption.copyWith(color: t.textMuted)),
+                Text(label, style: VduoText.caption.copyWith(color: t.textMuted)),
                 const SizedBox(height: 2),
-                Text(value, style: ValorText.label.copyWith(color: t.textPrimary)),
+                Text(value, style: VduoText.label.copyWith(color: t.textPrimary)),
               ],
             ),
           ),
@@ -1463,7 +1463,7 @@ class _ReviewRow extends StatelessWidget {
                       children: [
                         VIcon('edit-2', size: 16, color: t.accentText),
                         const SizedBox(width: 6),
-                        Text('Edit', style: ValorText.label.copyWith(color: t.accentText)),
+                        Text('Edit', style: VduoText.label.copyWith(color: t.accentText)),
                       ],
                     ),
                   ),
@@ -1509,7 +1509,7 @@ class _SubmitButton extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   if (battle) ...[VIcon('flash-bold', size: 20, color: t.onAccent), const SizedBox(width: 8)],
-                  Text(label, style: ValorText.label.copyWith(color: t.onAccent)),
+                  Text(label, style: VduoText.label.copyWith(color: t.onAccent)),
                 ],
               ),
             ),
@@ -1542,7 +1542,7 @@ class _SubmitButton extends StatelessWidget {
                   children: [
                     SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: t.onAccent)),
                     const SizedBox(width: 10),
-                    Text(text, style: ValorText.label.copyWith(color: t.onAccent)),
+                    Text(text, style: VduoText.label.copyWith(color: t.onAccent)),
                   ],
                 ),
               ),

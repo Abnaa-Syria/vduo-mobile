@@ -3,14 +3,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/theme/app_theme.dart';
-import '../../core/theme/valor_tokens.dart';
+import '../../core/theme/vduo_tokens.dart';
 import '../../data/models.dart';
 import '../../data/providers.dart';
 import '../../ui/framed_avatar.dart';
-import '../../ui/valor_button.dart';
-import '../../ui/valor_chrome.dart';
-import '../../ui/valor_sheets.dart';
-import '../../ui/valor_widgets.dart';
+import '../../ui/vduo_button.dart';
+import '../../ui/vduo_chrome.dart';
+import '../../ui/vduo_sheets.dart';
+import '../../ui/vduo_widgets.dart';
 import 'studio_widgets.dart';
 
 String _priceFrom(List<Cosmetic> items) {
@@ -19,7 +19,7 @@ String _priceFrom(List<Cosmetic> items) {
 }
 
 /// Figma card fill: cardTop → cardBottom with the 0.14 rim (active: violet 1.5px).
-BoxDecoration _card(ValorTokens t, {required double radius, bool active = false, Color? activeColor, bool border = true}) => BoxDecoration(
+BoxDecoration _card(VduoTokens t, {required double radius, bool active = false, Color? activeColor, bool border = true}) => BoxDecoration(
   borderRadius: BorderRadius.circular(radius),
   gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [t.cardTop, t.cardBottom]),
   border: border ? _rimBorder(t, active: active, activeColor: activeColor) : null,
@@ -27,11 +27,11 @@ BoxDecoration _card(ValorTokens t, {required double radius, bool active = false,
 
 /// The card rim on its own, for cards whose content runs edge to edge (paint it as a
 /// foregroundDecoration so the content can't cover it at the rounded corners).
-BoxDecoration _cardRim(ValorTokens t, {required double radius, bool active = false}) =>
+BoxDecoration _cardRim(VduoTokens t, {required double radius, bool active = false}) =>
     BoxDecoration(borderRadius: BorderRadius.circular(radius), border: _rimBorder(t, active: active));
 
 /// Active = the theme's accent (it used to be a fixed violet, wrong in other themes).
-Border _rimBorder(ValorTokens t, {bool active = false, Color? activeColor}) =>
+Border _rimBorder(VduoTokens t, {bool active = false, Color? activeColor}) =>
     Border.all(color: active ? (activeColor ?? t.accentSecondary.withValues(alpha: 0.7)) : t.rimStart, width: active ? 1.5 : 1);
 
 /// Section heading: title, subtitle 4px below; "See all N" + chevron-right 16 (44 tall).
@@ -46,9 +46,9 @@ Widget _section(BuildContext context, String title, String sub, {String? seeAll,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(title, style: ValorText.sectionTitle.copyWith(color: t.textPrimary)),
+              Text(title, style: VduoText.sectionTitle.copyWith(color: t.textPrimary)),
               const SizedBox(height: 4),
-              Text(sub, style: ValorText.caption.copyWith(color: t.textMuted)),
+              Text(sub, style: VduoText.caption.copyWith(color: t.textMuted)),
             ],
           ),
         ),
@@ -63,7 +63,7 @@ Widget _section(BuildContext context, String title, String sub, {String? seeAll,
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text(seeAll, style: ValorText.label.copyWith(color: t.accentText)),
+                    Text(seeAll, style: VduoText.label.copyWith(color: t.accentText)),
                     const SizedBox(width: 2),
                     VIcon('chevron-right', size: 16, color: t.accentText),
                   ],
@@ -156,7 +156,7 @@ class StudioScreen extends ConsumerWidget {
                             ),
                           ),
                           const SizedBox(width: 6),
-                          Text('Theme · ${activeTheme?.name ?? 'VALOR Night'}', style: ValorText.caption.copyWith(color: t.onMedia)),
+                          Text('Theme · ${activeTheme?.name ?? 'Vduo Night'}', style: VduoText.caption.copyWith(color: t.onMedia)),
                         ],
                       ),
                     ),
@@ -181,8 +181,8 @@ class StudioScreen extends ConsumerWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text('ACTIVE FRAME', style: ValorText.overline.copyWith(color: t.accentText)),
-                            Text(activeFrame?.name ?? '—', style: ValorText.sectionTitle.copyWith(color: t.textPrimary)),
+                            Text('ACTIVE FRAME', style: VduoText.overline.copyWith(color: t.accentText)),
+                            Text(activeFrame?.name ?? '—', style: VduoText.sectionTitle.copyWith(color: t.textPrimary)),
                           ],
                         ),
                       ),
@@ -265,14 +265,14 @@ class StudioScreen extends ConsumerWidget {
                         mainAxisAlignment: MainAxisAlignment.center,
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text('Owned items', style: ValorText.label.copyWith(color: t.textPrimary)),
+                          Text('Owned items', style: VduoText.label.copyWith(color: t.textPrimary)),
                           Text(
                             ownedFrames == null || ownedThemes == null
                                 ? 'Switch any time'
                                 : '$ownedFrames frame${ownedFrames == 1 ? '' : 's'} · $ownedThemes theme${ownedThemes == 1 ? '' : 's'} · switch any time',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: ValorText.caption.copyWith(color: t.textMuted),
+                            style: VduoText.caption.copyWith(color: t.textMuted),
                           ),
                         ],
                       ),
@@ -349,9 +349,9 @@ class _ActiveThemeCard extends StatelessWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text('ACTIVE · ${item.isDefault ? 'DEFAULT THEME' : 'THEME'}', style: ValorText.overline.copyWith(color: t.accentText)),
+                            Text('ACTIVE · ${item.isDefault ? 'DEFAULT THEME' : 'THEME'}', style: VduoText.overline.copyWith(color: t.accentText)),
                             const SizedBox(height: 4),
-                            Text(item.name, style: ValorText.sectionTitle.copyWith(color: t.textPrimary)),
+                            Text(item.name, style: VduoText.sectionTitle.copyWith(color: t.textPrimary)),
                           ],
                         ),
                       ),
@@ -396,7 +396,7 @@ class _CompactFrameTile extends StatelessWidget {
               item.name,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: ValorText.label.copyWith(color: t.textPrimary),
+              style: VduoText.label.copyWith(color: t.textPrimary),
             ),
             const SizedBox(height: 4),
             CosmeticBadge(item: item),
@@ -454,10 +454,10 @@ class _FrameTile extends StatelessWidget {
                           item.name,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: ValorText.cardTitle.copyWith(color: t.textPrimary),
+                          style: VduoText.cardTitle.copyWith(color: t.textPrimary),
                         ),
                       ),
-                      if (showPrice) Text('SAR ${item.priceSar}', style: ValorText.label.copyWith(color: t.textPrimary)),
+                      if (showPrice) Text('SAR ${item.priceSar}', style: VduoText.label.copyWith(color: t.textPrimary)),
                     ],
                   ),
                   const SizedBox(height: 6),
@@ -496,9 +496,9 @@ class FramesScreen extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(title, style: ValorText.sectionTitle.copyWith(color: t.textPrimary)),
+          Text(title, style: VduoText.sectionTitle.copyWith(color: t.textPrimary)),
           const SizedBox(height: 4),
-          Text(sub, style: ValorText.caption.copyWith(color: t.textMuted)),
+          Text(sub, style: VduoText.caption.copyWith(color: t.textMuted)),
         ],
       ),
     );
@@ -532,9 +532,9 @@ Widget _itemInfo(BuildContext context, Cosmetic item, String subtitle) {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(item.name, style: ValorText.screenTitle.copyWith(color: t.textPrimary)),
+            Text(item.name, style: VduoText.screenTitle.copyWith(color: t.textPrimary)),
             const SizedBox(height: 8),
-            Text(subtitle, style: ValorText.secondary.copyWith(color: t.textSecondary)),
+            Text(subtitle, style: VduoText.secondary.copyWith(color: t.textSecondary)),
           ],
         ),
       ),
@@ -628,7 +628,7 @@ class _FramePreviewScreenState extends ConsumerState<FramePreviewScreen> {
                   child: Text(
                     'PREVIEW ON YOUR AVATAR',
                     textAlign: TextAlign.center,
-                    style: ValorText.overline.copyWith(color: t.onMedia),
+                    style: VduoText.overline.copyWith(color: t.onMedia),
                   ),
                 ),
               ),
@@ -642,7 +642,7 @@ class _FramePreviewScreenState extends ConsumerState<FramePreviewScreen> {
             children: [
               _itemInfo(context, item, item.isFree ? 'Free frame · apply any time' : 'Premium frame'),
               const SizedBox(height: 20),
-              Text('ON YOUR PROFILE', style: ValorText.overline.copyWith(color: t.textMuted)),
+              Text('ON YOUR PROFILE', style: VduoText.overline.copyWith(color: t.textMuted)),
               const SizedBox(height: 10),
               Container(
                 height: 112,
@@ -687,13 +687,13 @@ class _FramePreviewScreenState extends ConsumerState<FramePreviewScreen> {
                             profile?.username ?? '',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: ValorText.cardTitle.copyWith(color: t.textPrimary),
+                            style: VduoText.cardTitle.copyWith(color: t.textPrimary),
                           ),
                           Text(
-                            profile == null || profile.games.isEmpty ? 'VALOR player' : profile.games.map((g) => g.name).join(' · '),
+                            profile == null || profile.games.isEmpty ? 'Vduo player' : profile.games.map((g) => g.name).join(' · '),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: ValorText.caption.copyWith(color: t.textMuted),
+                            style: VduoText.caption.copyWith(color: t.textMuted),
                           ),
                         ],
                       ),
@@ -727,9 +727,9 @@ class _CosmeticCta extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final kind = item.kind == 'THEME' ? 'theme' : 'frame';
-    if (item.active) return ValorButton(label: 'Your active $kind', onPressed: null);
+    if (item.active) return VduoButton(label: 'Your active $kind', onPressed: null);
     if (item.owned || item.isFree) {
-      return ValorButton(
+      return VduoButton(
         label: 'Apply $kind',
         loading: busy,
         onPressed: () async {
@@ -739,8 +739,8 @@ class _CosmeticCta extends ConsumerWidget {
         },
       );
     }
-    if (!item.purchasable || item.priceSar == null) return const ValorButton(label: 'Price pending', onPressed: null);
-    return ValorButton(label: 'Buy · SAR ${item.priceSar}', onPressed: () => buyCosmetic(context, ref, item));
+    if (!item.purchasable || item.priceSar == null) return const VduoButton(label: 'Price pending', onPressed: null);
+    return VduoButton(label: 'Buy · SAR ${item.priceSar}', onPressed: () => buyCosmetic(context, ref, item));
   }
 }
 
@@ -825,13 +825,13 @@ class ThemesScreen extends ConsumerWidget {
                                             it.name,
                                             maxLines: 1,
                                             overflow: TextOverflow.ellipsis,
-                                            style: ValorText.cardTitle.copyWith(color: t.textPrimary),
+                                            style: VduoText.cardTitle.copyWith(color: t.textPrimary),
                                           ),
                                           Text(
                                             _themeTagline(it),
                                             maxLines: 1,
                                             overflow: TextOverflow.ellipsis,
-                                            style: ValorText.caption.copyWith(color: t.textMuted),
+                                            style: VduoText.caption.copyWith(color: t.textMuted),
                                           ),
                                         ],
                                       ),
@@ -840,7 +840,7 @@ class ThemesScreen extends ConsumerWidget {
                                       mainAxisAlignment: MainAxisAlignment.center,
                                       crossAxisAlignment: CrossAxisAlignment.end,
                                       children: [
-                                        if (showPrice) ...[Text('SAR ${it.priceSar}', style: ValorText.label.copyWith(color: t.textPrimary)), const SizedBox(height: 4)],
+                                        if (showPrice) ...[Text('SAR ${it.priceSar}', style: VduoText.label.copyWith(color: t.textPrimary)), const SizedBox(height: 4)],
                                         CosmeticBadge(item: it),
                                       ],
                                     ),
@@ -912,7 +912,7 @@ class _ThemePreviewScreenState extends ConsumerState<ThemePreviewScreen> {
                 Text(
                   'PREVIEW · WHOLE APP',
                   textAlign: TextAlign.center,
-                  style: ValorText.overline.copyWith(color: t.textSecondary),
+                  style: VduoText.overline.copyWith(color: t.textSecondary),
                 ),
                 const SizedBox(height: 8),
                 LayoutBuilder(
@@ -927,7 +927,7 @@ class _ThemePreviewScreenState extends ConsumerState<ThemePreviewScreen> {
                             children: [
                               ThemeMockup(tokens: k, screen: s, width: w),
                               const SizedBox(height: 11),
-                              Text(s[0].toUpperCase() + s.substring(1), style: ValorText.caption.copyWith(color: t.textMuted)),
+                              Text(s[0].toUpperCase() + s.substring(1), style: VduoText.caption.copyWith(color: t.textMuted)),
                             ],
                           ),
                         ],
@@ -954,7 +954,7 @@ class _ThemePreviewScreenState extends ConsumerState<ThemePreviewScreen> {
                     : 'Premium theme',
               ),
               const SizedBox(height: 20),
-              Text('PALETTE', style: ValorText.overline.copyWith(color: t.textMuted)),
+              Text('PALETTE', style: VduoText.overline.copyWith(color: t.textMuted)),
               const SizedBox(height: 8),
               Row(
                 children: [
@@ -970,7 +970,7 @@ class _ThemePreviewScreenState extends ConsumerState<ThemePreviewScreen> {
                       ),
                     ),
                   const Spacer(),
-                  if (item.corners != null) Text('Corners · ${item.corners}', style: ValorText.caption.copyWith(color: t.textSecondary)),
+                  if (item.corners != null) Text('Corners · ${item.corners}', style: VduoText.caption.copyWith(color: t.textSecondary)),
                 ],
               ),
               const SizedBox(height: 20),
@@ -978,7 +978,7 @@ class _ThemePreviewScreenState extends ConsumerState<ThemePreviewScreen> {
                 rows: [
                   DetailRow('Price', _priceText(item)),
                   DetailRow('Ownership', item.isFree ? 'Everyone' : 'Yours permanently'),
-                  DetailRow('Active theme', '${current?.name ?? 'VALOR Night'}${current?.id == item.id ? '' : ' (current)'}', valueColor: t.accentText),
+                  DetailRow('Active theme', '${current?.name ?? 'Vduo Night'}${current?.id == item.id ? '' : ' (current)'}', valueColor: t.accentText),
                 ],
               ),
               if (item.premium && !item.owned) ...[

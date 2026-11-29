@@ -3,12 +3,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/theme/app_theme.dart';
-import '../../core/theme/valor_tokens.dart';
+import '../../core/theme/vduo_tokens.dart';
 import '../../data/models.dart';
 import '../../data/providers.dart';
 import '../../ui/screen_header.dart';
-import '../../ui/valor_sheets.dart';
-import '../../ui/valor_widgets.dart';
+import '../../ui/vduo_sheets.dart';
+import '../../ui/vduo_widgets.dart';
 import '../auth/auth_controller.dart';
 
 /// Podium spot styles (Figma 13, node 153:2605): #1 gold, #2 violet, #3 magenta.
@@ -44,16 +44,16 @@ class _Spot {
   final double numberSize;
 }
 
-/// Figma 13 values are VALOR Night. Other themes swap the violet / magenta / indigo for their own
+/// Figma 13 values are Vduo Night. Other themes swap the violet / magenta / indigo for their own
 /// accent colours; #1 keeps its gold (the winner's colour in every theme).
-bool _isNight(ValorTokens t) => t.accent == ValorTokens.night.accent && t.accentSecondary == ValorTokens.night.accentSecondary;
+bool _isNight(VduoTokens t) => t.accent == VduoTokens.night.accent && t.accentSecondary == VduoTokens.night.accentSecondary;
 
-/// [night] in VALOR Night, otherwise [themed].
-Color _pick(ValorTokens t, Color night, Color themed) => _isNight(t) ? night : themed;
+/// [night] in Vduo Night, otherwise [themed].
+Color _pick(VduoTokens t, Color night, Color themed) => _isNight(t) ? night : themed;
 
 Color _light(Color c, double amount) => Color.lerp(c, const Color(0xFFFFFFFF), amount)!;
 
-List<_Spot> _spots(ValorTokens t) => [
+List<_Spot> _spots(VduoTokens t) => [
       _Spot(
         top: _pick(t, const Color(0xFF3A2A66), t.hero1),
         border: const Color(0xB3E8C27A),
@@ -164,7 +164,7 @@ class _LeaderboardScreenState extends ConsumerState<LeaderboardScreen> {
                   _Box(
                     child: Padding(
                       padding: const EdgeInsets.fromLTRB(16, 8, 16, 14),
-                      child: Text('Rankings', style: ValorText.sectionTitle.copyWith(color: t.textPrimary)),
+                      child: Text('Rankings', style: VduoText.sectionTitle.copyWith(color: t.textPrimary)),
                     ),
                   ),
                   _Box(
@@ -194,7 +194,7 @@ class _LeaderboardScreenState extends ConsumerState<LeaderboardScreen> {
                     child: Text(
                       pinned ? 'Top 10 · Your position is pinned below' : '',
                       textAlign: TextAlign.center,
-                      style: ValorText.caption.copyWith(color: t.textMuted),
+                      style: VduoText.caption.copyWith(color: t.textMuted),
                     ),
                   ),
                 ),
@@ -334,7 +334,7 @@ class _Podium extends StatelessWidget {
     );
   }
 
-  List<Widget> _person(BuildContext context, ValorTokens t, LeaderboardRow row, _Spot spot, int rank) {
+  List<Widget> _person(BuildContext context, VduoTokens t, LeaderboardRow row, _Spot spot, int rank) {
     final cx = spot.plinth.center.dx;
     final first = rank == 1;
     void open() => context.push('/players/${row.player.id}');
@@ -360,7 +360,7 @@ class _Podium extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 textAlign: TextAlign.center,
-                style: (first ? ValorText.cardTitle : ValorText.label).copyWith(color: t.textPrimary),
+                style: (first ? VduoText.cardTitle : VduoText.label).copyWith(color: t.textPrimary),
               ),
               if (row.mainGame != null)
                 Text(
@@ -368,7 +368,7 @@ class _Podium extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   textAlign: TextAlign.center,
-                  style: ValorText.caption.copyWith(color: t.textMuted),
+                  style: VduoText.caption.copyWith(color: t.textMuted),
                 ),
             ],
           ),
@@ -398,7 +398,7 @@ class _Ring extends StatelessWidget {
       child: Container(
         decoration: BoxDecoration(shape: BoxShape.circle, color: context.tokens.bg),
         alignment: Alignment.center,
-        child: ValorAvatar(url: row.player.avatarUrl, name: row.player.username, size: spot.ring - 10, borderWidth: 0, borderColor: const Color(0x00000000)),
+        child: VduoAvatar(url: row.player.avatarUrl, name: row.player.username, size: spot.ring - 10, borderWidth: 0, borderColor: const Color(0x00000000)),
       ),
     );
   }
@@ -441,7 +441,7 @@ class _Plinth extends StatelessWidget {
               child: Text(
                 '$rank',
                 textAlign: TextAlign.center,
-                style: ValorText.hero.copyWith(color: Colors.white, fontSize: spot.numberSize, height: 1.28, letterSpacing: -spot.numberSize * 0.04),
+                style: VduoText.hero.copyWith(color: Colors.white, fontSize: spot.numberSize, height: 1.28, letterSpacing: -spot.numberSize * 0.04),
               ),
             ),
           ),
@@ -472,11 +472,11 @@ class _RankRow extends StatelessWidget {
               child: Text(
                 '${row.rank}',
                 textAlign: TextAlign.center,
-                style: ValorText.cardTitle.copyWith(color: isMe ? t.accentText : t.textMuted),
+                style: VduoText.cardTitle.copyWith(color: isMe ? t.accentText : t.textMuted),
               ),
             ),
             const SizedBox(width: 12),
-            ValorAvatar(url: row.player.avatarUrl, name: row.player.username, size: 40, borderWidth: 0, borderColor: const Color(0x00000000)),
+            VduoAvatar(url: row.player.avatarUrl, name: row.player.username, size: 40, borderWidth: 0, borderColor: const Color(0x00000000)),
             const SizedBox(width: 14),
             Expanded(
               child: Column(
@@ -490,7 +490,7 @@ class _RankRow extends StatelessWidget {
                           row.player.username,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: ValorText.label.copyWith(color: t.textPrimary),
+                          style: VduoText.label.copyWith(color: t.textPrimary),
                         ),
                       ),
                       if (isMe) ...[const SizedBox(width: 8), const _YouTag()],
@@ -501,7 +501,7 @@ class _RankRow extends StatelessWidget {
                       row.mainGame!,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: ValorText.caption.copyWith(color: t.textMuted),
+                      style: VduoText.caption.copyWith(color: t.textMuted),
                     ),
                 ],
               ),
@@ -523,7 +523,7 @@ class _YouTag extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
       decoration: BoxDecoration(color: t.accent.withValues(alpha: 0.28), borderRadius: BorderRadius.circular(8)),
-      child: Text('You', style: ValorText.caption.copyWith(color: t.accentText)),
+      child: Text('You', style: VduoText.caption.copyWith(color: t.accentText)),
     );
   }
 }
@@ -556,11 +556,11 @@ class _PinnedMe extends StatelessWidget {
                 child: Text(
                   '${row.rank}',
                   textAlign: TextAlign.center,
-                  style: ValorText.cardTitle.copyWith(color: t.accentText, fontWeight: FontWeight.w700),
+                  style: VduoText.cardTitle.copyWith(color: t.accentText, fontWeight: FontWeight.w700),
                 ),
               ),
               const SizedBox(width: 12),
-              ValorAvatar(url: row.player.avatarUrl, name: row.player.username, size: 40, borderWidth: 0, borderColor: const Color(0x00000000)),
+              VduoAvatar(url: row.player.avatarUrl, name: row.player.username, size: 40, borderWidth: 0, borderColor: const Color(0x00000000)),
               const SizedBox(width: 14),
               Expanded(
                 child: Column(
@@ -574,7 +574,7 @@ class _PinnedMe extends StatelessWidget {
                             row.player.username,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: ValorText.label.copyWith(color: t.textPrimary),
+                            style: VduoText.label.copyWith(color: t.textPrimary),
                           ),
                         ),
                         const SizedBox(width: 8),
@@ -586,7 +586,7 @@ class _PinnedMe extends StatelessWidget {
                         row.mainGame!,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: ValorText.caption.copyWith(color: t.textMuted),
+                        style: VduoText.caption.copyWith(color: t.textMuted),
                       ),
                   ],
                 ),

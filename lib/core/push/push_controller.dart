@@ -10,7 +10,7 @@ import '../../app/router.dart';
 import '../../data/providers.dart';
 import '../../features/auth/auth_controller.dart';
 import '../../features/notifications/notification_target.dart';
-import '../../ui/valor_widgets.dart';
+import '../../ui/vduo_widgets.dart';
 
 /// Push notifications (Firebase Cloud Messaging).
 ///
@@ -98,7 +98,7 @@ class PushController {
     _ref.invalidate(notificationsProvider);
     final context = _ref.read(routerProvider).routerDelegate.navigatorKey.currentContext;
     final title = m.notification?.title;
-    if (context != null && context.mounted && title != null) showValorToast(context, title);
+    if (context != null && context.mounted && title != null) showVduoToast(context, title);
   }
 
   void _open(RemoteMessage m) {

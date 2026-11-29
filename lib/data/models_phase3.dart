@@ -46,7 +46,7 @@ class BattleEntry {
       );
 }
 
-/// A game with the battle criteria VALOR sets for it (weapon classes, ranks).
+/// A game with the battle criteria Vduo sets for it (weapon classes, ranks).
 class GameDetail extends Game {
   const GameDetail({required super.id, required super.name, super.slug, this.weaponClasses = const [], this.ranks = const []});
 

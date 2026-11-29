@@ -8,14 +8,14 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/api/api_client.dart';
 import '../../core/theme/app_theme.dart';
-import '../../core/theme/valor_tokens.dart';
+import '../../core/theme/vduo_tokens.dart';
 import '../../data/models.dart';
 import '../../data/providers.dart';
 import '../../ui/framed_avatar.dart';
-import '../../ui/valor_button.dart';
-import '../../ui/valor_chrome.dart';
-import '../../ui/valor_sheets.dart';
-import '../../ui/valor_widgets.dart';
+import '../../ui/vduo_button.dart';
+import '../../ui/vduo_chrome.dart';
+import '../../ui/vduo_sheets.dart';
+import '../../ui/vduo_widgets.dart';
 import '../auth/auth_controller.dart';
 import '../studio/studio_widgets.dart';
 import 'invite_badges_screens.dart';
@@ -82,7 +82,7 @@ class ProfileScreen extends ConsumerWidget {
                 if (isNew)
                   Padding(
                     padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-                    child: Text('Your clips, battles and badges will show up here once you start playing.', style: ValorText.secondary.copyWith(color: t.textSecondary)),
+                    child: Text('Your clips, battles and badges will show up here once you start playing.', style: VduoText.secondary.copyWith(color: t.textSecondary)),
                   )
                 else ...[
                   if (_mine) ...[const SizedBox(height: 12), ..._myLinks(context, ref, p)],
@@ -91,21 +91,21 @@ class ProfileScreen extends ConsumerWidget {
                     padding: const EdgeInsets.symmetric(horizontal: 16),
                     child: Row(
                       children: [
-                        Expanded(child: Text(_mine ? 'Highlights' : 'Public clips', style: ValorText.sectionTitle.copyWith(color: t.textPrimary))),
+                        Expanded(child: Text(_mine ? 'Highlights' : 'Public clips', style: VduoText.sectionTitle.copyWith(color: t.textPrimary))),
                         if (_mine)
                           InkWell(
                             onTap: () => context.push('/gallery'),
                             child: SizedBox(
                               height: 44,
                               child: Row(children: [
-                                Text('My gallery', style: ValorText.label.copyWith(color: t.accentText)),
+                                Text('My gallery', style: VduoText.label.copyWith(color: t.accentText)),
                                 const SizedBox(width: 2),
                                 VIcon('chevron-right', size: 16, color: t.accentText),
                               ]),
                             ),
                           )
                         else
-                          Text('${clips.length} ${clips.length == 1 ? 'clip' : 'clips'}', style: ValorText.caption.copyWith(color: t.textMuted)),
+                          Text('${clips.length} ${clips.length == 1 ? 'clip' : 'clips'}', style: VduoText.caption.copyWith(color: t.textMuted)),
                       ],
                     ),
                   ),
@@ -115,7 +115,7 @@ class ProfileScreen extends ConsumerWidget {
                       child: Row(children: [
                         VIcon('eye-slash', size: 16, color: t.textMuted),
                         const SizedBox(width: 6),
-                        Expanded(child: Text('Clips in live battles appear here once voting ends.', style: ValorText.caption.copyWith(color: t.textMuted))),
+                        Expanded(child: Text('Clips in live battles appear here once voting ends.', style: VduoText.caption.copyWith(color: t.textMuted))),
                       ]),
                     )
                   else
@@ -135,7 +135,7 @@ class ProfileScreen extends ConsumerWidget {
     return Scaffold(
       backgroundColor: t.bg,
       body: body,
-      bottomNavigationBar: p == null || _mine ? null : ActionBar(children: [ValorButton(label: 'Send a gift', icon: 'gift', onPressed: () => context.push('/gifts?to=$playerId'))]),
+      bottomNavigationBar: p == null || _mine ? null : ActionBar(children: [VduoButton(label: 'Send a gift', icon: 'gift', onPressed: () => context.push('/gifts?to=$playerId'))]),
     );
   }
 
@@ -171,8 +171,8 @@ class ProfileScreen extends ConsumerWidget {
                         mainAxisAlignment: MainAxisAlignment.center,
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(title, style: ValorText.label.copyWith(color: t.textPrimary)),
-                          Text(sub, maxLines: 1, overflow: TextOverflow.ellipsis, style: ValorText.caption.copyWith(color: t.textMuted)),
+                          Text(title, style: VduoText.label.copyWith(color: t.textPrimary)),
+                          Text(sub, maxLines: 1, overflow: TextOverflow.ellipsis, style: VduoText.caption.copyWith(color: t.textMuted)),
                         ],
                       ),
                     ),
@@ -303,15 +303,15 @@ class _Header extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(mine ? 'MY PROFILE' : 'PLAYER', style: ValorText.overline.copyWith(color: t.accentText)),
+                Text(mine ? 'MY PROFILE' : 'PLAYER', style: VduoText.overline.copyWith(color: t.accentText)),
                 const SizedBox(height: 2),
-                FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(profile.username, style: ValorText.hero.copyWith(color: t.textPrimary))),
+                FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(profile.username, style: VduoText.hero.copyWith(color: t.textPrimary))),
                 const SizedBox(height: 4),
                 Text(
-                  profile.games.isEmpty ? 'New to VALOR' : profile.games.map((g) => g.name).join(' · '),
+                  profile.games.isEmpty ? 'New to Vduo' : profile.games.map((g) => g.name).join(' · '),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: ValorText.secondary.copyWith(color: t.textSecondary),
+                  style: VduoText.secondary.copyWith(color: t.textSecondary),
                 ),
               ],
             ),
@@ -339,10 +339,10 @@ class _WinRateCard extends StatelessWidget {
               Row(children: [
                 Container(width: 8, height: 8, decoration: BoxDecoration(color: dot, shape: BoxShape.circle)),
                 const SizedBox(width: 6),
-                Text(label, style: ValorText.caption.copyWith(color: t.textMuted)),
+                Text(label, style: VduoText.caption.copyWith(color: t.textMuted)),
               ]),
               const SizedBox(height: 8),
-              Text('$v', style: ValorText.timer.copyWith(color: t.textPrimary)),
+              Text('$v', style: VduoText.timer.copyWith(color: t.textPrimary)),
             ],
           ),
         );
@@ -361,8 +361,8 @@ class _WinRateCard extends StatelessWidget {
                 children: [
                   Expanded(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text('WIN RATE', style: ValorText.overline.copyWith(color: t.textMuted)),
-                      Text(stats.total == 0 ? '—' : '${stats.winRate}%', style: ValorText.hero.copyWith(color: t.textPrimary, fontSize: 48, height: 52 / 48, letterSpacing: -0.96)),
+                      Text('WIN RATE', style: VduoText.overline.copyWith(color: t.textMuted)),
+                      Text(stats.total == 0 ? '—' : '${stats.winRate}%', style: VduoText.hero.copyWith(color: t.textPrimary, fontSize: 48, height: 52 / 48, letterSpacing: -0.96)),
                     ]),
                   ),
                   Container(width: 1, height: 56, color: t.borderSubtle),
@@ -422,9 +422,9 @@ class _SocialStats extends ConsumerWidget {
                     if (mine && route != null) VIcon('chevron-right', size: 16, color: t.textMuted),
                   ]),
                   const SizedBox(height: 6),
-                  Text(value, maxLines: 1, overflow: TextOverflow.ellipsis, style: ValorText.sectionTitle.copyWith(color: hidden ? t.textMuted : t.textPrimary)),
+                  Text(value, maxLines: 1, overflow: TextOverflow.ellipsis, style: VduoText.sectionTitle.copyWith(color: hidden ? t.textMuted : t.textPrimary)),
                   const SizedBox(height: 4),
-                  Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: ValorText.caption.copyWith(color: t.textMuted)),
+                  Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: VduoText.caption.copyWith(color: t.textMuted)),
                 ],
               ),
             ),
@@ -484,8 +484,8 @@ class _BadgesStrip extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(children: [
-              Expanded(child: Text('Badges', style: ValorText.sectionTitle.copyWith(color: t.textPrimary))),
-              Text('${earned.length} earned', style: ValorText.caption.copyWith(color: t.textMuted)),
+              Expanded(child: Text('Badges', style: VduoText.sectionTitle.copyWith(color: t.textPrimary))),
+              Text('${earned.length} earned', style: VduoText.caption.copyWith(color: t.textMuted)),
             ]),
             const SizedBox(height: 12),
             Row(children: [
@@ -522,7 +522,7 @@ class _BadgeTile extends StatelessWidget {
           children: [
             BadgeMedal(badge: badge, size: 44),
             const Spacer(),
-            Text(badge.name, maxLines: 1, textAlign: TextAlign.center, overflow: TextOverflow.ellipsis, style: ValorText.caption.copyWith(color: t.textSecondary)),
+            Text(badge.name, maxLines: 1, textAlign: TextAlign.center, overflow: TextOverflow.ellipsis, style: VduoText.caption.copyWith(color: t.textSecondary)),
           ],
         ),
       ),
@@ -586,7 +586,7 @@ class _BentoTile extends StatelessWidget {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
               color: const Color(0x99090811),
-              child: Text(text, style: ValorText.caption.copyWith(color: t.onMedia)),
+              child: Text(text, style: VduoText.caption.copyWith(color: t.onMedia)),
             ),
           ),
         );
@@ -617,7 +617,7 @@ class _BentoTile extends StatelessWidget {
                     child: Row(mainAxisSize: MainAxisSize.min, children: [
                       VIcon('crown-bold', size: 12, color: t.onAccent),
                       const SizedBox(width: 4),
-                      Text('WIN', style: ValorText.overline.copyWith(color: t.onAccent)),
+                      Text('WIN', style: VduoText.overline.copyWith(color: t.onAccent)),
                     ]),
                   ),
                 ),
@@ -627,14 +627,14 @@ class _BentoTile extends StatelessWidget {
                 right: 80,
                 bottom: 14,
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                  Text(clip.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: ValorText.cardTitle.copyWith(color: t.onMedia)),
-                  Text(clip.game.name, style: ValorText.caption.copyWith(color: t.onMediaSecondary)),
+                  Text(clip.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: VduoText.cardTitle.copyWith(color: t.onMedia)),
+                  Text(clip.game.name, style: VduoText.caption.copyWith(color: t.onMediaSecondary)),
                 ]),
               ),
             ] else ...[
               const Positioned(left: 12, top: 12, child: PlayBadge(size: 36)),
               if (duration != null) Positioned(right: 12, top: 12, child: tag(duration)),
-              Positioned(left: 12, right: 12, bottom: 12, child: Text(clip.game.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: ValorText.caption.copyWith(color: t.onMediaSecondary))),
+              Positioned(left: 12, right: 12, bottom: 12, child: Text(clip.game.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: VduoText.caption.copyWith(color: t.onMediaSecondary))),
             ],
           ]),
         ),
@@ -646,7 +646,7 @@ class _BentoTile extends StatelessWidget {
 /// Copies an invite link (used from Settings).
 Future<void> copyInvite(BuildContext context, String url) async {
   await Clipboard.setData(ClipboardData(text: url));
-  if (context.mounted) showValorToast(context, 'Invite link copied');
+  if (context.mounted) showVduoToast(context, 'Invite link copied');
 }
 
 /// Helper so other screens can open a player's profile (or mine).

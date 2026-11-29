@@ -5,18 +5,30 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 import '../core/theme/app_theme.dart';
-import '../core/theme/valor_tokens.dart';
+import '../core/theme/vduo_tokens.dart';
 
-/// The approved VALOR logo artwork.
-class ValorLogo extends StatelessWidget {
-  const ValorLogo({super.key, this.width = 120, this.height = 48});
+/// The approved Vduo logo artwork.
+class VduoLogo extends StatelessWidget {
+  const VduoLogo({super.key, this.width = 120, this.height = 48});
 
   final double width;
   final double height;
 
   @override
-  Widget build(BuildContext context) =>
-      Image.asset('assets/brand/valor-logo.png', width: width, height: height, fit: BoxFit.contain, semanticLabel: 'VALOR');
+  Widget build(BuildContext context) {
+    // The mark is white; light themes draw it in their text colour.
+    final t = context.tokens;
+    final light = t.brightness == Brightness.light;
+    return Image.asset(
+      'assets/brand/vduo-logo.png',
+      width: width,
+      height: height,
+      fit: BoxFit.contain,
+      semanticLabel: 'Vduo',
+      color: light ? t.textPrimary : null,
+      colorBlendMode: light ? BlendMode.srcIn : null,
+    );
+  }
 }
 
 /// Figma "Flow Top Bar": glass header with a 44×44 back button, under the status bar.
@@ -59,8 +71,8 @@ class FlowTopBar extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 4),
-              Expanded(child: Text(title ?? '', maxLines: 1, overflow: TextOverflow.ellipsis, style: ValorText.cardTitle.copyWith(color: t.textPrimary))),
-              if (trailing != null) Text(trailing!, style: ValorText.caption.copyWith(color: t.textMuted)),
+              Expanded(child: Text(title ?? '', maxLines: 1, overflow: TextOverflow.ellipsis, style: VduoText.cardTitle.copyWith(color: t.textPrimary))),
+              if (trailing != null) Text(trailing!, style: VduoText.caption.copyWith(color: t.textMuted)),
             ],
           ),
         ),
@@ -97,8 +109,8 @@ class ActionBar extends StatelessWidget {
 enum BannerTone { error, success, info }
 
 /// Inline message card (e.g. "Couldn't log you in").
-class ValorBanner extends StatelessWidget {
-  const ValorBanner({super.key, required this.title, this.message, this.tone = BannerTone.error});
+class VduoBanner extends StatelessWidget {
+  const VduoBanner({super.key, required this.title, this.message, this.tone = BannerTone.error});
 
   final String title;
   final String? message;
@@ -107,7 +119,7 @@ class ValorBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.tokens;
-    final color = switch (tone) { BannerTone.error => ValorTokens.error, BannerTone.success => const Color(0xFF4CC49A), BannerTone.info => t.textSecondary };
+    final color = switch (tone) { BannerTone.error => VduoTokens.error, BannerTone.success => const Color(0xFF4CC49A), BannerTone.info => t.textSecondary };
     return Semantics(
       liveRegion: true,
       child: Container(
@@ -131,8 +143,8 @@ class ValorBanner extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(title, style: ValorText.label.copyWith(color: t.textPrimary)),
-                  if (message != null) Text(message!, style: ValorText.caption.copyWith(color: t.textSecondary)),
+                  Text(title, style: VduoText.label.copyWith(color: t.textPrimary)),
+                  if (message != null) Text(message!, style: VduoText.caption.copyWith(color: t.textSecondary)),
                 ],
               ),
             ),

@@ -6,10 +6,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 import '../core/theme/app_theme.dart';
-import '../core/theme/valor_tokens.dart';
+import '../core/theme/vduo_tokens.dart';
 import '../data/models.dart';
+import '../core/config.dart';
 
-/// A VALOR icon (Vuesax glyph from the Figma icons library). `color: null` keeps the artwork colors.
+/// A Vduo icon (Vuesax glyph from the Figma icons library). `color: null` keeps the artwork colors.
 class VIcon extends StatelessWidget {
   const VIcon(this.name, {super.key, this.size = 24, this.color, this.semantic});
 
@@ -110,6 +111,7 @@ class NetImage extends StatelessWidget {
     if (url == null || url!.isEmpty) return empty;
     return CachedNetworkImage(
       imageUrl: url!,
+      httpHeaders: AppConfig.mediaHeaders(url!),
       fit: fit,
       fadeInDuration: const Duration(milliseconds: 200),
       placeholder: (_, _) => empty,
@@ -119,8 +121,8 @@ class NetImage extends StatelessWidget {
 }
 
 /// Figma "Avatar": a revealed identity. Falls back to the first letter of the name.
-class ValorAvatar extends StatelessWidget {
-  const ValorAvatar({super.key, this.url, required this.name, this.size = 32, this.borderColor, this.borderWidth = 1});
+class VduoAvatar extends StatelessWidget {
+  const VduoAvatar({super.key, this.url, required this.name, this.size = 32, this.borderColor, this.borderWidth = 1});
 
   final String? url;
   final String name;
@@ -192,7 +194,7 @@ class VsMedallion extends StatelessWidget {
         gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [t.ctaStart, t.ctaMid, t.ctaEnd]),
       ),
       alignment: Alignment.center,
-      child: Text('VS', style: small ? ValorText.caption.copyWith(color: t.onAccent) : ValorText.vs.copyWith(color: t.onAccent, fontSize: size >= 48 ? 18 : 13)),
+      child: Text('VS', style: small ? VduoText.caption.copyWith(color: t.onAccent) : VduoText.vs.copyWith(color: t.onAccent, fontSize: size >= 48 ? 18 : 13)),
     );
   }
 }
@@ -251,7 +253,7 @@ class _GameChip extends StatelessWidget {
             children: [
               VIcon(selected ? 'game-bold' : 'game', size: 18, color: selected ? t.onAccent : t.textSecondary),
               const SizedBox(width: 8),
-              Text(label, style: ValorText.label.copyWith(color: selected ? t.onAccent : t.textSecondary)),
+              Text(label, style: VduoText.label.copyWith(color: selected ? t.onAccent : t.textSecondary)),
             ],
           ),
         ),
@@ -275,7 +277,7 @@ class SectionHeader extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Row(
         children: [
-          Expanded(child: Text(title, style: ValorText.sectionTitle.copyWith(color: t.textPrimary))),
+          Expanded(child: Text(title, style: VduoText.sectionTitle.copyWith(color: t.textPrimary))),
           if (link != null)
             InkWell(
               onTap: onLink,
@@ -285,7 +287,7 @@ class SectionHeader extends StatelessWidget {
                 child: Center(
                   child: Padding(
                     padding: const EdgeInsets.only(left: 12),
-                    child: Text(link!, style: ValorText.label.copyWith(color: t.accentText)),
+                    child: Text(link!, style: VduoText.label.copyWith(color: t.accentText)),
                   ),
                 ),
               ),
@@ -358,7 +360,7 @@ void paintSignatureGlows(Canvas canvas, Rect rect) {
 class _SignaturePainter extends CustomPainter {
   _SignaturePainter(this.t, this.notch, this.br, this.highlight, this.waist, this.stroke, this.bloom);
 
-  final ValorTokens t;
+  final VduoTokens t;
   final Size? notch;
   final BorderRadius br;
   final bool highlight;
@@ -581,8 +583,8 @@ class DetailRow extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 14),
       child: Row(children: [
-        Expanded(child: Text(label, style: (strong ? ValorText.label : ValorText.secondary).copyWith(color: strong ? t.textPrimary : t.textSecondary))),
-        trailing ?? Text(value, textAlign: TextAlign.right, style: (strong ? ValorText.sectionTitle : ValorText.label).copyWith(color: valueColor ?? t.textPrimary)),
+        Expanded(child: Text(label, style: (strong ? VduoText.label : VduoText.secondary).copyWith(color: strong ? t.textPrimary : t.textSecondary))),
+        trailing ?? Text(value, textAlign: TextAlign.right, style: (strong ? VduoText.sectionTitle : VduoText.label).copyWith(color: valueColor ?? t.textPrimary)),
       ]),
     );
   }
@@ -604,7 +606,7 @@ class InfoNote extends StatelessWidget {
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
         VIcon(icon, size: 18, color: t.accentText),
         const SizedBox(width: 10),
-        Expanded(child: Text(text, style: ValorText.caption.copyWith(color: t.textSecondary))),
+        Expanded(child: Text(text, style: VduoText.caption.copyWith(color: t.textSecondary))),
       ]),
     );
   }
@@ -624,13 +626,13 @@ class NoteRow extends StatelessWidget {
     return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
       VIcon(icon, size: 18, color: color ?? t.textMuted),
       const SizedBox(width: 8),
-      Expanded(child: Text(text, style: ValorText.caption.copyWith(color: t.textMuted))),
+      Expanded(child: Text(text, style: VduoText.caption.copyWith(color: t.textMuted))),
     ]);
   }
 }
 
 /// Centred pill toast (Figma 18a): success check + label.
-void showValorToast(BuildContext context, String text, {bool success = true}) {
+void showVduoToast(BuildContext context, String text, {bool success = true}) {
   final t = context.tokens;
   final m = ScaffoldMessenger.of(context);
   m.hideCurrentSnackBar();
@@ -651,7 +653,7 @@ void showValorToast(BuildContext context, String text, {bool success = true}) {
         ),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
           if (success) ...[VIcon('tick-circle-bold', size: 18, color: t.successText), const SizedBox(width: 8)],
-          Flexible(child: Text(text, style: ValorText.label.copyWith(color: t.textPrimary))),
+          Flexible(child: Text(text, style: VduoText.label.copyWith(color: t.textPrimary))),
         ]),
       ),
     ),
@@ -677,14 +679,14 @@ class StateMessage extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           if (icon != null) ...[Icon(icon, size: 32, color: t.textMuted), const SizedBox(height: 12)],
-          Text(title, textAlign: TextAlign.center, style: ValorText.cardTitle.copyWith(color: t.textPrimary)),
+          Text(title, textAlign: TextAlign.center, style: VduoText.cardTitle.copyWith(color: t.textPrimary)),
           if (message != null) ...[
             const SizedBox(height: 6),
-            Text(message!, textAlign: TextAlign.center, style: ValorText.secondary.copyWith(color: t.textSecondary)),
+            Text(message!, textAlign: TextAlign.center, style: VduoText.secondary.copyWith(color: t.textSecondary)),
           ],
           if (actionLabel != null) ...[
             const SizedBox(height: 12),
-            TextButton(onPressed: onAction, child: Text(actionLabel!, style: ValorText.label.copyWith(color: t.accentText))),
+            TextButton(onPressed: onAction, child: Text(actionLabel!, style: VduoText.label.copyWith(color: t.accentText))),
           ],
         ],
       ),

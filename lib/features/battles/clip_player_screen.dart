@@ -4,8 +4,9 @@ import 'package:flutter/material.dart';
 import 'package:video_player/video_player.dart';
 
 import '../../core/theme/app_theme.dart';
-import '../../core/theme/valor_tokens.dart';
-import '../../ui/valor_widgets.dart';
+import '../../core/theme/vduo_tokens.dart';
+import '../../ui/vduo_widgets.dart';
+import '../../core/config.dart';
 
 /// Full-screen player for one clip.
 class ClipPlayerScreen extends StatefulWidget {
@@ -35,7 +36,7 @@ class _ClipPlayerScreenState extends State<ClipPlayerScreen> {
   // Local files (a clip picked for upload) play from disk; everything else streams.
   late final VideoPlayerController _c = widget.url.startsWith('file://')
       ? VideoPlayerController.file(File(Uri.parse(widget.url).toFilePath()))
-      : VideoPlayerController.networkUrl(Uri.parse(widget.url));
+      : VideoPlayerController.networkUrl(Uri.parse(widget.url), httpHeaders: AppConfig.mediaHeaders(widget.url));
   bool _failed = false;
   bool _controls = true;
 
@@ -98,7 +99,7 @@ class _ClipPlayerScreenState extends State<ClipPlayerScreen> {
                   child: Row(
                     children: [
                       IconButton(tooltip: 'Close', onPressed: () => Navigator.of(context).pop(), icon: const Icon(Icons.close_rounded, color: Colors.white)),
-                      if (widget.title != null) Expanded(child: Text(widget.title!, maxLines: 1, overflow: TextOverflow.ellipsis, style: ValorText.cardTitle.copyWith(color: Colors.white))),
+                      if (widget.title != null) Expanded(child: Text(widget.title!, maxLines: 1, overflow: TextOverflow.ellipsis, style: VduoText.cardTitle.copyWith(color: Colors.white))),
                     ],
                   ),
                 ),
@@ -117,7 +118,7 @@ class _ClipPlayerScreenState extends State<ClipPlayerScreen> {
                   bottom: padding.bottom + 20,
                   child: Row(
                     children: [
-                      Text('${formatMinSec(v.position)} / ${formatMinSec(v.duration)}', style: ValorText.caption.copyWith(color: Colors.white)),
+                      Text('${formatMinSec(v.position)} / ${formatMinSec(v.duration)}', style: VduoText.caption.copyWith(color: Colors.white)),
                       const SizedBox(width: 12),
                       Expanded(
                         child: ClipRRect(

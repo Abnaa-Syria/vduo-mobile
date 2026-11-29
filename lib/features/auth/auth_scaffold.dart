@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../core/theme/app_theme.dart';
-import '../../core/theme/valor_tokens.dart';
-import '../../ui/valor_chrome.dart';
+import '../../core/theme/vduo_tokens.dart';
+import '../../ui/vduo_chrome.dart';
 
 /// Layout shared by Sign Up, Log In and Forgot Password (Figma 00e / 00f / 00g):
 /// ambient light, glass top bar, logo + heading + form, and a fixed action bar.
@@ -47,12 +47,12 @@ class AuthScaffold extends StatelessWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const ValorLogo(),
+                            const VduoLogo(),
                             const SizedBox(height: 16),
                             if (header != null) ...[header!, const SizedBox(height: 16)],
-                            Text(title, style: ValorText.screenTitle.copyWith(color: t.textPrimary)),
+                            Text(title, style: VduoText.screenTitle.copyWith(color: t.textPrimary)),
                             const SizedBox(height: 8),
-                            Text(subtitle, style: ValorText.body.copyWith(color: t.textSecondary)),
+                            Text(subtitle, style: VduoText.body.copyWith(color: t.textSecondary)),
                             const SizedBox(height: 16),
                             ...children,
                           ],
@@ -86,7 +86,7 @@ class SwitchRow extends StatelessWidget {
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        Text(text, style: ValorText.secondary.copyWith(color: t.textSecondary)),
+        Text(text, style: VduoText.secondary.copyWith(color: t.textSecondary)),
         const SizedBox(width: 6),
         TextLink(label: link, onTap: onTap),
       ],
@@ -110,7 +110,7 @@ class TextLink extends StatelessWidget {
         constraints: const BoxConstraints(minHeight: 44),
         child: Padding(
           padding: padding,
-          child: Center(widthFactor: 1, child: Text(label, style: ValorText.label.copyWith(color: context.tokens.accentText))),
+          child: Center(widthFactor: 1, child: Text(label, style: VduoText.label.copyWith(color: context.tokens.accentText))),
         ),
       ),
     );

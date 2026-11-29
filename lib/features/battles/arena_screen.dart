@@ -6,11 +6,11 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/api/api_client.dart';
 import '../../core/theme/app_theme.dart';
-import '../../core/theme/valor_tokens.dart';
+import '../../core/theme/vduo_tokens.dart';
 import '../../data/models.dart';
 import '../../data/providers.dart';
-import '../../ui/valor_button.dart';
-import '../../ui/valor_widgets.dart';
+import '../../ui/vduo_button.dart';
+import '../../ui/vduo_widgets.dart';
 import 'battle_widgets.dart';
 import 'rematch_screen.dart';
 
@@ -45,7 +45,7 @@ class _ArenaScreenState extends ConsumerState<ArenaScreen> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('How battles work', style: ValorText.sectionTitle.copyWith(color: t.textPrimary)),
+              Text('How battles work', style: VduoText.sectionTitle.copyWith(color: t.textPrimary)),
               const SizedBox(height: 12),
               for (final line in const [
                 'Two clips from the same game, weapon class and rank are matched automatically.',
@@ -67,7 +67,7 @@ class _ArenaScreenState extends ConsumerState<ArenaScreen> {
                         ),
                       ),
                       Expanded(
-                        child: Text(line, style: ValorText.secondary.copyWith(color: t.textSecondary)),
+                        child: Text(line, style: VduoText.secondary.copyWith(color: t.textSecondary)),
                       ),
                     ],
                   ),
@@ -117,13 +117,13 @@ class _ArenaScreenState extends ConsumerState<ArenaScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text('BLIND 1V1 · SAME GAME', style: ValorText.overline.copyWith(color: t.onMediaAccent)),
+                            Text('BLIND 1V1 · SAME GAME', style: VduoText.overline.copyWith(color: t.onMediaAccent)),
                             const SizedBox(height: 6),
-                            Text('Battle Arena', style: ValorText.hero.copyWith(color: t.onMedia)),
+                            Text('Battle Arena', style: VduoText.hero.copyWith(color: t.onMedia)),
                             const SizedBox(height: 10),
                             SizedBox(
                               width: 250,
-                              child: Text('Two anonymous clips. Watch both, back the better play.', style: ValorText.body.copyWith(color: t.onMediaSecondary)),
+                              child: Text('Two anonymous clips. Watch both, back the better play.', style: VduoText.body.copyWith(color: t.onMediaSecondary)),
                             ),
                           ],
                         ),
@@ -227,7 +227,7 @@ class _FeaturedSplit extends StatelessWidget {
             children: [
               SideLetter(side, size: 22),
               const SizedBox(width: 6),
-              Text('Clip $side', style: ValorText.caption.copyWith(color: t.onMedia)),
+              Text('Clip $side', style: VduoText.caption.copyWith(color: t.onMedia)),
               const SizedBox(width: 6),
               const AnonymousMark(size: 22),
             ],
@@ -305,7 +305,7 @@ class _FeaturedSplit extends StatelessWidget {
                                 'FEATURED · ${battle.game.name.toUpperCase()}',
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: ValorText.overline.copyWith(color: t.accentText),
+                                style: VduoText.overline.copyWith(color: t.accentText),
                               ),
                               const SizedBox(height: 2),
                               Row(
@@ -317,7 +317,7 @@ class _FeaturedSplit extends StatelessWidget {
                                     onDone: onExpired,
                                     builder: (_, left) => Text(
                                       '${formatClock(left)} left',
-                                      style: ValorText.label.copyWith(color: t.onMedia, fontFeatures: const [FontFeature.tabularFigures()]),
+                                      style: VduoText.label.copyWith(color: t.onMedia, fontFeatures: const [FontFeature.tabularFigures()]),
                                     ),
                                   ),
                                 ],
@@ -325,7 +325,7 @@ class _FeaturedSplit extends StatelessWidget {
                             ],
                           ),
                         ),
-                        ValorButton(label: 'Watch & vote', expand: false, onPressed: onOpen),
+                        VduoButton(label: 'Watch & vote', expand: false, onPressed: onOpen),
                       ],
                     ),
                   ),

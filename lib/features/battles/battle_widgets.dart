@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../../core/theme/app_theme.dart';
-import '../../core/theme/valor_tokens.dart';
+import '../../core/theme/vduo_tokens.dart';
 import '../../data/models.dart';
-import '../../ui/valor_widgets.dart';
+import '../../ui/vduo_widgets.dart';
 
 const _l = Radius.circular(28); // radius/content-l (outer corners)
 const _seam = Radius.circular(10); // radius/seam (shared edge)
@@ -36,7 +36,7 @@ class SideLetter extends StatelessWidget {
         gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [t.ctaStart, t.ctaMid, t.ctaEnd]),
       ),
       alignment: Alignment.center,
-      child: Text(side, style: (size < 24 ? ValorText.caption : ValorText.label).copyWith(color: t.onAccent, height: 1)),
+      child: Text(side, style: (size < 24 ? VduoText.caption : VduoText.label).copyWith(color: t.onAccent, height: 1)),
     );
   }
 }
@@ -57,7 +57,7 @@ class AnonymousMark extends StatelessWidget {
         height: size,
         decoration: BoxDecoration(shape: BoxShape.circle, color: t.glassFill),
         alignment: Alignment.center,
-        child: Text('?', style: (size < 24 ? ValorText.caption.copyWith(fontWeight: FontWeight.w600) : ValorText.label).copyWith(color: t.onMedia, height: 1)),
+        child: Text('?', style: (size < 24 ? VduoText.caption.copyWith(fontWeight: FontWeight.w600) : VduoText.label).copyWith(color: t.onMedia, height: 1)),
       ),
     );
   }
@@ -111,7 +111,7 @@ class ClipTile extends StatelessWidget {
             Positioned(
               left: 12,
               bottom: 10,
-              child: Text(label!, style: ValorText.cardTitle.copyWith(color: t.onMedia)),
+              child: Text(label!, style: VduoText.cardTitle.copyWith(color: t.onMedia)),
             ),
         ],
       ),
@@ -194,7 +194,7 @@ class _VoteButton extends StatelessWidget {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           if (chosen) ...[const VIcon('tick-circle-bold', size: 20, color: Color(0xFF4CC49A)), const SizedBox(width: 8)],
-                          Text(label, style: ValorText.label.copyWith(color: t.textPrimary)),
+                          Text(label, style: VduoText.label.copyWith(color: t.textPrimary)),
                         ],
                       ),
               ),
@@ -238,7 +238,7 @@ class CountdownPill extends StatelessWidget {
             onDone: onDone,
             builder: (_, left) => Text(
               formatClock(left),
-              style: ValorText.label.copyWith(color: t.onMedia, fontFeatures: const [FontFeature.tabularFigures()]),
+              style: VduoText.label.copyWith(color: t.onMedia, fontFeatures: const [FontFeature.tabularFigures()]),
             ),
           ),
         ],
@@ -288,7 +288,7 @@ class BattleVsCard extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(battle.isParticipant ? 'YOUR BATTLE' : 'ANONYMOUS BATTLE', style: ValorText.overline.copyWith(color: t.textPrimary)),
+                          Text(battle.isParticipant ? 'YOUR BATTLE' : 'ANONYMOUS BATTLE', style: VduoText.overline.copyWith(color: t.textPrimary)),
                           const SizedBox(height: 2),
                           FittedBox(
                             fit: BoxFit.scaleDown,
@@ -296,7 +296,7 @@ class BattleVsCard extends StatelessWidget {
                             child: Text(
                               battle.isParticipant ? 'Voting is live' : (battle.myVote != null ? 'Your vote is in' : 'Choose the better clip'),
                               maxLines: 1,
-                              style: ValorText.cardTitle.copyWith(color: t.textPrimary),
+                              style: VduoText.cardTitle.copyWith(color: t.textPrimary),
                             ),
                           ),
                         ],
@@ -334,7 +334,7 @@ class BattleVsCard extends StatelessWidget {
                           '${battle.game.name} · Identities and votes hidden until close',
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
-                          style: ValorText.caption.copyWith(color: t.textSecondary),
+                          style: VduoText.caption.copyWith(color: t.textSecondary),
                         ),
                       ),
                     ],
@@ -427,7 +427,7 @@ class BattleListTile extends StatelessWidget {
                       battle.game.name,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: ValorText.cardTitle.copyWith(color: t.textPrimary),
+                      style: VduoText.cardTitle.copyWith(color: t.textPrimary),
                     ),
                     const SizedBox(height: 4),
                     Row(
@@ -439,13 +439,13 @@ class BattleListTile extends StatelessWidget {
                           onDone: onExpired,
                           builder: (_, left) => Text(
                             '${formatClock(left)} left',
-                            style: ValorText.caption.copyWith(color: t.textSecondary, fontFeatures: const [FontFeature.tabularFigures()]),
+                            style: VduoText.caption.copyWith(color: t.textSecondary, fontFeatures: const [FontFeature.tabularFigures()]),
                           ),
                         ),
                       ],
                     ),
                     const SizedBox(height: 4),
-                    Text(note, style: ValorText.caption.copyWith(color: battle.myVote != null ? t.successText : t.textMuted)),
+                    Text(note, style: VduoText.caption.copyWith(color: battle.myVote != null ? t.successText : t.textMuted)),
                   ],
                 ),
               ),

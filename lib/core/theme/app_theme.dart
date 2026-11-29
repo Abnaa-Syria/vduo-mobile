@@ -2,11 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-import 'valor_tokens.dart';
+import 'vduo_tokens.dart';
 
-/// Text styles from the Figma "VALOR Type" styles.
-class ValorText {
-  ValorText._();
+/// Text styles from the Figma "Vduo Type" styles.
+class VduoText {
+  VduoText._();
 
   static TextStyle _space(double size, FontWeight weight, double height, {double spacing = 0}) =>
       GoogleFonts.spaceGrotesk(fontSize: size, fontWeight: weight, height: height / size, letterSpacing: spacing);
@@ -47,7 +47,7 @@ class ValorText {
   static TextStyle get caption => _inter(12, FontWeight.w500, 16);
 }
 
-ThemeData buildValorTheme(ValorTokens t) {
+ThemeData buildVduoTheme(VduoTokens t) {
   final dark = t.brightness == Brightness.dark;
   final scheme = ColorScheme(
     brightness: t.brightness,
@@ -55,7 +55,7 @@ ThemeData buildValorTheme(ValorTokens t) {
     onPrimary: t.onAccent,
     secondary: t.accentSecondary,
     onSecondary: t.onAccent,
-    error: ValorTokens.error,
+    error: VduoTokens.error,
     onError: t.onAccent,
     surface: t.surface,
     onSurface: t.textPrimary,
@@ -78,7 +78,7 @@ ThemeData buildValorTheme(ValorTokens t) {
     ),
     snackBarTheme: SnackBarThemeData(
       backgroundColor: t.surfaceRaised,
-      contentTextStyle: ValorText.secondary.copyWith(color: t.textPrimary),
+      contentTextStyle: VduoText.secondary.copyWith(color: t.textPrimary),
       behavior: SnackBarBehavior.floating,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(t.radiusControl)),
     ),

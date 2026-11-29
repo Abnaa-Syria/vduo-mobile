@@ -5,13 +5,13 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/api/api_client.dart';
 import '../../core/theme/app_theme.dart';
-import '../../core/theme/valor_tokens.dart';
+import '../../core/theme/vduo_tokens.dart';
 import '../../data/models.dart';
 import '../../data/providers.dart';
-import '../../ui/valor_button.dart';
-import '../../ui/valor_chrome.dart';
-import '../../ui/valor_sheets.dart';
-import '../../ui/valor_widgets.dart';
+import '../../ui/vduo_button.dart';
+import '../../ui/vduo_chrome.dart';
+import '../../ui/vduo_sheets.dart';
+import '../../ui/vduo_widgets.dart';
 import '../auth/auth_controller.dart';
 import '../battles/video_panel.dart';
 import 'report_sheet.dart';
@@ -80,7 +80,7 @@ class _ClipScreenState extends ConsumerState<ClipScreen> {
   }
 
   Future<void> _edit(FeedClip clip) async {
-    final updated = await showValorSheet<FeedClip>(context, builder: (_) => _EditClipSheet(clip: clip));
+    final updated = await showVduoSheet<FeedClip>(context, builder: (_) => _EditClipSheet(clip: clip));
     if (updated != null && mounted) {
       setState(() => _local = (_local ?? clip).copyWith(title: updated.title, description: updated.description ?? ''));
       ref.invalidate(clipProvider(clip.id));
@@ -90,19 +90,19 @@ class _ClipScreenState extends ConsumerState<ClipScreen> {
   }
 
   Future<void> _delete(FeedClip clip) async {
-    final ok = await showValorSheet<bool>(
+    final ok = await showVduoSheet<bool>(
       context,
       builder: (sheet) => Column(children: [
         const SheetHeading(
-          icon: Icon(Icons.delete_outline_rounded, size: 44, color: ValorTokens.error),
+          icon: Icon(Icons.delete_outline_rounded, size: 44, color: VduoTokens.error),
           overline: 'Delete clip',
           title: 'Delete this clip?',
           message: 'It disappears from your profile and the feed, with its likes and comments. Finished battles keep their results.',
         ),
         const SizedBox(height: 20),
-        ValorButton(label: 'Delete clip', onPressed: () => Navigator.of(sheet).pop(true)),
+        VduoButton(label: 'Delete clip', onPressed: () => Navigator.of(sheet).pop(true)),
         const SizedBox(height: 6),
-        ValorButton(label: 'Keep it', variant: ValorButtonVariant.ghost, onPressed: () => Navigator.of(sheet).pop(false)),
+        VduoButton(label: 'Keep it', variant: VduoButtonVariant.ghost, onPressed: () => Navigator.of(sheet).pop(false)),
       ]),
     );
     if (ok != true || !mounted) return;
@@ -126,11 +126,11 @@ class _ClipScreenState extends ConsumerState<ClipScreen> {
           contentPadding: const EdgeInsets.symmetric(horizontal: 4),
           enabled: enabled,
           leading: VIcon(icon, color: enabled ? (color ?? t.textPrimary) : t.disabledText),
-          title: Text(label, style: ValorText.label.copyWith(color: enabled ? (color ?? t.textPrimary) : t.disabledText)),
-          subtitle: !enabled ? Text('Not while the clip is in a battle', style: ValorText.caption.copyWith(color: t.textMuted)) : null,
+          title: Text(label, style: VduoText.label.copyWith(color: enabled ? (color ?? t.textPrimary) : t.disabledText)),
+          subtitle: !enabled ? Text('Not while the clip is in a battle', style: VduoText.caption.copyWith(color: t.textMuted)) : null,
           onTap: () => Navigator.of(sheet).pop(value),
         );
-    final action = await showValorSheet<String>(
+    final action = await showVduoSheet<String>(
       context,
       builder: (sheet) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -138,12 +138,12 @@ class _ClipScreenState extends ConsumerState<ClipScreen> {
             ? [
                 row(sheet, 'edit-2', 'Edit title & description', 'edit'),
                 if (!clip.isLive) row(sheet, 'flash-bold', 'Move to Battle', 'battle'),
-                row(sheet, 'danger', 'Delete clip', 'delete', color: ValorTokens.error, enabled: !clip.isLive),
+                row(sheet, 'danger', 'Delete clip', 'delete', color: VduoTokens.error, enabled: !clip.isLive),
               ]
             : [
                 row(sheet, 'user', 'View ${clip.owner.username}', 'profile'),
                 row(sheet, 'flag-bold', 'Report clip', 'report'),
-                row(sheet, 'close', 'Block ${clip.owner.username}', 'block', color: ValorTokens.error),
+                row(sheet, 'close', 'Block ${clip.owner.username}', 'block', color: VduoTokens.error),
               ],
       ),
     );
@@ -232,7 +232,7 @@ class _ClipScreenState extends ConsumerState<ClipScreen> {
                       child: Container(
                         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                         color: const Color(0x99090811),
-                        child: Text(clip.game.name, style: ValorText.caption.copyWith(color: t.onMedia)),
+                        child: Text(clip.game.name, style: VduoText.caption.copyWith(color: t.onMedia)),
                       ),
                     ),
                   ),
@@ -248,8 +248,8 @@ class _ClipScreenState extends ConsumerState<ClipScreen> {
                     const SizedBox(width: 12),
                     Expanded(
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        Text(clip.waitingForOpponent ? 'Waiting for an opponent' : 'In a live battle', style: ValorText.label.copyWith(color: t.textPrimary)),
-                        Text('Only you can see this clip until voting ends.', style: ValorText.caption.copyWith(color: t.textSecondary)),
+                        Text(clip.waitingForOpponent ? 'Waiting for an opponent' : 'In a live battle', style: VduoText.label.copyWith(color: t.textPrimary)),
+                        Text('Only you can see this clip until voting ends.', style: VduoText.caption.copyWith(color: t.textSecondary)),
                       ]),
                     ),
                     if (clip.liveBattleId != null) TextButton(onPressed: () => context.push('/battles/${clip.liveBattleId}'), child: const Text('View')),
@@ -257,25 +257,25 @@ class _ClipScreenState extends ConsumerState<ClipScreen> {
                 ),
               ],
               const SizedBox(height: 16),
-              Text(clip.title, style: ValorText.screenTitle.copyWith(color: t.textPrimary)),
+              Text(clip.title, style: VduoText.screenTitle.copyWith(color: t.textPrimary)),
               const SizedBox(height: 12),
               InkWell(
                 onTap: () => context.push('/players/${clip.owner.id}'),
                 borderRadius: BorderRadius.circular(12),
                 child: Row(children: [
-                  ValorAvatar(url: clip.owner.avatarUrl, name: clip.owner.username, size: 32),
+                  VduoAvatar(url: clip.owner.avatarUrl, name: clip.owner.username, size: 32),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text(mine ? '${clip.owner.username} · You' : clip.owner.username, style: ValorText.label.copyWith(color: t.textPrimary)),
-                      Text('Posted ${timeAgo(clip.createdAt).toLowerCase()} · Free clip', style: ValorText.caption.copyWith(color: t.textMuted)),
+                      Text(mine ? '${clip.owner.username} · You' : clip.owner.username, style: VduoText.label.copyWith(color: t.textPrimary)),
+                      Text('Posted ${timeAgo(clip.createdAt).toLowerCase()} · Free clip', style: VduoText.caption.copyWith(color: t.textMuted)),
                     ]),
                   ),
                 ]),
               ),
               if ((clip.description ?? '').isNotEmpty) ...[
                 const SizedBox(height: 12),
-                Text(clip.description!, style: ValorText.body.copyWith(color: t.textSecondary)),
+                Text(clip.description!, style: VduoText.body.copyWith(color: t.textSecondary)),
               ],
               const SizedBox(height: 16),
               Row(children: [
@@ -298,25 +298,25 @@ class _ClipScreenState extends ConsumerState<ClipScreen> {
                   border: Border.all(color: t.rimStart),
                 ),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text('Comments · ${formatCount(clip.commentsCount)}', style: ValorText.sectionTitle.copyWith(color: t.textPrimary)),
+                  Text('Comments · ${formatCount(clip.commentsCount)}', style: VduoText.sectionTitle.copyWith(color: t.textPrimary)),
                   const SizedBox(height: 14),
                   if (comments == null)
                     const SizedBox(height: 40)
                   else if (comments.isEmpty)
                     Padding(
                       padding: const EdgeInsets.only(bottom: 8),
-                      child: Text(mine ? 'No comments yet — your post just went live.' : 'No comments yet — be the first.', style: ValorText.secondary.copyWith(color: t.textMuted)),
+                      child: Text(mine ? 'No comments yet — your post just went live.' : 'No comments yet — be the first.', style: VduoText.secondary.copyWith(color: t.textMuted)),
                     )
                   else ...[
                     for (final c in comments.take(2)) ...[
                       Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        ValorAvatar(url: c.user.avatarUrl, name: c.user.username, size: 32),
+                        VduoAvatar(url: c.user.avatarUrl, name: c.user.username, size: 32),
                         const SizedBox(width: 10),
                         Expanded(
                           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                            Text(_commentMeta(c), style: ValorText.caption.copyWith(color: t.textMuted)),
+                            Text(_commentMeta(c), style: VduoText.caption.copyWith(color: t.textMuted)),
                             const SizedBox(height: 2),
-                            Text(c.body, style: ValorText.secondary.copyWith(color: t.textPrimary, fontWeight: FontWeight.w500)),
+                            Text(c.body, style: VduoText.secondary.copyWith(color: t.textPrimary, fontWeight: FontWeight.w500)),
                           ]),
                         ),
                         const SizedBox(width: 8),
@@ -329,7 +329,7 @@ class _ClipScreenState extends ConsumerState<ClipScreen> {
                       child: SizedBox(
                         height: 44,
                         child: Row(children: [
-                          Text(clip.commentsCount == 1 ? 'View comment' : 'View all ${formatCount(clip.commentsCount)} comments', style: ValorText.label.copyWith(color: t.accentText)),
+                          Text(clip.commentsCount == 1 ? 'View comment' : 'View all ${formatCount(clip.commentsCount)} comments', style: VduoText.label.copyWith(color: t.accentText)),
                           const SizedBox(width: 2),
                           VIcon('chevron-right', size: 16, color: t.accentText),
                         ]),
@@ -354,8 +354,8 @@ class _ClipScreenState extends ConsumerState<ClipScreen> {
       ]),
       bottomNavigationBar: canBattle
           ? ActionBar(children: [
-              ValorButton(label: 'Move to Battle', icon: 'flash-bold', onPressed: () => context.push('/upload?clip=${clip.id}')),
-              Text('Only you see this · Uses the battle publishing flow', textAlign: TextAlign.center, style: ValorText.caption.copyWith(color: t.textMuted)),
+              VduoButton(label: 'Move to Battle', icon: 'flash-bold', onPressed: () => context.push('/upload?clip=${clip.id}')),
+              Text('Only you see this · Uses the battle publishing flow', textAlign: TextAlign.center, style: VduoText.caption.copyWith(color: t.textMuted)),
             ])
           : null,
     );
@@ -389,7 +389,7 @@ class _Pill extends StatelessWidget {
             child: Row(mainAxisSize: MainAxisSize.min, children: [
               VIcon(icon, size: 20, color: t.textPrimary),
               const SizedBox(width: 8),
-              Text(formatCount(count), style: ValorText.label.copyWith(color: t.textPrimary)),
+              Text(formatCount(count), style: VduoText.label.copyWith(color: t.textPrimary)),
             ]),
           ),
         ),
@@ -449,11 +449,11 @@ class _EditClipSheetState extends ConsumerState<_EditClipSheet> {
         children: [
           const SheetHeading(overline: 'Edit clip', title: 'Title & description'),
           const SizedBox(height: 16),
-          TextField(controller: _title, maxLength: 120, style: ValorText.body.copyWith(color: t.textPrimary), decoration: InputDecoration(labelText: 'Title', errorText: _error)),
+          TextField(controller: _title, maxLength: 120, style: VduoText.body.copyWith(color: t.textPrimary), decoration: InputDecoration(labelText: 'Title', errorText: _error)),
           const SizedBox(height: 6),
-          TextField(controller: _desc, maxLength: 500, minLines: 2, maxLines: 5, style: ValorText.body.copyWith(color: t.textPrimary), decoration: const InputDecoration(labelText: 'Description (optional)')),
+          TextField(controller: _desc, maxLength: 500, minLines: 2, maxLines: 5, style: VduoText.body.copyWith(color: t.textPrimary), decoration: const InputDecoration(labelText: 'Description (optional)')),
           const SizedBox(height: 12),
-          ValorButton(label: 'Save changes', loading: _saving, onPressed: _save),
+          VduoButton(label: 'Save changes', loading: _saving, onPressed: _save),
         ],
       ),
     );
@@ -506,15 +506,15 @@ class _CommentsSheetState extends ConsumerState<CommentsSheet> {
 
   Future<void> _actions(ClipComment c, bool canDelete) async {
     final t = context.tokens;
-    final action = await showValorSheet<String>(
+    final action = await showVduoSheet<String>(
       context,
       builder: (sheet) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         if (!c.isMine) ...[
-          ListTile(contentPadding: const EdgeInsets.symmetric(horizontal: 4), leading: Icon(Icons.person_outline_rounded, color: t.textPrimary), title: Text('View ${c.user.username}', style: ValorText.label.copyWith(color: t.textPrimary)), onTap: () => Navigator.of(sheet).pop('profile')),
-          ListTile(contentPadding: const EdgeInsets.symmetric(horizontal: 4), leading: Icon(Icons.flag_outlined, color: t.textPrimary), title: Text('Report comment', style: ValorText.label.copyWith(color: t.textPrimary)), onTap: () => Navigator.of(sheet).pop('report')),
+          ListTile(contentPadding: const EdgeInsets.symmetric(horizontal: 4), leading: Icon(Icons.person_outline_rounded, color: t.textPrimary), title: Text('View ${c.user.username}', style: VduoText.label.copyWith(color: t.textPrimary)), onTap: () => Navigator.of(sheet).pop('profile')),
+          ListTile(contentPadding: const EdgeInsets.symmetric(horizontal: 4), leading: Icon(Icons.flag_outlined, color: t.textPrimary), title: Text('Report comment', style: VduoText.label.copyWith(color: t.textPrimary)), onTap: () => Navigator.of(sheet).pop('report')),
         ],
         if (canDelete)
-          ListTile(contentPadding: const EdgeInsets.symmetric(horizontal: 4), leading: const Icon(Icons.delete_outline_rounded, color: ValorTokens.error), title: Text('Delete comment', style: ValorText.label.copyWith(color: ValorTokens.error)), onTap: () => Navigator.of(sheet).pop('delete')),
+          ListTile(contentPadding: const EdgeInsets.symmetric(horizontal: 4), leading: const Icon(Icons.delete_outline_rounded, color: VduoTokens.error), title: Text('Delete comment', style: VduoText.label.copyWith(color: VduoTokens.error)), onTap: () => Navigator.of(sheet).pop('delete')),
       ]),
     );
     if (!mounted) return;
@@ -558,7 +558,7 @@ class _CommentsSheetState extends ConsumerState<CommentsSheet> {
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 12, 6, 4),
                 child: Row(children: [
-                  Expanded(child: Text('${formatCount(items?.length ?? _count)} ${(items?.length ?? _count) == 1 ? 'comment' : 'comments'}', style: ValorText.sectionTitle.copyWith(color: t.textPrimary))),
+                  Expanded(child: Text('${formatCount(items?.length ?? _count)} ${(items?.length ?? _count) == 1 ? 'comment' : 'comments'}', style: VduoText.sectionTitle.copyWith(color: t.textPrimary))),
                   SizedBox(
                     width: 44,
                     height: 44,
@@ -584,13 +584,13 @@ class _CommentsSheetState extends ConsumerState<CommentsSheet> {
                                 child: Row(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    ValorAvatar(url: c.user.avatarUrl, name: c.user.username, size: 36),
+                                    VduoAvatar(url: c.user.avatarUrl, name: c.user.username, size: 36),
                                     const SizedBox(width: 12),
                                     Expanded(
                                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                                        Text(_commentMeta(c), style: ValorText.caption.copyWith(color: t.textMuted)),
+                                        Text(_commentMeta(c), style: VduoText.caption.copyWith(color: t.textMuted)),
                                         const SizedBox(height: 2),
-                                        Text(c.body, style: ValorText.secondary.copyWith(color: t.textPrimary, fontWeight: FontWeight.w500)),
+                                        Text(c.body, style: VduoText.secondary.copyWith(color: t.textPrimary, fontWeight: FontWeight.w500)),
                                       ]),
                                     ),
                                     const SizedBox(width: 8),
@@ -605,7 +605,7 @@ class _CommentsSheetState extends ConsumerState<CommentsSheet> {
                 padding: EdgeInsets.fromLTRB(16, 12, 16, bottom > 0 ? bottom + 6 : 16),
                 decoration: BoxDecoration(border: Border(top: BorderSide(color: t.borderSubtle))),
                 child: Row(children: [
-                  ValorAvatar(url: me?.avatarUrl, name: me?.username ?? '', size: 32),
+                  VduoAvatar(url: me?.avatarUrl, name: me?.username ?? '', size: 32),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Container(
@@ -618,14 +618,14 @@ class _CommentsSheetState extends ConsumerState<CommentsSheet> {
                         maxLength: 500,
                         textInputAction: TextInputAction.send,
                         onSubmitted: (_) => _send(),
-                        style: ValorText.body.copyWith(color: t.textPrimary),
+                        style: VduoText.body.copyWith(color: t.textPrimary),
                         cursorColor: t.accentSecondary,
                         decoration: InputDecoration(
                           isCollapsed: true,
                           border: InputBorder.none,
                           counterText: '',
                           hintText: 'Add a comment…',
-                          hintStyle: ValorText.body.copyWith(color: t.textMuted),
+                          hintStyle: VduoText.body.copyWith(color: t.textMuted),
                         ),
                       ),
                     ),
@@ -740,7 +740,7 @@ class _CommentLikeButtonState extends ConsumerState<CommentLikeButton> {
             const SizedBox(height: 2),
             SizedBox(
               height: 16,
-              child: _count == 0 ? null : Text(formatCount(_count), maxLines: 1, style: ValorText.caption.copyWith(color: t.textMuted)),
+              child: _count == 0 ? null : Text(formatCount(_count), maxLines: 1, style: VduoText.caption.copyWith(color: t.textMuted)),
             ),
           ]),
         ),
@@ -751,7 +751,7 @@ class _CommentLikeButtonState extends ConsumerState<CommentLikeButton> {
 
 class _SheetFill extends CustomPainter {
   _SheetFill(this.t);
-  final ValorTokens t;
+  final VduoTokens t;
 
   @override
   void paint(Canvas canvas, Size size) {

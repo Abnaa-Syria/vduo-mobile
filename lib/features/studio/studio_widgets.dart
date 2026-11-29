@@ -9,11 +9,11 @@ import 'package:go_router/go_router.dart';
 import '../../core/api/api_client.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/theme/theme_controller.dart';
-import '../../core/theme/valor_tokens.dart';
+import '../../core/theme/vduo_tokens.dart';
 import '../../data/models.dart';
 import '../../data/providers.dart';
-import '../../ui/valor_sheets.dart';
-import '../../ui/valor_widgets.dart';
+import '../../ui/vduo_sheets.dart';
+import '../../ui/vduo_widgets.dart';
 import '../auth/auth_controller.dart';
 
 enum CosmeticState { active, free, owned, premium, pricePending }
@@ -47,7 +47,7 @@ class CosmeticBadge extends StatelessWidget {
       CosmeticState.pricePending => ('clock', 'Price pending', t.textSecondary, null, null),
     };
     final pending = stateOf(item) == CosmeticState.pricePending;
-    final text = Text(label, style: ValorText.caption.copyWith(color: fg, fontSize: 11, height: 16 / 11, fontWeight: FontWeight.w600));
+    final text = Text(label, style: VduoText.caption.copyWith(color: fg, fontSize: 11, height: 16 / 11, fontWeight: FontWeight.w600));
     final content = Padding(
       padding: EdgeInsets.fromLTRB(icon == null ? 10 : 7, 4, 10, 4),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
@@ -89,8 +89,8 @@ class _DashedPill extends CustomPainter {
 }
 
 /// Figma toggle: 52×44 tap area, 48×28 track.
-class ValorToggle extends StatelessWidget {
-  const ValorToggle({super.key, required this.value, this.onChanged});
+class VduoToggle extends StatelessWidget {
+  const VduoToggle({super.key, required this.value, this.onChanged});
   final bool value;
   final ValueChanged<bool>? onChanged;
 
@@ -208,7 +208,7 @@ class StudioTitle extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16),
-        child: PageTitle(title: title, subtitle: subtitle, titleStyle: hero ? ValorText.hero : ValorText.screenTitle),
+        child: PageTitle(title: title, subtitle: subtitle, titleStyle: hero ? VduoText.hero : VduoText.screenTitle),
       );
 }
 
@@ -250,9 +250,9 @@ class SummaryCard extends StatelessWidget {
           top: 0,
           bottom: 0,
           child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: ValorText.screenTitle.copyWith(color: t.textPrimary)),
+            Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: VduoText.screenTitle.copyWith(color: t.textPrimary)),
             const SizedBox(height: 2),
-            Text(caption, maxLines: 1, overflow: TextOverflow.ellipsis, style: ValorText.caption.copyWith(color: t.textMuted)),
+            Text(caption, maxLines: 1, overflow: TextOverflow.ellipsis, style: VduoText.caption.copyWith(color: t.textMuted)),
             if (footer != null) ...[const SizedBox(height: 8), footer!],
           ]),
         ),
@@ -272,9 +272,9 @@ class AvatarLine extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.tokens;
     return Row(children: [
-      leading ?? ValorAvatar(url: avatar, name: label, size: 20),
+      leading ?? VduoAvatar(url: avatar, name: label, size: 20),
       const SizedBox(width: 6),
-      Flexible(child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: ValorText.label.copyWith(color: t.textPrimary))),
+      Flexible(child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: VduoText.label.copyWith(color: t.textPrimary))),
     ]);
   }
 }
@@ -346,12 +346,12 @@ void backToStudio(BuildContext context) {
 }
 
 /// Theme-coloured tokens for a THEME cosmetic.
-ValorTokens themeTokensOf(Cosmetic it) => ValorTokens.fromJson(it.themeTokens, appearance: it.appearance);
+VduoTokens themeTokensOf(Cosmetic it) => VduoTokens.fromJson(it.themeTokens, appearance: it.appearance);
 
 /// The 3-phone theme fan (Battle −8°, Home centre, Profile +8°) used by 29, 32 and 35a.
 class ThemeFan extends StatelessWidget {
   const ThemeFan({super.key, required this.tokens, this.side = 103.2, this.centre = 120, this.width = 358, this.sideTop = 41, this.centreTop = 20});
-  final ValorTokens tokens;
+  final VduoTokens tokens;
   final double side;
   final double centre;
   final double width;
@@ -395,7 +395,7 @@ Color? hexColor(String? hex) {
 /// A tiny phone drawn in a theme's colors: Home, Battle or Profile.
 class ThemeMockup extends StatelessWidget {
   const ThemeMockup({super.key, required this.tokens, this.screen = 'home', this.width = 110});
-  final ValorTokens tokens;
+  final VduoTokens tokens;
   final String screen;
   final double width;
 
@@ -463,7 +463,7 @@ class ThemeMockup extends StatelessWidget {
           Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [for (var i = 0; i < 4; i++) Container(width: 9 * s, height: 9 * s, decoration: BoxDecoration(shape: BoxShape.circle, color: k.surfaceRaised, border: Border.all(color: k.goldText.withValues(alpha: 0.6), width: 0.6)))]),
         ]),
       _ => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Row(children: [Text('VALOR', style: TextStyle(color: k.textPrimary, fontSize: 7 * s, fontWeight: FontWeight.w800)), const Spacer(), bar(14, c: k.accent)]),
+          Row(children: [Text('Vduo', style: TextStyle(color: k.textPrimary, fontSize: 7 * s, fontWeight: FontWeight.w800)), const Spacer(), bar(14, c: k.accent)]),
           SizedBox(height: 5 * s),
           Row(children: [
             Container(width: 24 * s, height: 7 * s, decoration: BoxDecoration(color: k.accent, borderRadius: BorderRadius.circular(r))),
@@ -522,7 +522,7 @@ Future<bool> applyCosmetic(BuildContext context, WidgetRef ref, Cosmetic item) a
   if (item.kind == 'AVATAR') ref.read(authProvider.notifier).refreshProfile().catchError((_) {});
   if (context.mounted) {
     final what = switch (item.kind) { 'THEME' => 'theme', 'AVATAR' => 'avatar', _ => 'frame' };
-    showValorToast(context, '${item.name} $what applied');
+    showVduoToast(context, '${item.name} $what applied');
   }
   return true;
 }

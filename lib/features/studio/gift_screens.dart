@@ -5,13 +5,13 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/api/api_client.dart';
 import '../../core/theme/app_theme.dart';
-import '../../core/theme/valor_tokens.dart';
+import '../../core/theme/vduo_tokens.dart';
 import '../../data/models.dart';
 import '../../data/providers.dart';
-import '../../ui/valor_button.dart';
-import '../../ui/valor_chrome.dart';
-import '../../ui/valor_sheets.dart';
-import '../../ui/valor_widgets.dart';
+import '../../ui/vduo_button.dart';
+import '../../ui/vduo_chrome.dart';
+import '../../ui/vduo_sheets.dart';
+import '../../ui/vduo_widgets.dart';
 import '../auth/auth_controller.dart';
 import 'studio_widgets.dart';
 
@@ -65,7 +65,7 @@ Widget _recipientAvatar(BuildContext context, GiftTarget target, String name, St
       ),
     );
   }
-  return ValorAvatar(url: avatar, name: name, size: size);
+  return VduoAvatar(url: avatar, name: name, size: size);
 }
 
 String _tierLabel(GiftItem g) => '${g.tier[0]}${g.tier.substring(1).toLowerCase()} ${g.sticker ? 'sticker' : 'gift'}';
@@ -91,7 +91,7 @@ class _RewardPill extends StatelessWidget {
         children: [
           VIcon('like-bold', size: 12, color: gold ? goldColor : t.accentSecondary),
           const SizedBox(width: 3),
-          Text(text, style: ValorText.caption.copyWith(color: fg)),
+          Text(text, style: VduoText.caption.copyWith(color: fg)),
         ],
       ),
     );
@@ -162,13 +162,13 @@ class _GiftCatalogScreenState extends ConsumerState<GiftCatalogScreen> {
                         r.label,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: ValorText.caption.copyWith(color: t.textMuted),
+                        style: VduoText.caption.copyWith(color: t.textMuted),
                       ),
                       Text(
                         r.name,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: ValorText.label.copyWith(color: t.textPrimary),
+                        style: VduoText.label.copyWith(color: t.textPrimary),
                       ),
                     ],
                   ),
@@ -178,7 +178,7 @@ class _GiftCatalogScreenState extends ConsumerState<GiftCatalogScreen> {
                   Text(
                     r.sub!,
                     textAlign: TextAlign.right,
-                    style: ValorText.caption.copyWith(color: t.textMuted),
+                    style: VduoText.caption.copyWith(color: t.textMuted),
                   ),
                 ],
               ],
@@ -215,7 +215,7 @@ class _GiftCatalogScreenState extends ConsumerState<GiftCatalogScreen> {
                         border: on ? null : Border.all(color: t.borderSubtle),
                       ),
                       child: Center(
-                        child: Text(tier.label, style: ValorText.label.copyWith(color: on ? t.onAccent : t.textSecondary)),
+                        child: Text(tier.label, style: VduoText.label.copyWith(color: on ? t.onAccent : t.textSecondary)),
                       ),
                     ),
                   ),
@@ -234,9 +234,9 @@ class _GiftCatalogScreenState extends ConsumerState<GiftCatalogScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('${tier.label} gifts', style: ValorText.sectionTitle.copyWith(color: t.textPrimary)),
+                    Text('${tier.label} gifts', style: VduoText.sectionTitle.copyWith(color: t.textPrimary)),
                     const SizedBox(height: 2),
-                    Text(_tierSubtitle(tier), style: ValorText.caption.copyWith(color: t.textMuted)),
+                    Text(_tierSubtitle(tier), style: VduoText.caption.copyWith(color: t.textMuted)),
                   ],
                 ),
               ),
@@ -306,14 +306,14 @@ class _GiftCard extends StatelessWidget {
                     gift.name,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: ValorText.label.copyWith(color: t.textPrimary),
+                    style: VduoText.label.copyWith(color: t.textPrimary),
                   ),
-                  Text(gift.sticker ? 'Sticker' : 'Gift', style: ValorText.caption.copyWith(color: t.textMuted)),
+                  Text(gift.sticker ? 'Sticker' : 'Gift', style: VduoText.caption.copyWith(color: t.textMuted)),
                   if (ready) ...[
                     const SizedBox(height: 6),
                     Divider(height: 1, thickness: 1, color: t.borderSubtle),
                     const SizedBox(height: 7),
-                    Text('SAR ${gift.priceSar}', style: ValorText.label.copyWith(color: t.textPrimary)),
+                    Text('SAR ${gift.priceSar}', style: VduoText.label.copyWith(color: t.textPrimary)),
                     const SizedBox(height: 2),
                     _RewardPill('+${gift.popularityValue ?? 0}'),
                   ],
@@ -379,13 +379,13 @@ class _LegendaryCard extends StatelessWidget {
                         gift.name,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: ValorText.screenTitle.copyWith(color: t.textPrimary),
+                        style: VduoText.screenTitle.copyWith(color: t.textPrimary),
                       ),
-                      Text('Legendary ${gift.sticker ? 'sticker' : 'gift'}', style: ValorText.caption.copyWith(color: t.textMuted)),
+                      Text('Legendary ${gift.sticker ? 'sticker' : 'gift'}', style: VduoText.caption.copyWith(color: t.textMuted)),
                       const SizedBox(height: 10),
                       Divider(height: 1, thickness: 1, color: t.borderSubtle),
                       const SizedBox(height: 10),
-                      Text(ready ? 'SAR ${gift.priceSar}' : 'Price coming soon', style: (ready ? ValorText.sectionTitle : ValorText.label).copyWith(color: t.textPrimary)),
+                      Text(ready ? 'SAR ${gift.priceSar}' : 'Price coming soon', style: (ready ? VduoText.sectionTitle : VduoText.label).copyWith(color: t.textPrimary)),
                       if (gift.popularityValue != null) ...[const SizedBox(height: 6), _RewardPill('+${gift.popularityValue} popularity', gold: true)],
                     ],
                   ),
@@ -487,13 +487,13 @@ class _SendGiftScreenState extends ConsumerState<SendGiftScreen> {
             Text(
               'Gift sent',
               textAlign: TextAlign.center,
-              style: ValorText.screenTitle.copyWith(color: t.textPrimary),
+              style: VduoText.screenTitle.copyWith(color: t.textPrimary),
             ),
             const SizedBox(height: 8),
             Text(
               widget.target.isBattle ? 'It reaches the player behind clip ${widget.target.side} when voting ends.' : '${r.short} received your ${_qty > 1 ? '$_qty× ' : ''}${g.name}.',
               textAlign: TextAlign.center,
-              style: ValorText.body.copyWith(color: t.textSecondary),
+              style: VduoText.body.copyWith(color: t.textSecondary),
             ),
             const SizedBox(height: 24),
             DetailsCard(
@@ -516,7 +516,7 @@ class _SendGiftScreenState extends ConsumerState<SendGiftScreen> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 if (!widget.target.isBattle)
-                  ValorButton(
+                  VduoButton(
                     label: 'View ${r.short}’s profile',
                     onPressed: () {
                       // The catalog is opened from the player's profile: go back past it.
@@ -526,7 +526,7 @@ class _SendGiftScreenState extends ConsumerState<SendGiftScreen> {
                     },
                   )
                 else
-                  ValorButton(
+                  VduoButton(
                     label: 'Back to the battle',
                     onPressed: () {
                       final router = GoRouter.of(context);
@@ -535,7 +535,7 @@ class _SendGiftScreenState extends ConsumerState<SendGiftScreen> {
                     },
                   ),
                 const SizedBox(height: 4),
-                ValorButton(label: 'Back to gift catalog', variant: ValorButtonVariant.ghost, onPressed: () => context.pop()),
+                VduoButton(label: 'Back to gift catalog', variant: VduoButtonVariant.ghost, onPressed: () => context.pop()),
               ],
             ),
           ),
@@ -546,7 +546,7 @@ class _SendGiftScreenState extends ConsumerState<SendGiftScreen> {
     return PinnedBackPage(
       topPadding: top + 52,
       bottom: ActionBar(
-        children: [ValorButton(label: 'Continue to send', onPressed: g.productId == null ? null : _review)],
+        children: [VduoButton(label: 'Continue to send', onPressed: g.productId == null ? null : _review)],
       ),
       children: [
         _giftStage(context, g),
@@ -554,14 +554,14 @@ class _SendGiftScreenState extends ConsumerState<SendGiftScreen> {
         Text(
           g.name,
           textAlign: TextAlign.center,
-          style: ValorText.hero.copyWith(color: t.textPrimary),
+          style: VduoText.hero.copyWith(color: t.textPrimary),
         ),
         const SizedBox(height: 8),
         Center(
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
             decoration: BoxDecoration(color: t.accent.withValues(alpha: 0.22), borderRadius: BorderRadius.circular(10)),
-            child: Text(_tierLabel(g), style: ValorText.caption.copyWith(color: t.accentText)),
+            child: Text(_tierLabel(g), style: VduoText.caption.copyWith(color: t.accentText)),
           ),
         ),
         const SizedBox(height: 20),
@@ -581,7 +581,7 @@ class _SendGiftScreenState extends ConsumerState<SendGiftScreen> {
                       children: [
                         _recipientAvatar(context, widget.target, r.short, r.avatar, size: 24),
                         const SizedBox(width: 8),
-                        Text(r.short, style: ValorText.label.copyWith(color: t.textPrimary)),
+                        Text(r.short, style: VduoText.label.copyWith(color: t.textPrimary)),
                       ],
                     ),
                   ),
@@ -662,7 +662,7 @@ class _SendGiftReviewScreenState extends ConsumerState<SendGiftReviewScreen> {
           ListView(
             padding: EdgeInsets.fromLTRB(16, top + 56 + 16, 16, 24),
             children: [
-              if (_error != null) ...[ValorBanner(title: 'Gift not sent', message: _error), const SizedBox(height: 20)],
+              if (_error != null) ...[VduoBanner(title: 'Gift not sent', message: _error), const SizedBox(height: 20)],
               SummaryCard(
                 art: GiftIcon(gift: g, size: 108),
                 title: g.name,
@@ -684,7 +684,7 @@ class _SendGiftReviewScreenState extends ConsumerState<SendGiftReviewScreen> {
                           child: Text(
                             '$_qty',
                             textAlign: TextAlign.center,
-                            style: ValorText.label.copyWith(color: t.textPrimary),
+                            style: VduoText.label.copyWith(color: t.textPrimary),
                           ),
                         ),
                         _QtyButton(icon: Icons.add_rounded, onTap: _qty < 10 && !_busy ? () => setState(() => _qty++) : null),
@@ -705,7 +705,7 @@ class _SendGiftReviewScreenState extends ConsumerState<SendGiftReviewScreen> {
         ],
       ),
       bottomNavigationBar: ActionBar(
-        children: [ValorButton(label: _error != null ? 'Review and try again' : 'Send gift · SAR $total', loading: _busy, onPressed: g.productId == null ? null : () => _send(r.short))],
+        children: [VduoButton(label: _error != null ? 'Review and try again' : 'Send gift · SAR $total', loading: _busy, onPressed: g.productId == null ? null : () => _send(r.short))],
       ),
     );
   }
@@ -814,13 +814,13 @@ class GiftReceivedScreen extends ConsumerWidget {
           Text(
             'You received a gift',
             textAlign: TextAlign.center,
-            style: ValorText.screenTitle.copyWith(color: t.textPrimary),
+            style: VduoText.screenTitle.copyWith(color: t.textPrimary),
           ),
           const SizedBox(height: 8),
           Text(
             '${i.sender ?? 'A player'} sent you $what · ${_tierLabel(g)}',
             textAlign: TextAlign.center,
-            style: ValorText.body.copyWith(color: t.textSecondary),
+            style: VduoText.body.copyWith(color: t.textSecondary),
           ),
           const SizedBox(height: 24),
           DetailsCard(
@@ -839,9 +839,9 @@ class GiftReceivedScreen extends ConsumerWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              ValorButton(label: 'View my collection', onPressed: () => context.pushReplacement('/popularity')),
+              VduoButton(label: 'View my collection', onPressed: () => context.pushReplacement('/popularity')),
               const SizedBox(height: 4),
-              ValorButton(label: 'Back to my profile', variant: ValorButtonVariant.ghost, onPressed: () => context.pop()),
+              VduoButton(label: 'Back to my profile', variant: VduoButtonVariant.ghost, onPressed: () => context.pop()),
             ],
           ),
         ),
@@ -920,9 +920,9 @@ class _PopularityScreenState extends ConsumerState<PopularityScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(title, style: ValorText.label.copyWith(color: t.textPrimary)),
+                Text(title, style: VduoText.label.copyWith(color: t.textPrimary)),
                 const SizedBox(height: 2),
-                Text(sub, style: ValorText.caption.copyWith(color: t.textMuted)),
+                Text(sub, style: VduoText.caption.copyWith(color: t.textMuted)),
               ],
             ),
           ),
@@ -978,7 +978,7 @@ class _PopularityScreenState extends ConsumerState<PopularityScreen> {
                                     child: Center(child: VIcon('like-bold', size: 20, color: t.accentSecondary)),
                                   ),
                                   const SizedBox(width: 10),
-                                  Text('POPULARITY POINTS', style: ValorText.overline.copyWith(color: t.textMuted)),
+                                  Text('POPULARITY POINTS', style: VduoText.overline.copyWith(color: t.textMuted)),
                                 ],
                               ),
                               const SizedBox(height: 10),
@@ -989,7 +989,7 @@ class _PopularityScreenState extends ConsumerState<PopularityScreen> {
                                 children: [
                                   Text(
                                     formatCount(p.popularity),
-                                    style: ValorText.hero.copyWith(color: t.textPrimary, fontSize: 48, height: 52 / 48, letterSpacing: -0.96),
+                                    style: VduoText.hero.copyWith(color: t.textPrimary, fontSize: 48, height: 52 / 48, letterSpacing: -0.96),
                                   ),
                                   if (fromFriends > 0) _Pill('+$fromFriends from ${friends == null ? '' : '$friends '}friend${friends == 1 ? '' : 's'} joined'),
                                   if (fromGifts > 0) _Pill('+$fromGifts from gifts'),
@@ -1000,7 +1000,7 @@ class _PopularityScreenState extends ConsumerState<PopularityScreen> {
                                 children: [
                                   VIcon('eye', size: 16, color: t.textSecondary),
                                   const SizedBox(width: 6),
-                                  Text('Always public on your profile', style: ValorText.caption.copyWith(color: t.textSecondary)),
+                                  Text('Always public on your profile', style: VduoText.caption.copyWith(color: t.textSecondary)),
                                 ],
                               ),
                             ],
@@ -1015,9 +1015,9 @@ class _PopularityScreenState extends ConsumerState<PopularityScreen> {
                     child: Row(
                       children: [
                         Expanded(
-                          child: Text('Gifts & stickers', style: ValorText.sectionTitle.copyWith(color: t.textPrimary)),
+                          child: Text('Gifts & stickers', style: VduoText.sectionTitle.copyWith(color: t.textPrimary)),
                         ),
-                        Text('${p.collected} collected', style: ValorText.caption.copyWith(color: t.textMuted)),
+                        Text('${p.collected} collected', style: VduoText.caption.copyWith(color: t.textMuted)),
                       ],
                     ),
                   ),
@@ -1052,7 +1052,7 @@ class _PopularityScreenState extends ConsumerState<PopularityScreen> {
                                 Positioned(
                                   right: 12,
                                   top: 17,
-                                  child: Text('×${c.count}', style: ValorText.label.copyWith(color: t.textPrimary)),
+                                  child: Text('×${c.count}', style: VduoText.label.copyWith(color: t.textPrimary)),
                                 ),
                                 Positioned(
                                   left: 13,
@@ -1065,9 +1065,9 @@ class _PopularityScreenState extends ConsumerState<PopularityScreen> {
                                         c.gift.name,
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
-                                        style: ValorText.label.copyWith(color: t.textPrimary),
+                                        style: VduoText.label.copyWith(color: t.textPrimary),
                                       ),
-                                      Text(c.gift.sticker ? 'Sticker' : 'Gift', style: ValorText.caption.copyWith(color: t.textMuted)),
+                                      Text(c.gift.sticker ? 'Sticker' : 'Gift', style: VduoText.caption.copyWith(color: t.textMuted)),
                                     ],
                                   ),
                                 ),
@@ -1083,7 +1083,7 @@ class _PopularityScreenState extends ConsumerState<PopularityScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('Profile visibility', style: ValorText.sectionTitle.copyWith(color: t.textPrimary)),
+                        Text('Profile visibility', style: VduoText.sectionTitle.copyWith(color: t.textPrimary)),
                         const SizedBox(height: 12),
                         Container(
                           padding: const EdgeInsets.fromLTRB(16, 4, 8, 4),
@@ -1105,7 +1105,7 @@ class _PopularityScreenState extends ConsumerState<PopularityScreen> {
                                     children: [
                                       VIcon('eye', size: 14, color: t.textSecondary),
                                       const SizedBox(width: 4),
-                                      Text('Always public', style: ValorText.caption.copyWith(color: t.textSecondary)),
+                                      Text('Always public', style: VduoText.caption.copyWith(color: t.textSecondary)),
                                     ],
                                   ),
                                 ),
@@ -1114,12 +1114,12 @@ class _PopularityScreenState extends ConsumerState<PopularityScreen> {
                               visibilityRow(
                                 'Gifts & stickers collection',
                                 hideGifts ? 'Off: your collection is hidden from other players.' : 'On: other players see your collection.',
-                                ValorToggle(value: !hideGifts, onChanged: profile == null ? null : (on) => _setHideGifts(!on)),
+                                VduoToggle(value: !hideGifts, onChanged: profile == null ? null : (on) => _setHideGifts(!on)),
                               ),
                               visibilityRow(
                                 'Friends joined count',
                                 hideFriends ? 'Off: other players see “Hidden”.' : 'On: other players see how many friends joined.',
-                                ValorToggle(value: !hideFriends, onChanged: profile == null ? null : (on) => _setHideFriends(!on)),
+                                VduoToggle(value: !hideFriends, onChanged: profile == null ? null : (on) => _setHideFriends(!on)),
                               ),
                             ],
                           ),
@@ -1148,7 +1148,7 @@ class _Pill extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(color: t.accent.withValues(alpha: 0.22), borderRadius: BorderRadius.circular(10)),
-      child: Text(text, style: ValorText.caption.copyWith(color: t.accentText)),
+      child: Text(text, style: VduoText.caption.copyWith(color: t.accentText)),
     );
   }
 }

@@ -7,12 +7,12 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/api/api_client.dart';
 import '../../core/theme/app_theme.dart';
-import '../../core/theme/valor_tokens.dart';
+import '../../core/theme/vduo_tokens.dart';
 import '../../data/models.dart';
 import '../../data/providers.dart';
-import '../../ui/valor_chrome.dart';
-import '../../ui/valor_sheets.dart';
-import '../../ui/valor_widgets.dart';
+import '../../ui/vduo_chrome.dart';
+import '../../ui/vduo_sheets.dart';
+import '../../ui/vduo_widgets.dart';
 import '../auth/auth_controller.dart';
 import '../profile/report_sheet.dart';
 import '../battles/battle_widgets.dart';
@@ -68,9 +68,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text('BLIND 1V1 BATTLES', style: ValorText.overline.copyWith(color: t.onMediaAccent)),
+                          Text('BLIND 1V1 BATTLES', style: VduoText.overline.copyWith(color: t.onMediaAccent)),
                           const SizedBox(height: 8),
-                          Text('Two clips.\nOne vote.', style: ValorText.hero.copyWith(color: t.onMedia)),
+                          Text('Two clips.\nOne vote.', style: VduoText.hero.copyWith(color: t.onMedia)),
                         ],
                       ),
                     ),
@@ -213,7 +213,7 @@ class _Header extends ConsumerWidget {
       padding: const EdgeInsets.only(left: 16, right: 10),
       child: Row(
         children: [
-          const ValorLogo(width: 104, height: 42),
+          const VduoLogo(width: 104, height: 42),
           const Spacer(),
           // Credit chip: Voting Credits left (what the chip shows is client decision D9).
           Semantics(
@@ -240,7 +240,7 @@ class _Header extends ConsumerWidget {
                   children: [
                     const VIcon('coin', size: 20),
                     const SizedBox(width: 8),
-                    Text(wallet == null ? '—' : formatCount(wallet.voting.total), style: ValorText.label.copyWith(color: t.textPrimary)),
+                    Text(wallet == null ? '—' : formatCount(wallet.voting.total), style: VduoText.label.copyWith(color: t.textPrimary)),
                   ],
                 ),
               ),
@@ -283,7 +283,7 @@ class _Header extends ConsumerWidget {
               width: 44,
               height: 44,
               child: Center(
-                child: ValorAvatar(url: user?.avatarUrl, name: user?.username ?? '', borderColor: t.accentSecondary, borderWidth: 1.5),
+                child: VduoAvatar(url: user?.avatarUrl, name: user?.username ?? '', borderColor: t.accentSecondary, borderWidth: 1.5),
               ),
             ),
           ),
@@ -360,10 +360,10 @@ class _ClipCardState extends ConsumerState<ClipCard> {
     Widget row(BuildContext sheet, String icon, String label, String value) => ListTile(
           contentPadding: const EdgeInsets.symmetric(horizontal: 4),
           leading: VIcon(icon, color: t.textPrimary),
-          title: Text(label, style: ValorText.label.copyWith(color: t.textPrimary)),
+          title: Text(label, style: VduoText.label.copyWith(color: t.textPrimary)),
           onTap: () => Navigator.of(sheet).pop(value),
         );
-    final action = await showValorSheet<String>(
+    final action = await showVduoSheet<String>(
       context,
       builder: (sheet) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         row(sheet, 'video-play-bold', 'Open clip', 'clip'),
@@ -449,7 +449,7 @@ class _ClipCardState extends ConsumerState<ClipCard> {
                   borderRadius: BorderRadius.circular(12),
                   child: Row(
                     children: [
-                      ValorAvatar(url: clip.owner.avatarUrl, name: clip.owner.username),
+                      VduoAvatar(url: clip.owner.avatarUrl, name: clip.owner.username),
                       const SizedBox(width: 10),
                       Expanded(
                         child: Column(
@@ -459,9 +459,9 @@ class _ClipCardState extends ConsumerState<ClipCard> {
                               clip.owner.username,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: ValorText.label.copyWith(color: t.textPrimary),
+                              style: VduoText.label.copyWith(color: t.textPrimary),
                             ),
-                            Text(timeAgo(clip.createdAt), style: ValorText.caption.copyWith(color: t.textMuted)),
+                            Text(timeAgo(clip.createdAt), style: VduoText.caption.copyWith(color: t.textMuted)),
                           ],
                         ),
                       ),
@@ -480,7 +480,7 @@ class _ClipCardState extends ConsumerState<ClipCard> {
                 const SizedBox(height: 12),
                 GestureDetector(
                   onTap: () => context.push('/clips/${clip.id}'),
-                  child: Text(clip.title, style: ValorText.cardTitle.copyWith(color: t.textPrimary)),
+                  child: Text(clip.title, style: VduoText.cardTitle.copyWith(color: t.textPrimary)),
                 ),
                 const SizedBox(height: 12),
                 Row(
@@ -498,7 +498,7 @@ class _ClipCardState extends ConsumerState<ClipCard> {
                             children: [
                               clip.likedByMe ? VIcon('heart-bold', size: 20, color: t.textPrimary) : VIcon('heart', size: 20, color: t.textSecondary),
                               const SizedBox(width: 6),
-                              Text(formatCount(clip.likesCount), style: ValorText.secondary.copyWith(color: t.textSecondary)),
+                              Text(formatCount(clip.likesCount), style: VduoText.secondary.copyWith(color: t.textSecondary)),
                               const SizedBox(width: 16),
                             ],
                           ),
@@ -514,7 +514,7 @@ class _ClipCardState extends ConsumerState<ClipCard> {
                           children: [
                             VIcon('message', size: 20, color: t.textSecondary),
                             const SizedBox(width: 6),
-                            Text(formatCount(clip.commentsCount), style: ValorText.secondary.copyWith(color: t.textSecondary)),
+                            Text(formatCount(clip.commentsCount), style: VduoText.secondary.copyWith(color: t.textSecondary)),
                             const SizedBox(width: 8),
                           ],
                         ),
@@ -544,7 +544,7 @@ class _Tag extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
         color: const Color(0x99090811),
-        child: Text(text, style: ValorText.caption.copyWith(color: context.tokens.onMedia)),
+        child: Text(text, style: VduoText.caption.copyWith(color: context.tokens.onMedia)),
       ),
     ),
   );

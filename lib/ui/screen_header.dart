@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 
-import '../core/theme/valor_tokens.dart';
-import 'valor_sheets.dart';
+import '../core/theme/vduo_tokens.dart';
+import 'vduo_sheets.dart';
 
 /// Top of a pushed (or tab) page: ambient light, optional back button, overline + title.
 class ScreenHeader extends StatelessWidget {

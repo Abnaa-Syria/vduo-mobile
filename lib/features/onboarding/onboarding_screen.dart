@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/theme/app_theme.dart';
-import '../../core/theme/valor_tokens.dart';
-import '../../ui/valor_button.dart';
-import '../../ui/valor_chrome.dart';
+import '../../core/theme/vduo_tokens.dart';
+import '../../ui/vduo_button.dart';
+import '../../ui/vduo_chrome.dart';
 import '../auth/auth_controller.dart';
 
 class _Page {
@@ -73,7 +73,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
             Positioned(
               top: padding.top + 4,
               right: 8,
-              child: ValorButton(label: 'Skip', variant: ValorButtonVariant.ghost, expand: false, foreground: t.onMediaAccent, onPressed: _finish),
+              child: VduoButton(label: 'Skip', variant: VduoButtonVariant.ghost, expand: false, foreground: t.onMediaAccent, onPressed: _finish),
             ),
           Positioned(
             left: 16,
@@ -84,7 +84,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
               children: [
                 OnboardingProgress(step: _page, count: _pages.length),
                 const SizedBox(height: 20),
-                ValorButton(label: last ? 'Get Started' : 'Next', onPressed: _next),
+                VduoButton(label: last ? 'Get Started' : 'Next', onPressed: _next),
               ],
             ),
           ),
@@ -122,9 +122,9 @@ class _OnboardingPage extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(page.title, style: ValorText.hero.copyWith(color: t.onMedia)),
+                Text(page.title, style: VduoText.hero.copyWith(color: t.onMedia)),
                 const SizedBox(height: 12),
-                Text(page.body, style: ValorText.body.copyWith(color: t.onMediaSecondary)),
+                Text(page.body, style: VduoText.body.copyWith(color: t.onMediaSecondary)),
               ],
             ),
           ),

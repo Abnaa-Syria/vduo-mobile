@@ -5,7 +5,7 @@ import 'package:dio/dio.dart';
 import '../config.dart';
 import '../storage/session_storage.dart';
 
-/// An error from the VALOR API (`{ error: { code, message, details } }`) or the network.
+/// An error from the Vduo API (`{ error: { code, message, details } }`) or the network.
 class ApiException implements Exception {
   ApiException({required this.code, required this.message, this.status, this.details});
 

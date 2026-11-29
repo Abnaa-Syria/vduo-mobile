@@ -3,9 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/api/api_client.dart';
-import '../../ui/valor_button.dart';
-import '../../ui/valor_chrome.dart';
-import '../../ui/valor_text_field.dart';
+import '../../ui/vduo_button.dart';
+import '../../ui/vduo_chrome.dart';
+import '../../ui/vduo_text_field.dart';
 import 'auth_controller.dart';
 import 'auth_scaffold.dart';
 import 'validators.dart';
@@ -57,25 +57,25 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
   Widget build(BuildContext context) {
     return AuthScaffold(
       title: 'Reset your password',
-      subtitle: 'Enter the email for your VALOR account.',
+      subtitle: 'Enter the email for your Vduo account.',
       onBack: _backToLogin,
       action: _sent
-          ? ValorButton(label: 'Back to Log In', onPressed: _backToLogin)
-          : ValorButton(label: 'Reset Password', loading: _loading, onPressed: _submit),
+          ? VduoButton(label: 'Back to Log In', onPressed: _backToLogin)
+          : VduoButton(label: 'Reset Password', loading: _loading, onPressed: _submit),
       children: [
         if (_sent) ...[
-          const ValorBanner(
+          const VduoBanner(
             tone: BannerTone.success,
             title: 'Check your email',
             message: 'If an account uses this email, a reset link is on its way. The link works for 60 minutes.',
           ),
           const SizedBox(height: 16),
         ] else if (_failure != null) ...[
-          ValorBanner(title: 'Couldn’t send the link', message: _failure),
+          VduoBanner(title: 'Couldn’t send the link', message: _failure),
           const SizedBox(height: 16),
         ],
         const SizedBox(height: 4),
-        ValorTextField(
+        VduoTextField(
           label: 'Email',
           hint: 'you@example.com',
           helper: 'The email on your account',

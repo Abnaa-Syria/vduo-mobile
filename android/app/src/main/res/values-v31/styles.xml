@@ -3,10 +3,10 @@
     <!-- Android 12+ system splash: plain dark background (no icon); the designed splash is drawn by Flutter -->
     <style name="LaunchTheme" parent="@android:style/Theme.Black.NoTitleBar">
         <item name="android:windowBackground">@drawable/launch_background</item>
-        <item name="android:windowSplashScreenBackground">@color/valor_bg</item>
+        <item name="android:windowSplashScreenBackground">@color/vduo_bg</item>
         <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_icon_blank</item>
     </style>
     <style name="NormalTheme" parent="@android:style/Theme.Black.NoTitleBar">
-        <item name="android:windowBackground">@color/valor_bg</item>
+        <item name="android:windowBackground">@color/vduo_bg</item>
     </style>
 </resources>

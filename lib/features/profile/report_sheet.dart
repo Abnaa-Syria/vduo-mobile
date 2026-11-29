@@ -4,12 +4,12 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/api/api_client.dart';
 import '../../core/theme/app_theme.dart';
-import '../../core/theme/valor_tokens.dart';
+import '../../core/theme/vduo_tokens.dart';
 import '../../data/models.dart';
 import '../../data/providers.dart';
-import '../../ui/valor_button.dart';
-import '../../ui/valor_sheets.dart';
-import '../../ui/valor_widgets.dart';
+import '../../ui/vduo_button.dart';
+import '../../ui/vduo_sheets.dart';
+import '../../ui/vduo_widgets.dart';
 import '../auth/auth_controller.dart';
 
 void _toast(BuildContext context, String text) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
@@ -23,7 +23,7 @@ class ReportSheet extends ConsumerStatefulWidget {
   final String what; // "this clip", "this comment", "ShadowVex"
 
   static Future<bool?> show(BuildContext context, {required String targetType, required String targetId, required String what}) =>
-      showValorSheet<bool>(context, builder: (_) => ReportSheet(targetType: targetType, targetId: targetId, what: what));
+      showVduoSheet<bool>(context, builder: (_) => ReportSheet(targetType: targetType, targetId: targetId, what: what));
 
   @override
   ConsumerState<ReportSheet> createState() => _ReportSheetState();
@@ -77,11 +77,11 @@ class _ReportSheetState extends ConsumerState<ReportSheet> {
         const SheetHeading(
           icon: SuccessMark(),
           overline: 'Report sent',
-          title: 'Thanks for keeping VALOR fair',
+          title: 'Thanks for keeping Vduo fair',
           message: 'Our moderators will review it. We don’t tell the other player who reported them.',
         ),
         const SizedBox(height: 20),
-        ValorButton(label: 'Done', onPressed: () => Navigator.of(context).pop(true)),
+        VduoButton(label: 'Done', onPressed: () => Navigator.of(context).pop(true)),
       ]);
     }
     return Padding(
@@ -100,7 +100,7 @@ class _ReportSheetState extends ConsumerState<ReportSheet> {
                   label: Text(r),
                   selected: _picked == r,
                   showCheckmark: false,
-                  labelStyle: ValorText.secondary.copyWith(color: _picked == r ? t.onAccent : t.textPrimary),
+                  labelStyle: VduoText.secondary.copyWith(color: _picked == r ? t.onAccent : t.textPrimary),
                   selectedColor: t.accent,
                   backgroundColor: t.surfaceRaised,
                   side: BorderSide(color: _picked == r ? t.accent : t.borderSubtle),
@@ -119,18 +119,18 @@ class _ReportSheetState extends ConsumerState<ReportSheet> {
               maxLength: 400,
               minLines: 2,
               maxLines: 4,
-              style: ValorText.body.copyWith(color: t.textPrimary),
+              style: VduoText.body.copyWith(color: t.textPrimary),
               decoration: InputDecoration(hintText: _picked == _other ? 'Describe the problem' : 'Add details (optional)'),
             ),
           ],
           if (_error != null) ...[
             const SizedBox(height: 6),
-            Text(_error!, style: ValorText.caption.copyWith(color: ValorTokens.error)),
+            Text(_error!, style: VduoText.caption.copyWith(color: VduoTokens.error)),
           ],
           const SizedBox(height: 14),
-          ValorButton(label: 'Send report', loading: _sending, onPressed: _picked == null ? null : _send),
+          VduoButton(label: 'Send report', loading: _sending, onPressed: _picked == null ? null : _send),
           const SizedBox(height: 6),
-          ValorButton(label: 'Cancel', variant: ValorButtonVariant.ghost, onPressed: () => Navigator.of(context).pop()),
+          VduoButton(label: 'Cancel', variant: VduoButtonVariant.ghost, onPressed: () => Navigator.of(context).pop()),
         ],
       ),
     );
@@ -140,19 +140,19 @@ class _ReportSheetState extends ConsumerState<ReportSheet> {
 /// Blocks a player after confirming. Returns true when blocked.
 Future<bool> confirmBlock(BuildContext context, PlayerSummary player) async {
   final ref = ProviderScope.containerOf(context, listen: false);
-  final ok = await showValorSheet<bool>(
+  final ok = await showVduoSheet<bool>(
     context,
     builder: (sheet) => Column(children: [
       SheetHeading(
-        icon: Icon(Icons.block_rounded, size: 44, color: ValorTokens.error),
+        icon: Icon(Icons.block_rounded, size: 44, color: VduoTokens.error),
         overline: 'Block player',
         title: 'Block ${player.username}?',
         message: 'You won’t see each other’s clips, comments or profiles, and you won’t be matched in battles. You can unblock them from Settings.',
       ),
       const SizedBox(height: 20),
-      ValorButton(label: 'Block', onPressed: () => Navigator.of(sheet).pop(true)),
+      VduoButton(label: 'Block', onPressed: () => Navigator.of(sheet).pop(true)),
       const SizedBox(height: 6),
-      ValorButton(label: 'Cancel', variant: ValorButtonVariant.ghost, onPressed: () => Navigator.of(sheet).pop(false)),
+      VduoButton(label: 'Cancel', variant: VduoButtonVariant.ghost, onPressed: () => Navigator.of(sheet).pop(false)),
     ]),
   );
   if (ok != true || !context.mounted) return false;
@@ -177,7 +177,7 @@ class PlayerActionsSheet extends ConsumerWidget {
   final PlayerSummary player;
 
   static Future<void> show(BuildContext context, {required PlayerSummary player}) async {
-    final action = await showValorSheet<String>(context, builder: (_) => PlayerActionsSheet(player: player));
+    final action = await showVduoSheet<String>(context, builder: (_) => PlayerActionsSheet(player: player));
     if (!context.mounted || action == null) return;
     if (action == 'report') {
       await ReportSheet.show(context, targetType: 'USER', targetId: player.id, what: player.username);
@@ -193,20 +193,20 @@ class PlayerActionsSheet extends ConsumerWidget {
     Widget row(IconData icon, String label, String value, {Color? color}) => ListTile(
           contentPadding: const EdgeInsets.symmetric(horizontal: 4),
           leading: Icon(icon, color: color ?? t.textPrimary),
-          title: Text(label, style: ValorText.label.copyWith(color: color ?? t.textPrimary)),
+          title: Text(label, style: VduoText.label.copyWith(color: color ?? t.textPrimary)),
           onTap: () => Navigator.of(context).pop(value),
         );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Row(children: [
-          ValorAvatar(url: player.avatarUrl, name: player.username, size: 40),
+          VduoAvatar(url: player.avatarUrl, name: player.username, size: 40),
           const SizedBox(width: 12),
-          Expanded(child: Text(player.username, style: ValorText.cardTitle.copyWith(color: t.textPrimary))),
+          Expanded(child: Text(player.username, style: VduoText.cardTitle.copyWith(color: t.textPrimary))),
         ]),
         const SizedBox(height: 12),
         row(Icons.flag_outlined, 'Report ${player.username}', 'report'),
-        row(Icons.block_rounded, 'Block ${player.username}', 'block', color: ValorTokens.error),
+        row(Icons.block_rounded, 'Block ${player.username}', 'block', color: VduoTokens.error),
       ],
     );
   }

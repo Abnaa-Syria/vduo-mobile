@@ -4,11 +4,11 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/api/api_client.dart';
 import '../../core/theme/app_theme.dart';
-import '../../core/theme/valor_tokens.dart';
-import '../../ui/valor_button.dart';
-import '../../ui/valor_chrome.dart';
-import '../../ui/valor_text_field.dart';
-import '../../ui/valor_widgets.dart';
+import '../../core/theme/vduo_tokens.dart';
+import '../../ui/vduo_button.dart';
+import '../../ui/vduo_chrome.dart';
+import '../../ui/vduo_text_field.dart';
+import '../../ui/vduo_widgets.dart';
 import 'auth_controller.dart';
 import 'auth_scaffold.dart';
 import 'validators.dart';
@@ -114,21 +114,21 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
   Widget build(BuildContext context) {
     return AuthScaffold(
       title: 'Create your account',
-      subtitle: _inviter != null ? '$_inviter invited you. Create your account to join VALOR.' : 'Join VALOR to share clips and enter battles.',
+      subtitle: _inviter != null ? '$_inviter invited you. Create your account to join Vduo.' : 'Join Vduo to share clips and enter battles.',
       header: _inviter == null ? null : _InvitedPill(name: _inviter!),
       onBack: () => context.go('/welcome'),
-      action: ValorButton(label: 'Create Account', loading: _loading, onPressed: _submit),
+      action: VduoButton(label: 'Create Account', loading: _loading, onPressed: _submit),
       children: [
         if (_banner != null) ...[
-          ValorBanner(title: 'Couldn’t create your account', message: _banner),
+          VduoBanner(title: 'Couldn’t create your account', message: _banner),
           const SizedBox(height: 16),
         ],
         if (_inviteInvalid && _banner == null) ...[
-          const ValorBanner(tone: BannerTone.info, title: 'This invite link isn’t valid', message: 'You can still create your account. No referral will be applied.'),
+          const VduoBanner(tone: BannerTone.info, title: 'This invite link isn’t valid', message: 'You can still create your account. No referral will be applied.'),
           const SizedBox(height: 16),
         ],
         const SizedBox(height: 4),
-        ValorTextField(
+        VduoTextField(
           label: 'Username',
           hint: 'Choose a username',
           helper: 'Shown on your profile',
@@ -139,7 +139,7 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
           onChanged: (_) => _clear('username'),
         ),
         const SizedBox(height: 12),
-        ValorTextField(
+        VduoTextField(
           label: 'Email',
           hint: 'you@example.com',
           helper: 'Used to log in',
@@ -151,7 +151,7 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
           onChanged: (_) => _clear('email'),
         ),
         const SizedBox(height: 12),
-        ValorTextField(
+        VduoTextField(
           label: 'Password',
           helper: 'Keep it private',
           controller: _password,
@@ -162,7 +162,7 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
           onChanged: (_) => _clear('password'),
         ),
         const SizedBox(height: 12),
-        ValorTextField(
+        VduoTextField(
           label: 'Confirm password',
           helper: 'Re-enter your password',
           controller: _confirm,
@@ -193,7 +193,7 @@ class _InvitedPill extends StatelessWidget {
       child: Row(mainAxisSize: MainAxisSize.min, children: [
         VIcon('user-add', size: 18, color: t.textPrimary),
         const SizedBox(width: 8),
-        Text('Invited by $name', style: ValorText.label.copyWith(color: t.accentText)),
+        Text('Invited by $name', style: VduoText.label.copyWith(color: t.accentText)),
       ]),
     );
   }

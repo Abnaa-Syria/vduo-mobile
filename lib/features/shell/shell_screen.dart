@@ -5,9 +5,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/theme/app_theme.dart';
-import '../../core/theme/valor_tokens.dart';
+import '../../core/theme/vduo_tokens.dart';
 import '../../data/providers.dart';
-import '../../ui/valor_widgets.dart';
+import '../../ui/vduo_widgets.dart';
 import '../battles/arena_screen.dart';
 import '../home/home_screen.dart';
 import '../leaderboard/leaderboard_screen.dart';
@@ -77,7 +77,7 @@ class _BottomNav extends StatelessWidget {
                 children: [
                   VIcon(active ? (activeIcon ?? icon) : icon, color: active ? t.accentSecondary : t.navInactive),
                   const SizedBox(height: 4),
-                  FittedBox(fit: BoxFit.scaleDown, child: Text(label, maxLines: 1, softWrap: false, style: ValorText.caption.copyWith(color: active ? t.textPrimary : t.navInactive))),
+                  FittedBox(fit: BoxFit.scaleDown, child: Text(label, maxLines: 1, softWrap: false, style: VduoText.caption.copyWith(color: active ? t.textPrimary : t.navInactive))),
                 ],
               ),
             ),
@@ -144,7 +144,7 @@ class _BottomNav extends StatelessWidget {
                           child: Center(child: VIcon('add', color: t.onAccent)),
                         ),
                         const SizedBox(height: 4),
-                        Text('Upload', style: ValorText.caption.copyWith(color: t.textPrimary)),
+                        Text('Upload', style: VduoText.caption.copyWith(color: t.textPrimary)),
                       ],
                     ),
                   ),
