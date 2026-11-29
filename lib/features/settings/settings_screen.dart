@@ -58,11 +58,13 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       return;
     }
     if (x == null || !mounted) return;
+    final file = x;
     final ext = x.path.split('.').last.toLowerCase();
     final sub = switch (ext) { 'png' => 'png', 'webp' => 'webp', _ => 'jpeg' };
     setState(() => _uploading = true);
     try {
-      final form = FormData.fromMap({'image': await MultipartFile.fromFile(x.path, filename: 'avatar.${sub == 'jpeg' ? 'jpg' : sub}', contentType: DioMediaType('image', sub))});
+      Future<FormData> form() async =>
+          FormData.fromMap({'image': await MultipartFile.fromFile(file.path, filename: 'avatar.${sub == 'jpeg' ? 'jpg' : sub}', contentType: DioMediaType('image', sub))});
       await ref.read(apiClientProvider).upload<dynamic>('/v1/me/avatar', form);
       _profileChanged();
       if (mounted) _toast(context, 'Profile photo updated');

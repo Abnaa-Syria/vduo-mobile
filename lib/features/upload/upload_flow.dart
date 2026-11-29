@@ -216,7 +216,7 @@ class _UploadFlowScreenState extends ConsumerState<UploadFlowScreen> {
       }
       final clip = _clip!;
       _cancel = CancelToken();
-      final form = FormData.fromMap({
+      Future<FormData> buildForm() async => FormData.fromMap({
         'video': await MultipartFile.fromFile(clip.file.path, filename: clip.name),
         if (clip.thumbnail != null) 'thumbnail': await MultipartFile.fromFile(clip.thumbnail!.path, filename: 'thumbnail.jpg'),
         'gameId': _gameId,
@@ -225,7 +225,7 @@ class _UploadFlowScreenState extends ConsumerState<UploadFlowScreen> {
         if (clip.duration.inSeconds > 0) 'durationSec': clip.duration.inSeconds.clamp(1, 600),
         if (_battle) 'battle': '{"weaponClass":"$_weaponClass","rank":"$_rank"}',
       });
-      final data = await api.upload<Json>('/v1/clips', form, headers: {'Idempotency-Key': _idempotencyKey!}, cancelToken: _cancel, onProgress: (p) => mounted ? setState(() => _progress = p) : null);
+      final data = await api.upload<Json>('/v1/clips', buildForm, headers: {'Idempotency-Key': _idempotencyKey!}, cancelToken: _cancel, onProgress: (p) => mounted ? setState(() => _progress = p) : null);
       final entry = data['battleEntry'] is Map ? BattleEntry.fromJson((data['battleEntry'] as Map).cast()) : null;
       _done(entry: entry, clip: FeedClip.fromJson((data['clip'] as Map).cast()));
     } on ApiException catch (e) {
@@ -288,8 +288,9 @@ class _UploadFlowScreenState extends ConsumerState<UploadFlowScreen> {
       ),
     );
     if (!mounted) return;
+    // Leave the upload flow for the Profile tab (gallery), wherever it was opened from.
     ref.read(shellTabProvider.notifier).go(4);
-    context.pop();
+    context.go('/');
   }
 
   // ── UI ──

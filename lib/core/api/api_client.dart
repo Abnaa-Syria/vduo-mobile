@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:dio/dio.dart';
 
@@ -83,6 +84,8 @@ class ApiClient {
           if (result == _Refresh.rejected) await onSessionExpired();
           return handler.next(error);
         }
+        // A multipart body can't be sent twice: the caller retries with a fresh form.
+        if (request.data is FormData) return handler.next(error);
         request.extra['retried'] = true;
         request.headers['Authorization'] = 'Bearer ${await _storage.accessToken()}';
         try {
@@ -141,28 +144,72 @@ class ApiClient {
       request<T>('POST', path, body: body, headers: headers, auth: auth);
   Future<T> delete<T>(String path, {Object? body}) => request<T>('DELETE', path, body: body);
 
-  /// Multipart upload (video + fields) with progress 0..1. No receive timeout: big files take time.
+  /// Multipart upload (video + fields) with progress 0..1. [buildForm] is called again if the
+  /// session token expired mid-way (a sent multipart body can't be replayed).
   Future<T> upload<T>(
     String path,
-    FormData form, {
+    Future<FormData> Function() buildForm, {
     Map<String, String>? headers,
     void Function(double progress)? onProgress,
     CancelToken? cancelToken,
   }) async {
+    // Refresh first if the access token is about to expire: the server answers 401 before reading
+    // the video, and an upload can take a while.
+    await _refreshIfExpiring();
     try {
+      return await _sendUpload<T>(path, await buildForm(), headers, onProgress, cancelToken);
+    } on DioException catch (e) {
+      if (e.response?.statusCode != 401) throw ApiException.from(e);
+      // The interceptor has refreshed the session by now (or ended it); try once more.
+      if (await _storage.accessToken() == null) throw ApiException.from(e);
+      try {
+        return await _sendUpload<T>(path, await buildForm(), headers, onProgress, cancelToken);
+      } catch (e2) {
+        throw ApiException.from(e2);
+      }
+    } catch (e) {
+      throw ApiException.from(e);
+    }
+  }
+
+  Future<T> _sendUpload<T>(String path, FormData form, Map<String, String>? headers, void Function(double)? onProgress, CancelToken? cancelToken) async {
+    final token = await _storage.accessToken();
+    {
       final res = await _dio.post<dynamic>(
         path,
         data: form,
         cancelToken: cancelToken,
-        options: Options(headers: headers, contentType: 'multipart/form-data', sendTimeout: const Duration(minutes: 10), receiveTimeout: const Duration(minutes: 2)),
+        options: Options(
+          headers: {...?headers, if (token != null) 'Authorization': 'Bearer $token'},
+          contentType: 'multipart/form-data',
+          sendTimeout: const Duration(minutes: 10),
+          // The server hands the video to Bunny before answering.
+          receiveTimeout: const Duration(minutes: 3),
+        ),
         onSendProgress: (sent, total) {
           if (total > 0) onProgress?.call(sent / total);
         },
       );
       return (res.data as Map)['data'] as T;
-    } catch (e) {
-      throw ApiException.from(e);
     }
+  }
+
+  /// Refreshes the session when the access token expires within a minute.
+  Future<void> _refreshIfExpiring() async {
+    final token = await _storage.accessToken();
+    if (token == null) return;
+    try {
+      final payload = token.split('.')[1];
+      final json = jsonDecode(utf8.decode(base64Url.decode(base64Url.normalize(payload)))) as Map;
+      final exp = (json['exp'] as num?)?.toInt();
+      if (exp == null) return;
+      final left = DateTime.fromMillisecondsSinceEpoch(exp * 1000).difference(DateTime.now());
+      if (left > const Duration(seconds: 60)) return;
+    } catch (_) {
+      return;
+    }
+    final result = await _refresh();
+    if (result == _Refresh.rejected) await onSessionExpired();
   }
 }
 
