@@ -29,6 +29,7 @@ import '../features/shell/shell_screen.dart';
 import '../features/onboarding/onboarding_screen.dart';
 import '../features/onboarding/splash_screen.dart';
 import '../features/onboarding/welcome_screen.dart';
+import '../data/providers.dart';
 
 const _publicRoutes = {'/welcome', '/login', '/sign-up', '/forgot-password'};
 
@@ -65,6 +66,11 @@ final routerProvider = Provider<GoRouter>((ref) {
           }
           return _publicRoutes.contains(path) ? null : '/welcome';
         case AuthStatus.signedIn:
+          // Purchases off: store, gift sending and cosmetic checkout aren't reachable.
+          if (!ref.read(paymentsEnabledProvider) &&
+              (path.startsWith('/store') || path == '/gifts' || path == '/gifts/send' || path == '/gifts/review' || path.startsWith('/studio/purchase'))) {
+            return '/';
+          }
           _pendingInvite = null; // already has an account: an invite link just opens the app
           if (path == '/i') return '/';
           if (ref.read(authProvider).welcome != null) return path == '/account-created' ? null : '/account-created';

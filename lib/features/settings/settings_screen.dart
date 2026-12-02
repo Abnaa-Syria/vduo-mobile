@@ -194,7 +194,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             ]),
             group('Credits', [
               row('empty-wallet-bold', 'Wallet', onTap: () => context.push('/wallet')),
-              row('bag-2-bold', 'Credit store', onTap: () => context.push('/store')),
+              if (ref.watch(paymentsEnabledProvider)) row('bag-2-bold', 'Credit store', onTap: () => context.push('/store')),
               row('notification', 'Notifications', onTap: () => context.push('/notifications')),
             ]),
             group('Privacy & safety', [

@@ -36,6 +36,7 @@ class Profile {
     this.referralCode,
     this.hideReferralCount = true,
     this.hideGiftCollection = false,
+    this.paymentsEnabled = false,
     this.referralPoints,
     this.referralPointsEarned,
     required this.mine,
@@ -65,6 +66,9 @@ class Profile {
   /// Mine only: hide my gifts & stickers collection from other players.
   final bool hideGiftCollection;
 
+  /// Server switch: while false the store, gifts and paid cosmetics are hidden.
+  final bool paymentsEnabled;
+
   /// Mine only: popularity per friend who joins, and earned so far.
   final int? referralPoints;
   final int? referralPointsEarned;
@@ -88,6 +92,7 @@ class Profile {
     referralCode: j['referralCode'] as String?,
     hideReferralCount: j['hideReferralCount'] != false,
     hideGiftCollection: j['hideGiftCollection'] == true,
+    paymentsEnabled: j['paymentsEnabled'] == true,
     referralPoints: (j['referralPoints'] as num?)?.toInt(),
     referralPointsEarned: (j['referralPointsEarned'] as num?)?.toInt(),
     mine: mine,

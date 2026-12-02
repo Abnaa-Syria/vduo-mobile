@@ -44,7 +44,7 @@ class CosmeticBadge extends StatelessWidget {
       CosmeticState.free => (null, 'Free', t.successText, free.withValues(alpha: 0.14), free.withValues(alpha: 0.4)),
       CosmeticState.owned => ('verify-bold', 'Owned', const Color(0xFFE7E1F2), t.glassFill, t.glassStrokeStrong),
       CosmeticState.premium => ('crown-bold', 'Premium', t.goldText, gold.withValues(alpha: 0.14), gold.withValues(alpha: 0.35)),
-      CosmeticState.pricePending => ('clock', 'Price pending', t.textSecondary, null, null),
+      CosmeticState.pricePending => ('clock', 'Coming soon', t.textSecondary, null, null),
     };
     final pending = stateOf(item) == CosmeticState.pricePending;
     final text = Text(label, style: VduoText.caption.copyWith(color: fg, fontSize: 11, height: 16 / 11, fontWeight: FontWeight.w600));

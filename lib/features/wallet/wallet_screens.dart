@@ -153,7 +153,7 @@ class WalletScreen extends ConsumerWidget {
 /// Magenta used for everything Challenge (Figma #DD58B2).
 const _magenta = Color(0xFFDD58B2);
 
-class _CreditCard extends StatelessWidget {
+class _CreditCard extends ConsumerWidget {
   const _CreditCard({required this.type, required this.wallet, this.justAdded});
 
   final String type;
@@ -163,7 +163,7 @@ class _CreditCard extends StatelessWidget {
   final int? justAdded;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final t = context.tokens;
     final voting = type == 'VOTING';
     final tint = voting ? t.accentSecondary : _magenta;
@@ -268,12 +268,14 @@ class _CreditCard extends StatelessWidget {
                   ),
                   ),
                 ),
-                const SizedBox(height: 10),
-                VduoButton(
-                  label: voting ? 'Buy voting credits' : 'Buy challenge credits',
-                  variant: VduoButtonVariant.tint,
-                  onPressed: () => context.push('/store?tab=${voting ? 'voting' : 'challenge'}'),
-                ),
+                if (ref.watch(paymentsEnabledProvider)) ...[
+                  const SizedBox(height: 10),
+                  VduoButton(
+                    label: voting ? 'Buy voting credits' : 'Buy challenge credits',
+                    variant: VduoButtonVariant.tint,
+                    onPressed: () => context.push('/store?tab=${voting ? 'voting' : 'challenge'}'),
+                  ),
+                ],
               ],
             ),
           ),

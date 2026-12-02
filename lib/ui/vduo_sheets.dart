@@ -218,15 +218,21 @@ class NoCreditsSheet extends ConsumerWidget {
         const SizedBox(height: 14),
         Text(note, textAlign: TextAlign.center, style: VduoText.caption.copyWith(color: t.textMuted)),
         const SizedBox(height: 14),
-        VduoButton(
-          label: 'Get $name Credits',
-          onPressed: () {
-            Navigator.of(context).pop();
-            context.push('/store?tab=${voting ? 'voting' : 'challenge'}&from=battle');
-          },
-        ),
-        const SizedBox(height: 4),
-        VduoButton(label: returnLabel, variant: VduoButtonVariant.ghost, onPressed: () => Navigator.of(context).pop()),
+        if (ref.watch(paymentsEnabledProvider)) ...[
+          VduoButton(
+            label: 'Get $name Credits',
+            onPressed: () {
+              Navigator.of(context).pop();
+              context.push('/store?tab=${voting ? 'voting' : 'challenge'}&from=battle');
+            },
+          ),
+          const SizedBox(height: 4),
+          VduoButton(label: returnLabel, variant: VduoButtonVariant.ghost, onPressed: () => Navigator.of(context).pop()),
+        ] else ...[
+          Text('Free credits refill every day.', textAlign: TextAlign.center, style: VduoText.caption.copyWith(color: t.textSecondary)),
+          const SizedBox(height: 10),
+          VduoButton(label: returnLabel, onPressed: () => Navigator.of(context).pop()),
+        ],
       ],
     );
   }

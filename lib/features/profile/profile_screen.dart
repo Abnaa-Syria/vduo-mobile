@@ -135,7 +135,7 @@ class ProfileScreen extends ConsumerWidget {
     return Scaffold(
       backgroundColor: t.bg,
       body: body,
-      bottomNavigationBar: p == null || _mine ? null : ActionBar(children: [VduoButton(label: 'Send a gift', icon: 'gift', onPressed: () => context.push('/gifts?to=$playerId'))]),
+      bottomNavigationBar: p == null || _mine || !ref.watch(paymentsEnabledProvider) ? null : ActionBar(children: [VduoButton(label: 'Send a gift', icon: 'gift', onPressed: () => context.push('/gifts?to=$playerId'))]),
     );
   }
 

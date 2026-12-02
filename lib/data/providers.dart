@@ -137,6 +137,9 @@ final myProfileProvider = FutureProvider<Profile>((ref) async {
   return Profile.fromJson(await ref.watch(apiClientProvider).get<Json>('/v1/me'), mine: true);
 });
 
+/// In-app purchases on/off (dashboard setting). Off hides the store, gifts and paid cosmetics.
+final paymentsEnabledProvider = Provider<bool>((ref) => ref.watch(myProfileProvider).value?.paymentsEnabled ?? false);
+
 final playerProfileProvider = FutureProvider.autoDispose.family<Profile, String>((ref, id) async {
   return Profile.fromJson(await ref.watch(apiClientProvider).get<Json>('/v1/players/$id'), mine: false);
 });

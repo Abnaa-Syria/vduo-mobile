@@ -173,7 +173,7 @@ class _LoadError extends StatelessWidget {
 
 // ───────────── Active battle ─────────────
 
-class _ActiveBody extends StatelessWidget {
+class _ActiveBody extends ConsumerWidget {
   const _ActiveBody({
     required this.battle,
     required this.playing,
@@ -195,7 +195,7 @@ class _ActiveBody extends StatelessWidget {
   final Future<void> Function() onRefresh;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final t = context.tokens;
     final padding = MediaQuery.paddingOf(context);
     final open = battle.votingOpen;
@@ -240,7 +240,7 @@ class _ActiveBody extends StatelessWidget {
         : battle.myVote != null
         ? const [('lock', 'Your vote can’t be changed or withdrawn.'), ('eye-slash', 'Results and creators are revealed when voting closes.')]
         : const [('eye-slash', 'Creators stay anonymous. Counts and percentages stay hidden until voting closes.'), ('info-circle', 'Judge the play, not the player. One final vote per battle.')];
-    final canGift = open && !battle.isParticipant && battle.myVote == null;
+    final canGift = open && !battle.isParticipant && battle.myVote == null && ref.watch(paymentsEnabledProvider);
 
     final caption = cancelled
         ? 'This battle was cancelled.'

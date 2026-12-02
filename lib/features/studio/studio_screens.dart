@@ -546,11 +546,11 @@ Widget _itemInfo(BuildContext context, Cosmetic item, String subtitle) {
   );
 }
 
-String _priceText(Cosmetic item) => item.isFree
+String _priceText(Cosmetic item, {bool payments = true}) => item.isFree
     ? 'Free'
     : item.owned
     ? 'Owned'
-    : (item.priceSar == null ? 'Price pending' : 'SAR ${item.priceSar}');
+    : (item.priceSar == null ? 'Coming soon' : 'SAR ${item.priceSar}');
 
 /// Figma 31a — big preview of one frame on my avatar, with Apply / Buy.
 class FramePreviewScreen extends ConsumerStatefulWidget {
@@ -704,12 +704,12 @@ class _FramePreviewScreenState extends ConsumerState<FramePreviewScreen> {
               const SizedBox(height: 20),
               DetailsCard(
                 rows: [
-                  DetailRow('Price', _priceText(item)),
+                  DetailRow('Price', _priceText(item, payments: ref.watch(paymentsEnabledProvider))),
                   DetailRow('Ownership', item.isFree ? 'Everyone' : 'Yours permanently'),
                   DetailRow('Active frame', current == null ? '—' : '${current.name}${current.id == item.id ? '' : ' (current)'}', valueColor: t.accentText),
                 ],
               ),
-              if (item.premium && !item.owned) ...[const SizedBox(height: 20), const InfoNote('Buying doesn’t apply it automatically. You choose when to switch, and you never pay for it again.')],
+              if (item.premium && item.purchasable) ...[const SizedBox(height: 20), const InfoNote('Buying doesn’t apply it automatically. You choose when to switch, and you never pay for it again.')],
             ],
           ),
         ),
@@ -739,7 +739,8 @@ class _CosmeticCta extends ConsumerWidget {
         },
       );
     }
-    if (!item.purchasable || item.priceSar == null) return const VduoButton(label: 'Price pending', onPressed: null);
+    if (!ref.watch(paymentsEnabledProvider)) return const VduoButton(label: 'Coming soon', onPressed: null);
+    if (!item.purchasable || item.priceSar == null) return const VduoButton(label: 'Coming soon', onPressed: null);
     return VduoButton(label: 'Buy · SAR ${item.priceSar}', onPressed: () => buyCosmetic(context, ref, item));
   }
 }
@@ -976,12 +977,12 @@ class _ThemePreviewScreenState extends ConsumerState<ThemePreviewScreen> {
               const SizedBox(height: 20),
               DetailsCard(
                 rows: [
-                  DetailRow('Price', _priceText(item)),
+                  DetailRow('Price', _priceText(item, payments: ref.watch(paymentsEnabledProvider))),
                   DetailRow('Ownership', item.isFree ? 'Everyone' : 'Yours permanently'),
                   DetailRow('Active theme', '${current?.name ?? 'Vduo Night'}${current?.id == item.id ? '' : ' (current)'}', valueColor: t.accentText),
                 ],
               ),
-              if (item.premium && !item.owned) ...[
+              if (item.premium && item.purchasable) ...[
                 const SizedBox(height: 20),
                 const InfoNote('Buying doesn’t switch your theme automatically. Apply it when you’re ready — you never pay for it again.'),
               ],
