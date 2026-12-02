@@ -99,7 +99,12 @@ class StudioScreen extends ConsumerWidget {
         await ref.read(cosmeticsProvider('FRAME').future).then((_) {}, onError: (_) {});
       },
       children: [
-        const StudioTitle('Customization Studio', subtitle: 'Preview any frame or theme on your own profile before you apply or buy it.'),
+        StudioTitle(
+          'Customization Studio',
+          subtitle: ref.watch(paymentsEnabledProvider)
+              ? 'Preview any frame or theme on your own profile before you apply or buy it.'
+              : 'Preview any frame or theme on your own profile before you apply it.',
+        ),
         const SizedBox(height: 24),
         // Live preview stage
         Padding(
