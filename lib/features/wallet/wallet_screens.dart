@@ -243,6 +243,8 @@ class _CreditCard extends ConsumerWidget {
                           ],
                         ),
                       ),
+                      // Purchased credits only while the store is on (or if some were bought before).
+                      if (ref.watch(paymentsEnabledProvider) || wallet.purchased > 0) ...[
                       Container(width: 1, color: t.borderSubtle, margin: const EdgeInsets.symmetric(horizontal: 12)),
                       Expanded(
                         child: Column(
@@ -264,6 +266,7 @@ class _CreditCard extends ConsumerWidget {
                           ],
                         ),
                       ),
+                      ],
                     ],
                   ),
                   ),
@@ -286,7 +289,7 @@ class _CreditCard extends ConsumerWidget {
 }
 
 /// Figma 19 "How daily credits work" card with a live refill countdown (midnight KSA, UTC+3).
-class _DailyRules extends StatelessWidget {
+class _DailyRules extends ConsumerWidget {
   const _DailyRules({required this.allowance});
   final int allowance;
 
@@ -297,7 +300,7 @@ class _DailyRules extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final t = context.tokens;
     Widget rule(String icon, Widget text) => Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Padding(padding: const EdgeInsets.only(top: 1), child: VIcon(icon, size: 18, color: t.accentSecondary)),
@@ -324,7 +327,7 @@ class _DailyRules extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 14),
-        rule('empty-wallet-bold', Text('Credits you buy are added to your wallet.', style: style)),
+        if (ref.watch(paymentsEnabledProvider)) rule('empty-wallet-bold', Text('Credits you buy are added to your wallet.', style: style)),
       ]),
     );
   }
