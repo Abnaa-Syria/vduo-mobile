@@ -55,12 +55,16 @@ class CosmeticBadge extends StatelessWidget {
         text,
       ]),
     );
-    if (pending) {
-      return CustomPaint(painter: _DashedPill(t.borderControl), child: content);
-    }
-    return DecoratedBox(
-      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(999), border: border == null ? null : Border.all(color: border)),
-      child: content,
+    // Scales down in narrow tiles instead of overflowing the card.
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      alignment: AlignmentDirectional.centerStart,
+      child: pending
+          ? CustomPaint(painter: _DashedPill(t.borderControl), child: content)
+          : DecoratedBox(
+              decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(999), border: border == null ? null : Border.all(color: border)),
+              child: content,
+            ),
     );
   }
 }

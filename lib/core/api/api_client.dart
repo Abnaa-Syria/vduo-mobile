@@ -58,7 +58,7 @@ class ApiClient {
   ApiClient(this._storage, {required this.onSessionExpired}) {
     _dio = Dio(BaseOptions(
       baseUrl: AppConfig.apiUrl,
-      connectTimeout: const Duration(seconds: 15),
+      connectTimeout: const Duration(seconds: 8),
       receiveTimeout: const Duration(seconds: 30),
       contentType: 'application/json',
     ));
@@ -126,16 +126,23 @@ class ApiClient {
     Map<String, String>? headers,
     bool auth = true,
   }) async {
-    try {
-      final res = await _dio.request<dynamic>(
-        path,
-        data: body,
-        queryParameters: query,
-        options: Options(method: method, headers: headers, extra: {'auth': auth}),
-      );
-      return (res.data as Map)['data'] as T;
-    } catch (e) {
-      throw ApiException.from(e);
+    // Reads are retried on a dropped connection (flaky mobile networks); writes are not, so
+    // nothing is ever sent twice.
+    final attempts = method == 'GET' ? 3 : 1;
+    for (var attempt = 1; ; attempt++) {
+      try {
+        final res = await _dio.request<dynamic>(
+          path,
+          data: body,
+          queryParameters: query,
+          options: Options(method: method, headers: headers, extra: {'auth': auth}),
+        );
+        return (res.data as Map)['data'] as T;
+      } catch (e) {
+        final error = ApiException.from(e);
+        if (!error.isNetwork || attempt >= attempts) throw error;
+        await Future<void>.delayed(Duration(milliseconds: 400 * attempt));
+      }
     }
   }
 
