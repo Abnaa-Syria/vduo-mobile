@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../core/api/api_client.dart';
+import '../../core/legal.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/theme/vduo_tokens.dart';
 import '../../data/models.dart';
@@ -199,6 +200,11 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             ]),
             group('Privacy & safety', [
               row(Icons.block_rounded, 'Blocked players', onTap: () => context.push('/settings/blocked')),
+            ]),
+            group('Legal', [
+              row(Icons.privacy_tip_outlined, 'Privacy Policy', onTap: () => openLegal(context, LegalLinks.privacy)),
+              row(Icons.description_outlined, 'Terms of Use', onTap: () => openLegal(context, LegalLinks.terms)),
+              row(Icons.shield_outlined, 'Child Safety Standards', onTap: () => openLegal(context, LegalLinks.childSafety)),
             ]),
             group('Account', [
               row(Icons.logout_rounded, 'Sign out', onTap: _logout),

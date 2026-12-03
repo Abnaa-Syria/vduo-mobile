@@ -1,8 +1,10 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/api/api_client.dart';
+import '../../core/legal.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/theme/vduo_tokens.dart';
 import '../../ui/vduo_button.dart';
@@ -32,6 +34,10 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
   final Map<String, String?> _errors = {};
   String? _banner;
   bool _loading = false;
+
+  /// Terms of Use + Privacy Policy accepted (required to create an account).
+  bool _agreed = false;
+  bool _agreeError = false;
 
   /// Inviter from the referral code (null until looked up); [_inviteInvalid] when the code is unknown.
   String? _inviter;
@@ -77,8 +83,9 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
             : _confirm.text != _password.text
                 ? 'Passwords don’t match'
                 : null;
+      _agreeError = !_agreed;
     });
-    if (_errors.values.any((e) => e != null)) return;
+    if (_errors.values.any((e) => e != null) || !_agreed) return;
 
     setState(() {
       _loading = true;
@@ -172,10 +179,85 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
           onSubmitted: (_) => _submit(),
           onChanged: (_) => _clear('confirm'),
         ),
+        const SizedBox(height: 12),
+        _TermsAgreement(
+          value: _agreed,
+          error: _agreeError,
+          onChanged: (v) => setState(() {
+            _agreed = v;
+            if (v) _agreeError = false;
+          }),
+        ),
         const SizedBox(height: 4),
         SwitchRow(text: 'Already have an account?', link: 'Log In', onTap: () => context.go('/login')),
       ],
     );
+  }
+}
+
+/// Required agreement to the Terms of Use (which ban objectionable content) and the Privacy Policy.
+class _TermsAgreement extends StatefulWidget {
+  const _TermsAgreement({required this.value, required this.error, required this.onChanged});
+  final bool value;
+  final bool error;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  State<_TermsAgreement> createState() => _TermsAgreementState();
+}
+
+class _TermsAgreementState extends State<_TermsAgreement> {
+  late final _terms = TapGestureRecognizer()..onTap = () => openLegal(context, LegalLinks.terms);
+  late final _privacy = TapGestureRecognizer()..onTap = () => openLegal(context, LegalLinks.privacy);
+
+  @override
+  void dispose() {
+    _terms.dispose();
+    _privacy.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.tokens;
+    final link = VduoText.secondary.copyWith(color: t.accentText, fontWeight: FontWeight.w600);
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        SizedBox(
+          width: 28,
+          height: 28,
+          child: Checkbox(
+            value: widget.value,
+            onChanged: (v) => widget.onChanged(v ?? false),
+            activeColor: t.accent,
+            checkColor: t.onAccent,
+            side: BorderSide(color: widget.error ? VduoTokens.error : t.borderControl, width: 1.5),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
+            semanticLabel: 'I agree to the Terms of Use and Privacy Policy',
+          ),
+        ),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Padding(
+            padding: const EdgeInsets.only(top: 3),
+            child: Text.rich(
+              TextSpan(style: VduoText.secondary.copyWith(color: t.textSecondary), children: [
+                const TextSpan(text: 'I agree to the '),
+                TextSpan(text: 'Terms of Use', style: link, recognizer: _terms),
+                const TextSpan(text: ' and '),
+                TextSpan(text: 'Privacy Policy', style: link, recognizer: _privacy),
+                const TextSpan(text: '. No abusive or objectionable content is allowed.'),
+              ]),
+            ),
+          ),
+        ),
+      ]),
+      if (widget.error)
+        Padding(
+          padding: const EdgeInsets.only(left: 38, top: 6),
+          child: Text('Accept the Terms and Privacy Policy to continue', style: VduoText.caption.copyWith(color: VduoTokens.error)),
+        ),
+    ]);
   }
 }
 

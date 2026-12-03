@@ -1,0 +1,57 @@
+# Codemagic CI: builds the iOS app and uploads it to App Store Connect / TestFlight.
+#
+# One-time setup in Codemagic (codemagic.io):
+#   1. Add this repository (Abnaa-Syria/vduo-mobile).
+#   2. Team settings → Integrations → Developer Portal: add an App Store Connect API key
+#      (App Store Connect → Users and Access → Integrations → Keys, role "App Manager")
+#      and name the integration exactly "Vduo App Store Connect".
+#   3. Codemagic → Code signing identities → iOS certificates: generate (or upload) an
+#      Apple Distribution certificate. The App Store provisioning profile for app.vduo.app
+#      is fetched automatically below.
+# In the Apple Developer portal, the App ID app.vduo.app needs the capabilities
+# Push Notifications and Associated Domains (see ios/Runner/Runner.entitlements).
+
+workflows:
+  ios-release:
+    name: iOS release (TestFlight)
+    max_build_duration: 60
+    instance_type: mac_mini_m2
+    integrations:
+      app_store_connect: Vduo App Store Connect
+    environment:
+      flutter: stable
+      xcode: latest
+      cocoapods: default
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: app.vduo.app
+      vars:
+        APP_STORE_APPLE_ID: "" # App Store Connect → App Information → Apple ID (numbers), once the app exists
+    triggering:
+      events:
+        - tag
+      tag_patterns:
+        - pattern: 'ios-v*'
+    scripts:
+      - name: Flutter packages
+        script: flutter pub get
+      - name: CocoaPods
+        script: |
+          cd ios
+          pod install --repo-update
+      - name: Use the App Store signing profile
+        script: xcode-project use-profiles
+      - name: Build IPA
+        script: |
+          # Build number = latest TestFlight build + 1 (version name comes from pubspec.yaml).
+          LATEST=$(app-store-connect get-latest-testflight-build-number "$APP_STORE_APPLE_ID" 2>/dev/null || echo 0)
+          flutter build ipa --release \
+            --build-number=$((LATEST + 1)) \
+            --export-options-plist=/Users/builder/export_options.plist
+    artifacts:
+      - build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: true

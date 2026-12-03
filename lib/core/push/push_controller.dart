@@ -34,7 +34,7 @@ class PushController {
   Future<void> init() async {
     if (_started) return;
     _started = true;
-    if (!Platform.isAndroid) return; // iOS needs APNs set up first.
+    if (!Platform.isAndroid && !Platform.isIOS) return;
     try {
       await Firebase.initializeApp();
     } catch (e) {
@@ -67,7 +67,7 @@ class PushController {
       // ignore: deprecated_member_use — see onTokenRefresh above.
       final token = await messaging.getToken();
       if (token == null || token == _registeredToken) return;
-      await _ref.read(apiClientProvider).post<Map<String, dynamic>>('/v1/me/devices', body: {'token': token, 'platform': 'android'});
+      await _ref.read(apiClientProvider).post<Map<String, dynamic>>('/v1/me/devices', body: {'token': token, 'platform': Platform.isIOS ? 'ios' : 'android'});
       _registeredToken = token;
     } catch (e) {
       debugPrint('Push registration failed: $e');

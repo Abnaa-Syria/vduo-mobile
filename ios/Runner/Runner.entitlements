@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- Push notifications (Firebase Cloud Messaging via APNs). -->
+	<key>aps-environment</key>
+	<string>production</string>
+	<!-- Universal links: invite links https://api.vduo.net/i/<code> open the app
+	     (verified by /.well-known/apple-app-site-association on the API host). -->
+	<key>com.apple.developer.associated-domains</key>
+	<array>
+		<string>applinks:api.vduo.net</string>
+	</array>
+</dict>
+</plist>
